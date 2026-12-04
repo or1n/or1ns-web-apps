@@ -15,13 +15,15 @@ for (const p of [...paths, "."]) {
   const cwd = join(ROOT, p);
   const changed = git(cwd, "status", "--porcelain").split("\n").filter(Boolean).map((l) => l.slice(3).replace(/^"|"$/g, "")).filter((f) => p !== "." || !paths.some((s) => f === s || f === s + "/"));
   if (!changed.length) continue;
+  let repoBad = 0; const before = bad;
   const leak = changed.filter((f) => PRIVATE.test(f)); if (leak.length) { console.error(`✖ ${p}: private-looking files, not committed: ${leak.join(", ")}`); bad++; continue; }
   for (const f of changed.filter((f) => /[.](mjs|js)$/.test(f) && existsSync(join(cwd, f)))) { const r = spawnSync("node", ["--check", f], { cwd, encoding: "utf8" }); if (r.status) { console.error(`✖ ${p}/${f}: ${r.stderr.split("\n")[0]}`); bad++; } }
   const tests = ["tests", "node"].map((d) => join(cwd, d)).filter(existsSync);
   const pkg = existsSync(join(cwd, "package.json")) && /"test"/.test(readFileSync(join(cwd, "package.json"), "utf8"));
   if (pkg) { const r = spawnSync("npm", ["test", "--silent"], { cwd, encoding: "utf8", shell: true }); if (r.status) { console.error(`✖ ${p}: tests failed\n${(r.stdout + r.stderr).split("\n").slice(-8).join("\n")}`); bad++; } }
+  repoBad = bad - before; if (repoBad) continue;
   console.log(`✔ ${p}: ${changed.length} changed file(s) checked`);
-  if (flags.has("--check") || bad) continue;
+  if (flags.has("--check") || repoBad) continue;
   git(cwd, "add", "-A"); git(cwd, "commit", "-q", "-m", `${msg}\n\nCo-Authored-By: Claude Sonnet 5.5 <noreply@local>`);
   if (!flags.has("--no-push")) git(cwd, "push", "-q", "origin", "HEAD");
 }
