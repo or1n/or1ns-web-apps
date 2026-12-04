@@ -1,7 +1,7 @@
 # or1n's web hub
 
 One shared design and code base (`shared/`) and a family of local web apps. Each app category has its own data and its own look settings on the shared UI.
-Repos hold the methods (code, algorithms, parsers, tests). Private data (prices you captured, profiles, saved pages, databases) stays on the PC in `msclassic/data/` and is never committed.
+Repos hold the methods (code, algorithms, parsers, tests). Game data (items, parameters, prices, formulas) is shared in `msclassic/data/`. Personal data (profiles, holdings, databases, raw captures of other sites) stays on the PC and is never committed.
 
 | Repo | What |
 | --- | --- |
@@ -13,6 +13,7 @@ Repos hold the methods (code, algorithms, parsers, tests). Private data (prices 
 | `or1ns-web-hub-msclassic-potions` | Potion Market |
 | `or1ns-web-hub-msclassic-tray` | Windows tray launcher |
 | `or1ns-web-hub-msclassic-market-extension` | Chrome extension that captures market data and pages |
+| `or1ns-web-hub-msclassic-data` | MapleStory game data: items, parameters, prices, formulas, NPC shops |
 
 This umbrella repo links them as submodules: `git clone --recurse-submodules`.
 
