@@ -1,0 +1,24 @@
+[submodule "shared"]
+	path = shared
+	url = https://github.com/or1n/or1ns-web-hub-shared.git
+[submodule "msclassic/apps/hub"]
+	path = msclassic/apps/hub
+	url = https://github.com/or1n/or1ns-web-hub-msclassic-hub.git
+[submodule "msclassic/apps/sin-funding"]
+	path = msclassic/apps/sin-funding
+	url = https://github.com/or1n/or1ns-web-hub-msclassic-sin-builder.git
+[submodule "msclassic/apps/scroll-lab"]
+	path = msclassic/apps/scroll-lab
+	url = https://github.com/or1n/or1ns-web-hub-msclassic-scroll-lab.git
+[submodule "msclassic/apps/cash-portfolio"]
+	path = msclassic/apps/cash-portfolio
+	url = https://github.com/or1n/or1ns-web-hub-msclassic-nx-portfolio.git
+[submodule "msclassic/apps/potions"]
+	path = msclassic/apps/potions
+	url = https://github.com/or1n/or1ns-web-hub-msclassic-potions.git
+[submodule "msclassic/apps/tray"]
+	path = msclassic/apps/tray
+	url = https://github.com/or1n/or1ns-web-hub-msclassic-tray.git
+[submodule "msclassic/apps/chrome-extensions/msclassic-market"]
+	path = msclassic/apps/chrome-extensions/msclassic-market
+	url = https://github.com/or1n/or1ns-web-hub-msclassic-market-extension.git
