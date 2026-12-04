@@ -20,3 +20,6 @@ Thumbs.db
 /personal/
 /dev/
 /tools/
+
+# Old standalone data folder, superseded by apps/hub/data (safe to delete)
+/msclassic/data/

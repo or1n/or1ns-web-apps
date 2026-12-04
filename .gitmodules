@@ -3,7 +3,7 @@
 	url = https://github.com/or1n/or1ns-web-hub-shared.git
 [submodule "msclassic/apps/hub"]
 	path = msclassic/apps/hub
-	url = https://github.com/or1n/or1ns-web-hub-msclassic-hub.git
+	url = https://github.com/or1n/or1ns-web-hub-msclassic-wiki.git
 [submodule "msclassic/apps/sin-funding"]
 	path = msclassic/apps/sin-funding
 	url = https://github.com/or1n/or1ns-web-hub-msclassic-sin-builder.git
@@ -22,6 +22,3 @@
 [submodule "msclassic/apps/chrome-extensions/msclassic-market"]
 	path = msclassic/apps/chrome-extensions/msclassic-market
 	url = https://github.com/or1n/or1ns-web-hub-msclassic-market-extension.git
-[submodule "msclassic/data"]
-	path = msclassic/data
-	url = https://github.com/or1n/or1ns-web-hub-msclassic-data.git
