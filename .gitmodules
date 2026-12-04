@@ -22,3 +22,6 @@
 [submodule "msclassic/apps/chrome-extensions/msclassic-market"]
 	path = msclassic/apps/chrome-extensions/msclassic-market
 	url = https://github.com/or1n/or1ns-web-hub-msclassic-market-extension.git
+[submodule "msclassic/data"]
+	path = msclassic/data
+	url = https://github.com/or1n/or1ns-web-hub-msclassic-data.git

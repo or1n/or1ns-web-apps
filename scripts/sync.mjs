@@ -9,7 +9,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const args = process.argv.slice(2), flags = new Set(args.filter((a) => a.startsWith("--"))), msg = args.filter((a) => !a.startsWith("--")).join(" ") || "Update";
 const git = (cwd, ...a) => execFileSync("git", a, { cwd, encoding: "utf8" }).trim();
 const paths = [...readFileSync(join(ROOT, ".gitmodules"), "utf8").matchAll(/path = (.+)/g)].map((m) => m[1].trim());
-const PRIVATE = /(^|\/)(data\/(profiles|research|reference|knowledge)|[^/]*\.(db|sqlite|env|pem|key))(\/|$)|cookie|token\.json|secrets?\./i;
+const PRIVATE = /(^|\/)(profiles(\/|\.json$)|research\/captures|[^/]*\.(db|db-wal|db-shm|sqlite|env|pem|key))|cookie|token\.json|secrets?\./i;
 let bad = 0;
 for (const p of [...paths, "."]) {
   const cwd = join(ROOT, p);
