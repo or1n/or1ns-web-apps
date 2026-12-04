@@ -1,0 +1,20 @@
+# or1n's web hub
+
+One shared design and code base (`shared/`) and a family of local web apps. Each app category has its own data and its own look settings on the shared UI.
+Repos hold the methods (code, algorithms, parsers, tests). Private data (prices you captured, profiles, saved pages, databases) stays on the PC in `msclassic/data/` and is never committed.
+
+| Repo | What |
+| --- | --- |
+| `or1ns-web-hub-shared` | Shared UI and UX, design tokens, game formulas |
+| `or1ns-web-hub-msclassic-hub` | The Data Hub: database, API, wiki browser |
+| `or1ns-web-hub-msclassic-sin-builder` | Sin Builder |
+| `or1ns-web-hub-msclassic-scroll-lab` | Scroll Lab |
+| `or1ns-web-hub-msclassic-nx-portfolio` | NX Portfolio |
+| `or1ns-web-hub-msclassic-potions` | Potion Market |
+| `or1ns-web-hub-msclassic-tray` | Windows tray launcher |
+| `or1ns-web-hub-msclassic-market-extension` | Chrome extension that captures market data and pages |
+
+This umbrella repo links them as submodules: `git clone --recurse-submodules`.
+
+## Saving changes (mandatory)
+`node scripts/sync.mjs "what changed"` syntax-checks only the changed files, runs each repo's tests, refuses private-looking files, commits, pushes every repo and then the umbrella pointers. `--check` only tests, `--no-push` only commits.

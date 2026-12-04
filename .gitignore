@@ -1,0 +1,23 @@
+# Applies to every app. Each app may add its own .gitignore as well.
+node_modules/
+*.log
+*.tmp
+.DS_Store
+Thumbs.db
+.claude/
+
+# Personal data: profiles, scans, generated scripts and caches stay on the PC that made them.
+**/data/profiles/
+**/data/scans/
+**/data/scripts/
+**/data/imports/
+**/data/history.json
+**/data/prefs.json
+**/data/logs/
+
+# The umbrella repo only links the public-method repos below; personal and work apps live in their own repos, later.
+/work/
+/personal/
+/dev/
+/tools/
+/msclassic/data/
