@@ -26,7 +26,7 @@ if (!fast) {
 
 // 3) servers and endpoints
 const get = async (url) => { try { const r = await fetch(url, { signal: AbortSignal.timeout(4000) }); return { ok: r.ok, status: r.status, json: await r.json().catch(() => null) }; } catch (e) { return { ok: false, status: 0, error: e.message }; } };
-const SERVERS = [["hub", 8770, "/health"], ["potions", 8765, "/"], ["nx", 8766, "/"], ["planner", 8780, "/api/state"], ["resume", 8771, "/api/state"], ["invoices", 8772, "/api/state"], ["splitter", 8773, "/api/state"]];
+const SERVERS = [["hub", 8770, "/health"], ["potions", 8765, "/"], ["nx", 8766, "/"], ["planner", 8780, "/api/state"], ["resume", 8771, "/api/state"], ["invoices", 8772, "/api/state"], ["reiskas", 8773, "/api/state"]];
 for (const [n, port, p] of SERVERS) { const r = await get(`http://127.0.0.1:${port}${p}`); add("servers", `${n} :${port}`, r.status > 0 && r.status < 500, r.status ? "" : "not running (start it from its tray)"); }
 const HUB = "http://127.0.0.1:8770";
 for (const [p, check] of [["/api/inflation", (j) => j && j.best && j.forecast], ["/api/market-calibration", (j) => j && j.priors], ["/api/scan-plan?scope=scrolls", (j) => j && j.total > 0], ["/api/crate-queue", (j) => j && j.crates?.length], ["/api/storage", (j) => j && j.local], ["/robots.txt", null]]) {
@@ -35,8 +35,9 @@ for (const [p, check] of [["/api/inflation", (j) => j && j.best && j.forecast], 
 }
 
 // 4) data and settings
+const dataRoot = process.env.MSC_DATA_ROOT || join(ROOT, "..", "userdata");   // where your data lives (shared/storage.json can change it)
 const local = process.env.LOCALAPPDATA || join(homedir(), ".local", "share");
-for (const [suite, app] of [["MSClassicSuite", "hub-user"], ["MSClassicSuite", "nx-portfolio"], ["PersonalSuite", "planner"], ["PersonalSuite", "resume"], ["PersonalSuite", "invoices"], ["PersonalSuite", "splitter"]]) add("user data", `${suite}\\${app}`, existsSync(join(local, suite, app)), "in AppData");
+for (const [suite, app] of [["MSClassicSuite", "hub-user"], ["MSClassicSuite", "nx-portfolio"], ["PersonalSuite", "planner"], ["PersonalSuite", "resume"], ["PersonalSuite", "invoices"], ["PersonalSuite", "reiskas"]]) add("user data", `${suite}/${app}`, existsSync(join(dataRoot, suite, app)), "in the user data folder");
 try { const sec = JSON.parse(readFileSync(join(ROOT, "shared", "security.json"), "utf8")); add("security", "shared/security.json", sec.enabled !== false, sec.enabled === false ? "guard is OFF" : "guard on"); } catch { add("security", "shared/security.json", false, "missing or unreadable"); }
 add("trays", "WinUI tray installed", existsSync(join(local, "Programs", "MSClassicTray", "MSClassicTray.exe")), "run apps/tray-winui/publish.ps1");
 
