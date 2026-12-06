@@ -3,8 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="MapleStory Classic Market Compass: inflation per day, when crate items are cheapest, and which items beat inflation to hold, grow or swing.">
+<meta name="description" content="MapleStory Classic Market Compass: inflation, crate timing and what to do with each item, from the hub's whole price history.">
 <title>MSClassic Market Compass</title>
+<link rel="icon" href="/shared/assets/app-icons/compass.png" type="image/png">
 <link rel="stylesheet" href="/shared/design/ui.css?v=1">
 <link rel="stylesheet" href="css/compass.css">
 </head>
@@ -12,23 +13,12 @@
 <div class="frame" data-nav="left">
   <header class="topbar">
     <div class="brand"><span class="brand__mark" aria-hidden="true">◎</span>
-      <div><h1>Market Compass</h1><p class="brand__sub">Inflation, timing, what to hold</p></div></div>
-    <nav id="tabs" class="tabs" aria-label="Sections">
-      <button class="tab is-active" data-view="overview" type="button">Inflation and timing</button>
-      <button class="tab" data-view="forecast" type="button">Crate forecast</button>
-      <button class="tab" data-view="items" type="button">What to hold</button>
-      <button class="tab" data-view="data" type="button">Data to capture</button>
-      <button class="tab" data-view="math" type="button">Math and logic</button>
-    </nav>
+      <div><h1>Market Compass</h1><p class="brand__sub">Inflation, timing, what to do</p></div></div>
     <div class="topbar__actions"></div>
   </header>
   <div class="infobar" role="status" aria-live="polite"><span id="status" class="muted small"></span></div>
   <main>
-    <section id="view-overview" class="view is-active"></section>
-    <section id="view-forecast" class="view"></section>
-    <section id="view-items" class="view"></section>
-    <section id="view-data" class="view"></section>
-    <section id="view-math" class="view"></section>
+    <section id="page" class="stack-lg"></section>
   </main>
   <div id="site-footer"></div>
 </div>
