@@ -36,6 +36,8 @@ public sealed class TrayConfig
     {
         var env = Environment.GetEnvironmentVariable("MSC_TRAY_CONFIG_DIR");
         if (!string.IsNullOrEmpty(env) && File.Exists(Path.Combine(env, "config.json"))) return env;
+        var note = Path.Combine(AppContext.BaseDirectory, "config-dir.txt");   // written by publish.ps1
+        if (File.Exists(note)) { var p = File.ReadAllText(note).Trim(); if (File.Exists(Path.Combine(p, "config.json"))) return p; }
         for (var d = new DirectoryInfo(AppContext.BaseDirectory); d != null; d = d.Parent)
         {
             var a = Path.Combine(d.FullName, "tray", "config.json"); if (File.Exists(a)) return Path.GetDirectoryName(a)!;

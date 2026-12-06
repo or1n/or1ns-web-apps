@@ -1,11 +1,10 @@
 // Market Compass: how fast prices drift (inflation), when crate items are cheapest, and which items beat drift.
 // All numbers come from the hub (/api/inflation, built in hub/lib/market-inflation.mjs from formulas/inflation.mjs); this file only draws them.
 import { initShell, loading } from "/shared/js/shell.mjs";
-import { hub } from "/shared/js/hub.mjs";
+import { hub, getNewData } from "/shared/js/hub.mjs";
 import { esc, fmt, meso, pct, tile, chip, table, bindSort } from "/shared/js/bento.mjs";
 import { renderSeriesChart } from "/shared/js/chart.mjs";
 import { mathLogicHtml } from "/shared/js/math-logic.mjs";
-import { makeBento } from "/shared/js/bento-layout.mjs";
 
 const $ = (s, r = document) => r.querySelector(s);
 const status = (t) => { const el = $("#status"); if (el) el.textContent = t; };
@@ -108,6 +107,73 @@ function items() {
   $("#f-sold").onchange = (e) => { F.minSold = Number(e.target.value) || 0; draw(); };
 }
 
+// ---------- scan builder: pick what to scan, see what the hub already has, start the extension ----------
+const SB = { scope: "scrolls", subs: new Set(), stats: new Set(), tiers: new Set(), job: "all", lvMin: 30, lvMax: 60, plan: null, busy: false };
+const SB_SLOTS = ["Claw", "Dagger", "Bow", "Crossbow", "Spear", "Polearm", "One-Handed Sword", "One-Handed Axe", "One-Handed Blunt Weapon", "Two-handed Sword", "Two-handed Axe", "Two-handed Blunt Weapon", "Wand", "Staff", "Shield", "Gloves", "Cape", "Earring", "Hat", "Topwear", "Bottomwear", "Overall", "Shoes", "Pet Equip"];
+const SB_EQUIP = ["Claw", "Dagger", "Bow", "Crossbow", "Polearm", "Spear", "Wand", "Staff", "One-Handed Sword", "One-Handed Axe", "One-Handed Blunt Weapon", "Two-Handed Sword", "Two-Handed Axe", "Two-Handed Blunt Weapon", "Shield", "Hat", "Top", "Bottom", "Overall", "Shoes", "Gloves", "Cape", "Earring"];
+const SB_STATS = [["watk", "Weapon attack"], ["matk", "Magic attack"], ["critRate", "Crit rate"], ["critDmg", "Crit damage"], ["luk", "LUK"], ["dex", "DEX"], ["str", "STR"], ["int", "INT"], ["acc", "Accuracy"], ["avoid", "Avoid"], ["speed", "Speed"], ["jump", "Jump"], ["hp", "HP"], ["mp", "MP"], ["wdef", "Defence"]];
+const SB_TIERS = ["Lesser", "Intermediate", "Greater", "Chaos"];
+const SB_PRESETS = [["All scrolls", { scope: "scrolls" }], ["Weapon scrolls", { scope: "scrolls", subs: ["Claw", "Dagger", "Bow", "Crossbow", "Spear", "Polearm", "One-Handed Sword", "One-Handed Axe", "One-Handed Blunt Weapon", "Two-handed Sword", "Two-handed Axe", "Two-handed Blunt Weapon", "Wand", "Staff"] }], ["Crit scrolls", { scope: "scrolls", stats: ["critRate", "critDmg"] }], ["Shoes, capes, gloves, earrings, hats", { scope: "scrolls", subs: ["Shoes", "Cape", "Gloves", "Earring", "Hat"] }], ["All equipment Lv 30 to 60", { scope: "equips" }]];
+const sbQuery = () => { const q = new URLSearchParams({ scope: SB.scope }); if (SB.subs.size) q.set("subs", [...SB.subs].join(",")); if (SB.scope === "scrolls") { if (SB.stats.size) q.set("stats", [...SB.stats].join(",")); if (SB.tiers.size) q.set("tiers", [...SB.tiers].join(",")); } else { q.set("job", SB.job); if (SB.lvMin) q.set("lvMin", SB.lvMin); if (SB.lvMax) q.set("lvMax", SB.lvMax); } return q.toString(); };
+const chunks = (a, n) => Array.from({ length: Math.ceil(a.length / n) }, (_, i) => a.slice(i * n, i * n + n));
+async function sbRefresh() { try { SB.plan = await hub("/api/scan-plan?" + sbQuery(), { ttl: 0 }); } catch (e) { SB.plan = { error: e.message }; } sbDraw(); }
+function sbDraw() {
+  const host = $("#sb"); if (!host) return;
+  const box = (name, vals, labelOf = (x) => x) => vals.map((v) => { const k = Array.isArray(v) ? v[0] : v, l = Array.isArray(v) ? v[1] : labelOf(v); return `<label class="chk"><input type="checkbox" data-sb="${name}" value="${esc(k)}"${SB[name].has(k) ? " checked" : ""}> ${esc(l)}</label>`; }).join(" ");
+  const pl = SB.plan, no = pl && !pl.error;
+  host.innerHTML = `<div class="filters">${SB_PRESETS.map(([n], i) => `<button class="btn btn--ghost btn--sm" type="button" data-preset="${i}">${esc(n)}</button>`).join("")}</div>
+    <div class="filters"><label class="field"><span class="field__label">What</span><select id="sb-scope"><option value="scrolls"${SB.scope === "scrolls" ? " selected" : ""}>Scrolls</option><option value="equips"${SB.scope === "equips" ? " selected" : ""}>Equipment</option></select></label>
+      ${SB.scope === "equips" ? `<label class="field"><span class="field__label">Class</span><select id="sb-job">${[["all", "All classes"], ["Warrior", "Warrior"], ["Mage", "Magician"], ["Bowman", "Bowman"], ["Thief", "Thief"], ["Pirate", "Pirate"]].map(([k, l]) => `<option value="${k}"${SB.job === k ? " selected" : ""}>${l}</option>`).join("")}</select></label>
+      <label class="field"><span class="field__label">Level from</span><input id="sb-lv1" type="number" min="0" max="200" value="${SB.lvMin || ""}"></label><label class="field"><span class="field__label">to</span><input id="sb-lv2" type="number" min="0" max="200" value="${SB.lvMax || ""}"></label>` : ""}</div>
+    <p class="small"><strong>${SB.scope === "scrolls" ? "For which gear (empty = all)" : "Equipment type (empty = all)"}</strong><br>${box("subs", SB.scope === "scrolls" ? SB_SLOTS : SB_EQUIP)}</p>
+    ${SB.scope === "scrolls" ? `<p class="small"><strong>Stat (empty = all)</strong><br>${box("stats", SB_STATS)}</p><p class="small"><strong>Scroll tier (empty = all)</strong><br>${box("tiers", SB_TIERS)}</p>` : ""}
+    <div class="stat-chips">${no ? `<span class="stat-chip"><small>matches</small>${fmt(pl.total)}</span><span class="stat-chip ${pl.no_history ? "stat-chip--warn" : "stat-chip--good"}"><small>without meowdb history</small>${fmt(pl.no_history)}</span><span class="stat-chip"><small>listings older than a day or never scanned</small>${fmt(pl.scan_stale)}</span><span class="stat-chip"><small>no meowdb page known</small>${fmt(pl.no_meowdb_page)}</span>` : `<span class="muted small">${esc(pl?.error || "Counting…")}</span>`}</div>
+    <div class="filters"><button class="btn" type="button" data-go="history"${no && pl.total ? "" : " disabled"}>1. History on meowdb (back to launch)</button><button class="btn" type="button" data-go="listings"${no && pl.total ? "" : " disabled"}>2. Listings and sales on cozy.markets</button><button class="btn" type="button" data-go="prices"${no && pl.total ? "" : " disabled"}>3. Price list on cozy.markets</button><a class="btn btn--ghost" href="https://meso.watch/items" target="_blank" rel="noopener">4. meso.watch: open its price table</a></div>
+    <label class="chk small"><input type="checkbox" id="sb-all"> Also redo the ones that already have data</label>
+    <p id="sb-msg" class="small muted" role="status"></p>
+    <p class="small muted">The extension runs the job in the tab it opens: step 1 needs you signed in on meowdb (Windia), steps 2 and 3 run on cozy.markets. meowdb is used for the long history only; the current prices and listings come from cozy.markets and meso.watch. meso.watch forbids crawling, so its table is read from the page you open (everything loads at once; nothing else is requested).</p>`;
+}
+async function sbGo(kind) {
+  const msg = $("#sb-msg"), say = (t) => { msg.textContent = t; };
+  if (SB.busy) { say("A scan is already running."); return; } SB.busy = true;
+  const redo = $("#sb-all")?.checked, items = SB.plan.items;
+  try {
+    if (kind === "history") {
+      const ids = items.filter((i) => i.meowdb_id && (redo || !i.history_days)).map((i) => i.meowdb_id);
+      if (!ids.length) { say("Nothing to do: every match already has history."); return; }
+      let done = 0;
+      for (const part of chunks(ids, 300)) { const j = await getNewData({ kind: "history-scan", params: { meowdb_ids: part } }, { onProgress: (t) => say(`History: ${t} (batch of ${part.length}, ${done} done)`) }); done += j.result?.count || 0; }
+      say(`History filed for ${done} of ${ids.length} items.`);
+    } else if (kind === "listings") {
+      const day = Date.now() - 24 * 3600e3, ids = items.filter((i) => redo || !i.last_scan || Date.parse(i.last_scan) < day).map((i) => i.id);
+      if (!ids.length) { say("Nothing to do: every match was scanned in the last day."); return; }
+      let n = 0, listings = 0;
+      for (const part of chunks(ids, 40)) { const j = await getNewData({ kind: "items-scan", params: { ids: part, window_seconds: 86400 } }, { onProgress: (t) => say(`Listings: ${t} (${n} of ${ids.length} done)`) }); n += j.result?.count || 0; listings += j.result?.listings || 0; }
+      say(`Scanned ${n} items, ${fmt(listings)} listings saved.`);
+    } else if (kind === "prices") {
+      const urls = SB.scope === "scrolls" ? ["https://cozy.markets/items?cat=Use&sub=Scroll"] : (SB.subs.size ? [...SB.subs] : SB_EQUIP).map((sub) => `https://cozy.markets/items?cat=Equip&sub=${encodeURIComponent(sub)}${SB.job !== "all" ? "&job=" + SB.job : ""}${SB.lvMax ? "&lvl=" + SB.lvMax : ""}`);
+      let n = 0;
+      for (const u of urls) { const j = await getNewData({ kind: "list-prices", params: { url: u } }, { onProgress: (t) => say(`Prices: ${t} (${++n - 1} of ${urls.length} lists done)`) }); }
+      say(`Price lists read: ${urls.length}.`);
+    }
+    await sbRefresh();
+  } catch (e) { say(e.message); } finally { SB.busy = false; }
+}
+function sbBind() {
+  const host = $("#sb"); if (!host) return;
+  host.addEventListener("change", (e) => {
+    const t = e.target;
+    if (t.dataset.sb) { t.checked ? SB[t.dataset.sb].add(t.value) : SB[t.dataset.sb].delete(t.value); sbRefresh(); }
+    else if (t.id === "sb-scope") { SB.scope = t.value; SB.subs.clear(); SB.stats.clear(); SB.tiers.clear(); sbRefresh(); }
+    else if (t.id === "sb-job") { SB.job = t.value; sbRefresh(); } else if (t.id === "sb-lv1") { SB.lvMin = Number(t.value) || 0; sbRefresh(); } else if (t.id === "sb-lv2") { SB.lvMax = Number(t.value) || 0; sbRefresh(); }
+  });
+  host.addEventListener("click", (e) => {
+    const p = e.target.closest("[data-preset]"); if (p) { const [, v] = SB_PRESETS[Number(p.dataset.preset)]; SB.scope = v.scope; SB.subs = new Set(v.subs || []); SB.stats = new Set(v.stats || []); SB.tiers = new Set(v.tiers || []); sbRefresh(); return; }
+    const g = e.target.closest("[data-go]"); if (g) sbGo(g.dataset.go);
+  });
+  sbDraw(); sbRefresh();
+}
+
 async function data() {
   let q = null; try { q = await hub("/api/crate-queue", { ttl: 0 }); } catch { /* hub off */ }
   const rows = q?.crates || [];
@@ -119,9 +185,9 @@ async function data() {
     { key: "state", label: "State", value: (r) => (r.complete ? 1 : r.done ? 2 : 3), cell: (r) => chip(r.complete ? "DONE" : r.done ? "PARTLY" : "MISSING", r.complete ? "good" : r.done ? "info" : "warn") },
   ];
   const st = { key: "state", dir: -1 };
-  $("#view-data").innerHTML = `<div class="stack-lg">${tile("Price history on the hub", `<p>Inflation needs items whose supply does not change, so the more of the market has a price history back to launch, the cleaner the number. Open any meowdb item page with the extension (v0.26 or newer), pick a <strong>Market:</strong> set in the list, press <strong>Scan this crate</strong> or <strong>Scan all missing</strong>. It skips what is done.</p><div id="cap-table"></div>`)}</div>`;
+  $("#view-data").innerHTML = `<div class="stack-lg">${tile("Scan builder: scrolls and equipment", `<div id="sb"></div>`)}${tile("Price history on the hub", `<p>Inflation needs items whose supply does not change, so the more of the market has a price history back to launch, the cleaner the number. Open any meowdb item page with the extension (v0.26 or newer), pick a <strong>Market:</strong> set in the list, press <strong>Scan this crate</strong> or <strong>Scan all missing</strong>. It skips what is done.</p><div id="cap-table"></div>`)}</div>`;
   const draw = () => { $("#cap-table").innerHTML = table({ columns: cols, rows, sort: st, empty: "The hub has no list yet." }); };
-  draw(); bindSort($("#cap-table"), st, draw);
+  draw(); bindSort($("#cap-table"), st, draw); sbBind();
 }
 
 const DAYMS = 864e5, dayText = (iso) => new Date(iso + "T12:00:00Z").toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" });
@@ -151,7 +217,7 @@ function forecast() {
         { key: "edge", label: "Gain after tax", num: true, cell: (i) => `<span class="${tone(i.edge)}">${signed(i.edge, 0)}</span>`, value: (i) => i.edge },
       ], rows, sort: { key: "edge", dir: -1 }, empty: "No prices for this crate's items yet." }) + (r.items.length > 12 ? `<p class="small muted">${r.items.length - 12} more items.</p>` : "") : '<p class="small muted">No prices captured for this crate yet: scan its items with the extension.</p>'));
   };
-  host.innerHTML = `<div class="stack-lg">${tile("How a crate's price moves", lead + '<div id="chart-phase"></div><p class="small muted">Median price of the crate items against how far through the sale they are (0% = first day, 100% = last sale day), with inflation taken out. Each crate counts once per step, so one crate cannot decide a point. Dotted lines are the lowest and highest crate. Only crates that ran 30 days or less teach this curve; the first crate (the market was still forming) is left out. This is an estimate from ${F.learnedFrom.length} crates: use it for timing, not for exact prices.</p>')}${F.live.map(runCard).join("")}</div>`;
+  host.innerHTML = `<div class="stack-lg">${tile("How a crate's price moves", lead + '<div id="chart-phase"></div><p class="small muted">Median price of the crate items against how far through the sale they are (0% = first day, 100% = last sale day), with inflation taken out. Each crate counts once per step, so one crate cannot decide a point. Dotted lines are the lowest and highest crate. Every finished crate that ran 30 days or less teaches this curve, the Founder’s crate included. This is an estimate from ${F.learnedFrom.length} crates: use it for timing, not for exact prices.</p>')}${F.live.map(runCard).join("")}</div>`;
   renderSeriesChart($("#chart-phase"), ser, { dense: true, thin: true, unit: "x", digits: 2, xLabel: (tt) => pct((tt - BASE) / DAYMS / 100, 0), empty: "Not enough finished crates yet." });
 }
 
@@ -175,7 +241,7 @@ function math() {
       ] },
       { title: "Crate lifecycle", items: [
         { name: "Progress through the sale", formula: "p = ( day - T0 ) / ( Tend - T0 )          p = 1 is the last sale day\ngrace window = Tend .. Tend + 7 days (crates bought on the last day can still be opened)", note: "A 7-day and a 14-day crate line up on one axis." },
-        { name: "Price curve", formula: "ratio(i,p) = real price of item i at progress p / its own real price in the first 2 days\ncurve(p) = median over crates of ( median over that crate's items )   needs >= 2 crates per step", note: "Each crate counts once per step. Crates longer than 30 days and the very first crate are left out." },
+        { name: "Price curve", formula: "ratio(i,p) = real price of item i at progress p / its own real price in the first 2 days\ncurve(p) = median over crates of ( median over that crate's items )   needs >= 2 crates per step", note: "Each crate counts once per step. Crates longer than 30 days (Aurora) cannot be compared yet." },
         { name: "Best day to buy and sell", formula: "buy p* = argmin of curve(p) while the crate is on sale or in its grace window\nsell p+ = argmax of curve(p) after p*, where >= 3 crates agree and p <= grace end + 0.5\nedge = curve(p+) * (1 - 0.03) / curve(p*) - 1", live: t ? [["buy at", pct(t.buy.p, 0) + " of the sale"], ["price then", pct(t.buy.ratio, 0) + " of opening"], ["edge", t.edge == null ? "n/a" : signed(t.edge, 0)]] : [] },
         { name: "Forecast for one item", formula: "expected low = price now * curve(p*) / curve(p now)\nexpected peak = price now * curve(p+) / curve(p now)\nbuy date = T0 + p* * length,  sell date = T0 + p+ * length", note: "Items are grouped by drop rate (1%, up to 2%, above) when each group has enough crates." },
       ] },
@@ -199,8 +265,6 @@ async function main() {
   if (!INF || INF.error) { status(INF?.error || "No data yet."); await data(); loading.done(); return; }
   status(`Prices up to ${INF.lastDay}; ${INF.items.length} items.`);
   overview(); forecast(); items(); math(); await data();
-  // every block can be moved and resized by the user (saved in this browser)
-  for (const v of ["overview", "forecast", "items", "data"]) { const c = $("#view-" + v + " .stack-lg"); if (c) { [...c.children].forEach((t, i) => { t.dataset.bentoId = v + i; t.dataset.bentoDef = "2"; }); makeBento(c, { key: "compass." + v, cols: 2 }); } }
   $("#tabs")?.addEventListener("click", (e) => { const b = e.target.closest(".tab"); if (b) switchView(b.dataset.view); });
   const hash = (location.hash || "").slice(1);
   if (["overview", "forecast", "items", "data", "math"].includes(hash)) switchView(hash);

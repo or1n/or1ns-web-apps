@@ -20,6 +20,7 @@ public sealed class ServerRunner : IDisposable
         {
             var path = Path.GetFullPath(Path.Combine(trayRoot, w)); if (!Directory.Exists(path)) continue;
             var fw = new FileSystemWatcher(path) { IncludeSubdirectories = true, NotifyFilter = NotifyFilters.LastWrite | NotifyFilters.FileName, EnableRaisingEvents = true };
+            Append(Path.Combine(logDir, def.Id + ".log"), "watching " + path);
             FileSystemEventHandler h = (_, e) => OnFile(e.FullPath); fw.Changed += h; fw.Created += h; fw.Renamed += (_, e) => OnFile(e.FullPath); watchers.Add(fw);
         }
     }
@@ -30,10 +31,10 @@ public sealed class ServerRunner : IDisposable
 
     void OnFile(string p)
     {
-        if (!Owned) return;
+        if (!Owned) { Append(Path.Combine(logDir, def.Id + ".log"), "change seen but not restarted (not started by this tray): " + p); return; }
         var n = p.Replace('\\', '/'); if (n.Contains("/data/") || n.Contains("/logs/") || n.Contains("/node_modules/") || n.Contains("/.git/") || !(n.EndsWith(".mjs") || n.EndsWith(".js") || n.EndsWith(".json") || n.EndsWith(".html") || n.EndsWith(".css"))) return;
         debounce?.Cancel(); debounce = new CancellationTokenSource(); var t = debounce.Token;
-        _ = Task.Delay(900, t).ContinueWith(_ => { if (!t.IsCancellationRequested) { Stop(); Start(); } }, TaskScheduler.Default);
+        _ = Task.Delay(900, t).ContinueWith(_ => { if (!t.IsCancellationRequested) { Append(Path.Combine(logDir, def.Id + ".log"), "restarting after a change: " + p); Stop(); System.Threading.Thread.Sleep(600); Start(); } }, TaskScheduler.Default);
     }
 
     public void Start()

@@ -1,0 +1,36 @@
+# Code map: where things live and how to fix one thing without reading the rest
+
+Run `node scripts/doctor.mjs` first (add `--fast` to skip tests). It lists every script, test, server and hub endpoint with ok or FAIL; read only the part a FAIL names.
+
+## The rule
+- **Algorithms and numbers live in the hub** (`msclassic/apps/hub`), apps only draw them: `formulas/` (pure maths with tests next to it), `lib/` (database to report), `routes-*.mjs` (HTTP). Browser apps import maths from `/formulas/...`.
+- **UI lives in `shared/`**: `design/` (css), `js/` (parts), `node/` (server helpers). Change a part there and every app changes.
+- **User data lives in AppData** (`shared/node/userdir.mjs`), optional copy to the server folder (`shared/storage.json`).
+
+## Where to change what
+| I want to change | Edit | Test / check |
+| --- | --- | --- |
+| scroll value, routes, merching, outlier fences, option table | `hub/formulas/scroll/engine.mjs` | `engine.test.mjs` |
+| Hot ways, risk, steady vs outlier | `hub/formulas/scroll/hot.mjs`, `risk.mjs` | `hot.test.mjs`, `risk.test.mjs` |
+| sold vs asked, sales a day, listing survival | `hub/formulas/market-model.mjs`, `hub/lib/market-calibration.mjs` | `market-model.test.mjs`, `/api/market-calibration` |
+| Sin damage, upgrade ranking, best build | `hub/formulas/sin/{damage,build,optimize}.mjs` | `sin/*.test.mjs` |
+| inflation, crate curve, buy and sell days, plays | `hub/formulas/inflation.mjs`, `hub/lib/market-inflation.mjs` | `inflation.test.mjs`, `/api/inflation` |
+| which items a scan covers, scan queues | `hub/routes-data.mjs` (`/api/scan-plan`, `/api/crate-queue`) | doctor |
+| extension jobs (history, listings, price lists) | `chrome-extensions/msclassic-market/content.js` (`runJob`) | reload the extension, run from Compass > Data to capture |
+| your settings (theme, header, Sin character) | `hub/lib/prefs-file.mjs` | `/api/prefs`, `/api/storage` |
+| blocks you can arrange | `shared/js/bento-layout.mjs` (`autoBento` is called by `shared/js/shell.mjs`) | `bento-layout.test.mjs` |
+| Math and logic tabs | content: `<app>/js/math-panel.mjs` or `cash-portfolio/js/math.js`; mechanism: `shared/js/math-logic.mjs` | open the tab |
+| tables, steppers, badges, charts, tree table | `shared/design/*.css`, `shared/js/{bento,chart,inputs,tree-table}.mjs` | `shared/UI-DATABASE.md` lists options |
+| security, rate limits, robots | `shared/node/guard.mjs`, `shared/security.json` | `guard.test.mjs` |
+| which apps exist and their suite | `shared/apps.json` | menu in any app |
+| trays | `msclassic/apps/tray-winui` (installed) and `msclassic/apps/tray` (old PowerShell) | `publish.ps1`, logs in `%LOCALAPPDATA%\<Suite>Tray\logs` |
+
+## Apps and ports
+msclassic: hub 8770 (`/sin-builder/`, `/scroll-lab/`, `/compass/`, `/hub/`), Potion Market 8765, NX Portfolio 8766. personal: Planner 8780, Resume 8771, Invoices 8772, Wie Betaalt Wat 8773.
+
+## When something breaks
+1. `node scripts/doctor.mjs --fast`: syntax and servers.
+2. A FAIL on a server: open its log (`%LOCALAPPDATA%\MSClassicTray\logs\<id>.log` or `PersonalTray`).
+3. A wrong number: find the row above, open only that formula file and its test, add a failing case, fix it.
+4. A page that does not load: browser console; every app takes its maths from `/formulas/...` and its look from `/shared/...`.
+5. Save: `node scripts/sync.mjs "what changed"` (syntax, tests, privacy check, commit, push).
