@@ -4,6 +4,7 @@ import { initShell, loading } from "/shared/js/shell.mjs";
 import { hub } from "/shared/js/hub.mjs";
 import { esc, fmt, meso, pct, tile, chip, table, bindSort } from "/shared/js/bento.mjs";
 import { renderSeriesChart } from "/shared/js/chart.mjs";
+import { mathLogicHtml } from "/shared/js/math-logic.mjs";
 
 const $ = (s, r = document) => r.querySelector(s);
 const status = (t) => { const el = $("#status"); if (el) el.textContent = t; };
@@ -80,6 +81,7 @@ function items() {
   const cols = [
     { key: "name", label: "Item", cell: (r) => `<a class="item-link" href="/hub/#item-${r.id}">${esc(r.name)}</a>`, value: (r) => r.name },
     { key: "group", label: "Group", cell: (r) => esc(r.group), value: (r) => r.group },
+    { key: "from", label: "Comes from", title: "Where new copies come from (crates, crafting, mob drops, NPC shops). Empty = not known yet", cell: (r) => esc((r.from || []).join(", ") || "—") + (r.craftUse ? ` <span class="muted small">used in ${r.craftUse} recipe(s)</span>` : ""), value: (r) => (r.from || []).join(",") },
     { key: "price", label: "Price", num: true, cell: (r) => meso(r.price), value: (r) => r.price },
     { key: "play", label: "Play", cell: (r) => chip(PLAY[r.play].label, PLAY[r.play].tone), value: (r) => r.play },
     { key: "net", label: "Real return", num: true, title: "Return since its first price, after taking inflation out and the 3% sale tax", cell: (r) => `<span class="${tone(r.net)}">${signed(r.net)}</span>`, value: (r) => r.net },
@@ -121,6 +123,67 @@ async function data() {
   draw(); bindSort($("#cap-table"), st, draw);
 }
 
+const DAYMS = 864e5, dayText = (iso) => new Date(iso + "T12:00:00Z").toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" });
+function forecast() {
+  const F = INF.forecast, host = $("#view-forecast");
+  if (!F) { host.innerHTML = tile("Crate forecast", "<p class=\"empty\">No forecast yet.</p>"); return; }
+  const t = F.timing.all, curve = F.curves.all || [];
+  const lead = t ? `<div class="stat-chips">
+    <span class="stat-chip"><small>cheapest</small>${pct(t.buy.p, 0)} through the sale (price about ${pct(t.buy.ratio, 0)} of the opening price)</span>
+    ${t.sell ? `<span class="stat-chip"><small>best to sell</small>${pct(t.sell.p - 1, 0)} of a sale length after it ends</span><span class="stat-chip stat-chip--good"><small>buy low, sell high, after the 3% tax</small>${signed(t.edge, 0)}</span>` : ""}
+    <span class="stat-chip"><small>grace window</small>${F.graceDays} days after the sale: crates bought on the last day can still be opened</span>
+    <span class="stat-chip"><small>learned from</small>${F.learnedFrom.length} finished crates</span></div>` : "<p class=\"small muted\">Not enough finished crates to learn from yet.</p>";
+  const x = (p) => BASE + p * 100 * DAYMS;
+  const ser = [{ key: "mid", name: "Typical item", color: "#4cc38a", points: curve.map((c) => ({ t: x(c.p), y: c.ratio, note: c.runs + " crates, " + c.n + " items" })) }, { key: "lo", name: "Lowest crate", color: "#5aa9ff", cls: "is-dashed", points: curve.map((c) => ({ t: x(c.p), y: c.lo })) }, { key: "hi", name: "Highest crate", color: "#ff7a7a", cls: "is-dashed", points: curve.map((c) => ({ t: x(c.p), y: c.hi })) }];
+  const runCard = (r) => {
+    const rows = r.items.slice(0, 12);
+    const now = r.status === "on sale" ? "on sale" : r.status;
+    return tile(`${r.crate}${r.period ? " · period " + r.period : ""} ${chip(now, r.status === "on sale" ? "good" : r.status === "grace window" ? "warn" : "muted")}`,
+      `<p class="small">Sale ${esc(dayText(r.start))} to ${esc(dayText(r.end))} (${r.lengthDays} days), grace window until ${esc(dayText(r.graceEnds))}. ${pct(Math.min(1, r.progress), 0)} of the sale has passed${r.progress > 1 ? ", " + Math.max(0, Math.round((r.progress - 1) * r.lengthDays)) + " day(s) into the grace window" : ""}.</p>` +
+      (!r.learnable ? `<p class="small muted">This crate runs far longer than any finished one, so there is nothing like it to learn timing from. Its prices so far only rose or held; watch the Per crate table.</p>` : rows.length ? table({ columns: [
+        { key: "name", label: "Item", cell: (i) => esc(i.name), value: (i) => i.name },
+        { key: "price", label: "Price now", num: true, cell: (i) => meso(i.price), value: (i) => i.price },
+        { key: "buyOn", label: "Cheapest around", cell: (i) => esc(dayText(i.buyOn)) + (i.buyNow ? " " + chip("now", "good") : ""), value: (i) => i.buyOn },
+        { key: "low", label: "Low expected", num: true, cell: (i) => meso(i.expectedLow) + ' <span class="muted small">' + signed(i.lowVsNow, 0) + "</span>", value: (i) => i.expectedLow },
+        { key: "sellOn", label: "Sell around", cell: (i) => (i.sellOn ? esc(dayText(i.sellOn)) : "—"), value: (i) => i.sellOn },
+        { key: "peak", label: "Peak expected", num: true, cell: (i) => (i.expectedPeak ? meso(i.expectedPeak) : "—"), value: (i) => i.expectedPeak },
+        { key: "edge", label: "Gain after tax", num: true, cell: (i) => `<span class="${tone(i.edge)}">${signed(i.edge, 0)}</span>`, value: (i) => i.edge },
+      ], rows, sort: { key: "edge", dir: -1 }, empty: "No prices for this crate's items yet." }) + (r.items.length > 12 ? `<p class="small muted">${r.items.length - 12} more items.</p>` : "") : '<p class="small muted">No prices captured for this crate yet: scan its items with the extension.</p>'));
+  };
+  host.innerHTML = `<div class="stack-lg">${tile("How a crate's price moves", lead + '<div id="chart-phase"></div><p class="small muted">Median price of the crate items against how far through the sale they are (0% = first day, 100% = last sale day), with inflation taken out. Each crate counts once per step, so one crate cannot decide a point. Dotted lines are the lowest and highest crate. Only crates that ran 30 days or less teach this curve; the first crate (the market was still forming) is left out. This is an estimate from ${F.learnedFrom.length} crates: use it for timing, not for exact prices.</p>')}${F.live.map(runCard).join("")}</div>`;
+  renderSeriesChart($("#chart-phase"), ser, { dense: true, thin: true, unit: "x", digits: 2, xLabel: (tt) => pct((tt - BASE) / DAYMS / 100, 0), empty: "Not enough finished crates yet." });
+}
+
+function math() {
+  const b = INF.best, F = INF.forecast, t = F?.timing?.all;
+  $("#view-math").innerHTML = tile("Math and logic", mathLogicHtml({
+    intro: "Every number on these pages comes from the hub's real price history (meowdb daily prices and sales). Nothing here is a guess typed in by hand: the formulas below are the code in hub/formulas/inflation.mjs, and the live values come from your data right now.",
+    sections: [
+      { title: "Inflation (drift)", open: true, items: [
+        { name: "Daily return of one item", formula: "r(i,t) = ln( P(i,t) / P(i,t-1) )      only for two consecutive days; |r| > 1.2 is dropped as a data error", note: "A gap in the data is never smeared into one big move." },
+        { name: "Basket return", formula: "R(t) = trimmed mean of r(i,t) over all items i that have both days (20% cut from each tail)\nneeds at least 5 items that day", note: "Trimming keeps one wild item from moving the index." },
+        { name: "Index and rate", formula: "Index(t) = exp( sum of R up to t )\ndrift per day = exp( (mean(R) + median(R)) / 2 ) - 1\nper week = (1 + d)^7 - 1,  per month = (1 + d)^30 - 1", live: [["now", (b.perDay * 100).toFixed(2) + "% a day"], ["basis", b.basket], ["days", b.daysUsed], ["items", b.items], ["confidence", b.confidence]] },
+        { name: "Which basket", formula: "1. items outside any crate (supply steady)   2. scroll sale prices   3. crate items 7+ days after their sale ended\nOnly the first two are clean; the third includes the recovery after supply stopped.", note: "The best available basket is used and its confidence is shown." },
+      ] },
+      { title: "Real return and the plays", items: [
+        { name: "Real (inflation-adjusted) price", formula: "real(t) = P(t) / ( Index(t) / Index(t0) )" },
+        { name: "Net real return", formula: "net = (1 - 0.03) * (real(end) / real(start)) - 1      (3% Free Market store tax on the sale)" },
+        { name: "Share of days above start", formula: "share = days with real(t) >= real(start) / all days" },
+        { name: "Daily swing", formula: "vol = standard deviation of ln( real(t) / real(t-1) )" },
+        { name: "Play (if / else)", formula: "if net > 5% and share >= 60%  ->  Hold (calm and liquid) or Grow (jumpy or thin)\nelse if net > 0 and share >= 45%  ->  Keeps pace\nelse if vol in the top third and sold per day >= 3  ->  Swing\nelse  ->  Avoid", note: "Calm / jumpy are relative: top and bottom third of all items by vol." },
+      ] },
+      { title: "Crate lifecycle", items: [
+        { name: "Progress through the sale", formula: "p = ( day - T0 ) / ( Tend - T0 )          p = 1 is the last sale day\ngrace window = Tend .. Tend + 7 days (crates bought on the last day can still be opened)", note: "A 7-day and a 14-day crate line up on one axis." },
+        { name: "Price curve", formula: "ratio(i,p) = real price of item i at progress p / its own real price in the first 2 days\ncurve(p) = median over crates of ( median over that crate's items )   needs >= 2 crates per step", note: "Each crate counts once per step. Crates longer than 30 days and the very first crate are left out." },
+        { name: "Best day to buy and sell", formula: "buy p* = argmin of curve(p) while the crate is on sale or in its grace window\nsell p+ = argmax of curve(p) after p*, where >= 3 crates agree and p <= grace end + 0.5\nedge = curve(p+) * (1 - 0.03) / curve(p*) - 1", live: t ? [["buy at", pct(t.buy.p, 0) + " of the sale"], ["price then", pct(t.buy.ratio, 0) + " of opening"], ["edge", t.edge == null ? "n/a" : signed(t.edge, 0)]] : [] },
+        { name: "Forecast for one item", formula: "expected low = price now * curve(p*) / curve(p now)\nexpected peak = price now * curve(p+) / curve(p now)\nbuy date = T0 + p* * length,  sell date = T0 + p+ * length", note: "Items are grouped by drop rate (1%, up to 2%, above) when each group has enough crates." },
+      ] },
+      { title: "Where items come from", items: [
+        { name: "Faucets and sinks", formula: "faucets: crates, crafting recipes (meowdb), mob drops and NPC shops (item cards)\nsinks: recipes that use the item up, the 3% sale tax, slots used by scrolls", note: "Items with no known source say so; more captured item cards fill this in." },
+      ] },
+    ] }));
+}
+
 function switchView(v) {
   document.querySelectorAll(".tab").forEach((t) => { const on = t.dataset.view === v; t.classList.toggle("is-active", on); t.setAttribute("aria-selected", String(on)); });
   document.querySelectorAll(".view").forEach((s) => s.classList.toggle("is-active", s.id === "view-" + v));
@@ -134,10 +197,10 @@ async function main() {
   try { INF = await hub("/api/inflation", { ttl: 0 }); } catch (e) { status("The hub is off: " + e.message); loading.done(); return; }
   if (!INF || INF.error) { status(INF?.error || "No data yet."); await data(); loading.done(); return; }
   status(`Prices up to ${INF.lastDay}; ${INF.items.length} items.`);
-  overview(); items(); await data();
+  overview(); forecast(); items(); math(); await data();
   $("#tabs")?.addEventListener("click", (e) => { const b = e.target.closest(".tab"); if (b) switchView(b.dataset.view); });
   const hash = (location.hash || "").slice(1);
-  if (["overview", "items", "data"].includes(hash)) switchView(hash);
+  if (["overview", "forecast", "items", "data", "math"].includes(hash)) switchView(hash);
   setTimeout(() => loading.done(), 80);
 }
 main().catch((e) => { loading.done(); console.error(e); status("Error: " + e.message); });
