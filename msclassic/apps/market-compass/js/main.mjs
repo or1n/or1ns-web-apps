@@ -5,6 +5,7 @@ import { hub } from "/shared/js/hub.mjs";
 import { esc, fmt, meso, pct, tile, chip, table, bindSort } from "/shared/js/bento.mjs";
 import { renderSeriesChart } from "/shared/js/chart.mjs";
 import { mathLogicHtml } from "/shared/js/math-logic.mjs";
+import { makeBento } from "/shared/js/bento-layout.mjs";
 
 const $ = (s, r = document) => r.querySelector(s);
 const status = (t) => { const el = $("#status"); if (el) el.textContent = t; };
@@ -198,6 +199,8 @@ async function main() {
   if (!INF || INF.error) { status(INF?.error || "No data yet."); await data(); loading.done(); return; }
   status(`Prices up to ${INF.lastDay}; ${INF.items.length} items.`);
   overview(); forecast(); items(); math(); await data();
+  // every block can be moved and resized by the user (saved in this browser)
+  for (const v of ["overview", "forecast", "items", "data"]) { const c = $("#view-" + v + " .stack-lg"); if (c) { [...c.children].forEach((t, i) => { t.dataset.bentoId = v + i; t.dataset.bentoDef = "2"; }); makeBento(c, { key: "compass." + v, cols: 2 }); } }
   $("#tabs")?.addEventListener("click", (e) => { const b = e.target.closest(".tab"); if (b) switchView(b.dataset.view); });
   const hash = (location.hash || "").slice(1);
   if (["overview", "forecast", "items", "data", "math"].includes(hash)) switchView(hash);
