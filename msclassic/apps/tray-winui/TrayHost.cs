@@ -22,7 +22,7 @@ public sealed class TrayHost : IDisposable
         ui2 = new DispatcherQueueWrapper(Microsoft.UI.Dispatching.DispatcherQueue.GetForCurrentThread());
         foreach (var s in cfg.Servers) { var r = new ServerRunner(s, cfg.Root, logDir); r.Changed += () => ui2.Q.TryEnqueue(Refresh); runners.Add(r); }
         icon = new TaskbarIcon { ToolTipText = cfg.Label, MenuActivation = PopupActivationMode.LeftOrRightClick, NoLeftClickDelay = true };
-        var ico = Path.Combine(AppContext.BaseDirectory, "Assets", "tray.ico");
+        var ico = Path.Combine(AppContext.BaseDirectory, "Assets", cfg.Suite == "personal" ? "personal.ico" : "msclassic.ico");
         if (File.Exists(ico)) icon.Icon = new System.Drawing.Icon(ico);
         icon.ContextFlyout = BuildMenu();
         icon.ForceCreate();

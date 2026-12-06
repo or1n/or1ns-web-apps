@@ -13,7 +13,7 @@
     <EnableMsixTooling>true</EnableMsixTooling>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <ApplicationIcon>Assets\tray.ico</ApplicationIcon>
+    <ApplicationIcon>Assets\msclassic.ico</ApplicationIcon>
     <Version>1.0.0</Version>
     <Company>or1n</Company>
     <Product>MSClassic Tray</Product>
