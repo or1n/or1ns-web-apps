@@ -1,17 +1,10 @@
 # Market Compass
 
-Served by the hub at `http://127.0.0.1:8770/compass/` (start the hub; the tray lists it).
+Served by the hub at `http://127.0.0.1:8770/compass/`. One page, top to bottom:
 
-It answers three questions from the hub's price history:
+1. **Inflation**: base inflation per day (items outside crates, steady supply) as the headline, with the total market, crate items and crates after their sale next to it; switch the table between Baskets, By item type and Per crate.
+2. **Crate forecast**: price against how far through a sale a crate is, learned from every finished crate (the Founder's included), the 7-day grace window, and per item the cheapest day (ahead of you or already behind you) and the best day to sell.
+3. **What to do with each item**: Rising, Value, Steady, Mature, Falling or Thin, decided on the last two weeks with inflation taken out, the item's age and how cheap it is against its own 30-day level. What an item gained since its first price is shown but does not decide the call.
+4. **Math and logic** at the bottom: the equations with live values, from `hub/formulas/math/compass.mjs`.
 
-1. **How fast do prices drift (inflation)?** A chain-linked daily index: each day's typical price change across a basket of items. Three baskets are shown and the cleanest available one is the headline figure: items outside any crate (steady supply), scroll sale prices, and crate items after their sale ended (this one also contains the recovery once supply stopped, so it overstates drift; the app says so).
-2. **When are crate items cheapest?** Median price path since release (inflation taken out), the day each item hit its low, and per crate: low day, low against opening price, price now against the low.
-3. **What beats inflation?** Every item gets a real return (after drift and the 3% sale tax), the share of days it stood above its start, its daily swing, and how many sell a day, then one of five plays: Hold, Grow, Swing, Keeps pace, Avoid (see `hub/formulas/inflation.mjs`, `plays`).
-
-Maths: `apps/hub/formulas/inflation.mjs` (tests: `inflation.test.mjs`). Report: `apps/hub/lib/market-inflation.mjs`, served at `/api/inflation`. The NX Portfolio shows the same drift as a line ("Paid, if it had only kept up with inflation") and a note above its chart.
-
-## Getting a cleaner number
-
-Only crate items have a long history today. The extension (v0.26+) lists `Market:` sets next to the crates on any meowdb item page (scrolls, stars and ammo, earrings and accessories, weapons, armour, potions): press **Scan all missing**. It skips what the hub already has. The Data tab shows what is done.
-
-Real return looks backward. Items that began far below their later level show a large number that will not repeat; use the cheapest-day curve for timing.
+Data: one merged price series per item (`hub/lib/market-inflation.mjs`: cozy.markets and meso.watch for the latest days, then sales, meowdb for the long history; the same day is never counted twice). Maths: `hub/formulas/inflation.mjs` (tests next to it). What the hub holds and the scan tools are on the Wiki's Data page (`/hub/data.html`).
