@@ -1,5 +1,6 @@
 // BWatcher: a transparent, click-through window placed over a chosen window. It only draws text on top of
 // that window's area. It does not read or write other programs' memory, does not hook input and does not send keys.
+// For the Buff Watch start key it only asks Windows whether one chosen key is down (GetAsyncKeyState) while the page has armed it.
 // It follows the chosen window (moves and scales with it) and shows the alerts the local hub relays.
 using System.Diagnostics;
 using System.Drawing.Drawing2D;
@@ -59,6 +60,27 @@ internal sealed class HubClient
         {
             return null;
         }
+    }
+
+    /// <summary>The Buff Watch start key the page armed, or null.</summary>
+    public async Task<(string Key, bool Armed)?> GetArmAsync(CancellationToken ct)
+    {
+        try
+        {
+            using var doc = JsonDocument.Parse(await _http.GetStringAsync("api/buffwatch/arm", ct));
+            var r = doc.RootElement;
+            return (r.TryGetProperty("key", out var k) ? k.GetString() ?? "" : "", r.TryGetProperty("armed", out var a) && a.GetBoolean());
+        }
+        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or JsonException or InvalidOperationException)
+        {
+            return null;
+        }
+    }
+
+    public async Task PressAsync(CancellationToken ct)
+    {
+        try { using var _ = await _http.PostAsync("api/buffwatch/press", null, ct); }
+        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException) { }
     }
 
     public async Task<Alert?> GetAlertAsync(CancellationToken ct)
@@ -135,6 +157,50 @@ internal sealed class OverlayForm : Form
         _design.Tick += async (_, _) => _d = await _hub.GetDesignAsync(_cts.Token) ?? _d;
         Load += async (_, _) => { _d = await _hub.GetDesignAsync(_cts.Token) ?? _d; };
         _poll.Start(); _design.Start();
+
+        // Buff Watch start key: every 40 ms only asks Windows whether the armed key is down (no hook, nothing sent to any program)
+        _armPoll.Tick += async (_, _) => { var a = await _hub.GetArmAsync(_cts.Token); _armVk = a is { Armed: true } ? KeyToVk(a.Value.Key) : 0; };
+        _keyPoll.Tick += async (_, _) =>
+        {
+            if (_armVk == 0) { _keyDown = false; return; }
+            bool down = (NativeMethods.GetAsyncKeyState(_armVk) & 0x8000) != 0;
+            if (down && !_keyDown) await _hub.PressAsync(_cts.Token);
+            _keyDown = down;
+        };
+        _armPoll.Start(); _keyPoll.Start();
+    }
+
+    private readonly System.Windows.Forms.Timer _armPoll = new() { Interval = 500 };
+    private readonly System.Windows.Forms.Timer _keyPoll = new() { Interval = 40 };
+    private int _armVk;
+    private bool _keyDown;
+
+    /// <summary>A key name as the browser gives it (KeyboardEvent.key or .code) to a Windows virtual-key code; 0 when unknown.</summary>
+    internal static int KeyToVk(string key)
+    {
+        if (string.IsNullOrEmpty(key)) return 0;
+        var k = key.Trim();
+        if (k.StartsWith("Key", StringComparison.Ordinal) && k.Length == 4) k = k[3..];
+        if (k.StartsWith("Digit", StringComparison.Ordinal) && k.Length == 6) k = k[5..];
+        if (k.Length == 1)
+        {
+            char c = char.ToUpperInvariant(k[0]);
+            if (c is >= 'A' and <= 'Z' or >= '0' and <= '9') return c;
+            if (c == ' ') return 0x20;
+        }
+        if (k.Length >= 2 && k[0] == 'F' && int.TryParse(k[1..], out var f) && f is >= 1 and <= 24) return 0x70 + f - 1;
+        return k switch
+        {
+            "Shift" or "ShiftLeft" or "ShiftRight" => 0x10,
+            "Control" or "ControlLeft" or "ControlRight" => 0x11,
+            "Alt" or "AltLeft" or "AltRight" => 0x12,
+            "Space" or "Spacebar" => 0x20,
+            "PageUp" => 0x21, "PageDown" => 0x22, "End" => 0x23, "Home" => 0x24,
+            "Insert" => 0x2D, "Delete" => 0x2E,
+            "ArrowLeft" => 0x25, "ArrowUp" => 0x26, "ArrowRight" => 0x27, "ArrowDown" => 0x28,
+            "Enter" => 0x0D, "Tab" => 0x09,
+            _ => 0,
+        };
     }
 
     // Click-through, never takes focus, not in Alt-Tab.
@@ -271,7 +337,7 @@ internal sealed class OverlayForm : Form
 
     protected override void Dispose(bool disposing)
     {
-        if (disposing) { _cts.Cancel(); _frame.Dispose(); _poll.Dispose(); _design.Dispose(); _cts.Dispose(); }
+        if (disposing) { _cts.Cancel(); _frame.Dispose(); _poll.Dispose(); _design.Dispose(); _armPoll.Dispose(); _keyPoll.Dispose(); _cts.Dispose(); }
         base.Dispose(disposing);
     }
 }
@@ -289,4 +355,5 @@ internal static class NativeMethods
     [DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern int GetWindowText(IntPtr hWnd, System.Text.StringBuilder lpString, int nMaxCount);
     [DllImport("user32.dll")] public static extern bool GetClientRect(IntPtr hWnd, out RECT lpRect);
     [DllImport("user32.dll")] public static extern bool ClientToScreen(IntPtr hWnd, ref POINT lpPoint);
+    [DllImport("user32.dll")] public static extern short GetAsyncKeyState(int vKey);
 }
