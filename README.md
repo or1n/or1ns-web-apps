@@ -9,7 +9,7 @@ Repos hold the methods (code, algorithms, parsers, tests). Game data and formula
 
 | Repo | What |
 | --- | --- |
-| `or1ns-web-hub-shared` | Shared UI and UX, design tokens (no game logic) |
+| `or1ns-web-shared` | Shared UI and UX, design tokens (no game logic) |
 | `or1ns-web-msclassic-hub` | The Wiki: database, API, wiki browser, MapleStory game data and formulas |
 | `or1ns-web-msclassic-sin-builder` | Sin Builder |
 | `or1ns-web-msclassic-scroll-lab` | Scroll Lab |
