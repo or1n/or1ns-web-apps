@@ -10,7 +10,7 @@
         <MicaBackdrop />
     </Window.SystemBackdrop>
 
-    <Grid RowDefinitions="Auto,*">
+    <Grid x:Name="Root" RowDefinitions="Auto,*">
         <!-- title bar: the content extends into it -->
         <Grid x:Name="TitleBar" Height="48" Padding="16,0,140,0" ColumnSpacing="12" ColumnDefinitions="Auto,Auto,*">
             <FontIcon Glyph="&#xE916;" FontSize="16" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" VerticalAlignment="Center" />
@@ -18,7 +18,7 @@
             <TextBlock Grid.Column="2" Text="Companion for Buff Watch" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" VerticalAlignment="Center" />
         </Grid>
 
-        <ScrollViewer Grid.Row="1">
+        <ScrollViewer x:Name="Scroller" Grid.Row="1" ZoomMode="Enabled" MinZoomFactor="0.8" MaxZoomFactor="1.5" HorizontalScrollBarVisibility="Auto">
             <StackPanel Padding="24,4,24,24" Spacing="16" MaxWidth="980">
 
                 <InfoBar IsOpen="{x:Bind Vm.NeedsSharing, Mode=OneWay}" IsClosable="False" Severity="Informational"
@@ -130,6 +130,19 @@
                 <!-- app -->
                 <Expander Header="App settings" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
                     <StackPanel Spacing="8">
+                        <StackPanel Orientation="Horizontal" Spacing="16">
+                            <ComboBox Header="Theme" MinWidth="160" SelectedIndex="{x:Bind Vm.ThemeIndex, Mode=TwoWay}">
+                                <x:String>Use Windows setting</x:String>
+                                <x:String>Light</x:String>
+                                <x:String>Dark</x:String>
+                            </ComboBox>
+                            <ComboBox Header="Size" MinWidth="120" SelectedIndex="{x:Bind Vm.ZoomIndex, Mode=TwoWay}">
+                                <x:String>90 %</x:String>
+                                <x:String>100 %</x:String>
+                                <x:String>115 %</x:String>
+                                <x:String>130 %</x:String>
+                            </ComboBox>
+                        </StackPanel>
                         <ToggleSwitch Header="Start with Windows (in the tray)" IsOn="{x:Bind Vm.StartWithWindows, Mode=TwoWay}" />
                         <ToggleSwitch Header="Closing the window keeps BWatcher in the tray" IsOn="{x:Bind Vm.CloseToTray, Mode=TwoWay}" />
                         <TextBlock TextWrapping="Wrap" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}"
