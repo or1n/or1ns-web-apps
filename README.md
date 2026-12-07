@@ -1,5 +1,7 @@
 # or1n's web hub
 
+> **How this is made:** I am a software developer (or1n). I build and learn in the open, and I use Claude (Anthropic) as a coding assistant: for drafting, reviewing and explaining code. I write, test and decide on every change myself. This is stated openly, not hidden.
+
 One shared design and code base (`shared/`) and a family of local web apps. Each app category has its own data and its own look settings on the shared UI.
 Repos hold the methods (code, algorithms, parsers, tests). Game data and formulas live in the Wiki repo (`msclassic/apps/hub`). Personal data (profiles, holdings, databases, raw captures of other sites) stays on the PC and is never committed.
 
