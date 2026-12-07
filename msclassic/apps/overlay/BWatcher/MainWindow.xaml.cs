@@ -25,7 +25,12 @@ public sealed partial class MainWindow : Window
         ExtendsContentIntoTitleBar = true;
         SetTitleBar(TitleBar);
         AppWindow.SetIcon(Path.Combine(AppContext.BaseDirectory, "Assets", "bwatcher.ico"));
-        if (AppWindow.Presenter is OverlappedPresenter p) { p.PreferredMinimumWidth = 640; p.PreferredMinimumHeight = 560; }
+        // open at a size that shows every card; the minimum still shows the whole layout (cards wrap two by two)
+        double dpi = Win32.GetDpiForWindow(_hwnd) / 96.0; if (dpi <= 0) dpi = 1;
+        if (AppWindow.Presenter is OverlappedPresenter p) { p.PreferredMinimumWidth = (int)(760 * dpi); p.PreferredMinimumHeight = (int)(720 * dpi); }
+        var area = DisplayArea.GetFromWindowId(AppWindow.Id, DisplayAreaFallback.Primary).WorkArea;
+        int w = Math.Min((int)(1040 * dpi), area.Width), h = Math.Min((int)(980 * dpi), area.Height);
+        AppWindow.MoveAndResize(new Windows.Graphics.RectInt32(area.X + (area.Width - w) / 2, area.Y + (area.Height - h) / 2, w, h));
 
         // the start key: Raw Input to this window, also while the game has focus
         _keys = new KeyWatcher(_hwnd);
@@ -51,9 +56,8 @@ public sealed partial class MainWindow : Window
         Activated += (_, _) =>
         {
             if (sized) return; sized = true;
-            double scale = (Content as FrameworkElement)?.XamlRoot?.RasterizationScale ?? 1.0;
-            AppWindow.Resize(new Windows.Graphics.SizeInt32((int)(1000 * scale), (int)(860 * scale)));
-            Relayout(1000);
+            Relayout(AppWindow.Size.Width / dpi);
+            StartCursor(dpi);
         };
     }
 
@@ -70,6 +74,37 @@ public sealed partial class MainWindow : Window
             var el = (FrameworkElement)StatusGrid.Children[k];
             Grid.SetColumn(el, k % cols); Grid.SetRow(el, k / cols);
         }
+    }
+
+    // ---- the MapleStory cursor: hover on something clickable, press, drag a slider, scroll ----
+    private MapleCursor? _cursor;
+    private bool _pressed;
+    private void StartCursor(double dpi)
+    {
+        _cursor = new MapleCursor(_hwnd, dpi) { Enabled = Vm.MapleCursorOn };
+        Vm.LookChanged += () => { if (_cursor != null) _cursor.Enabled = Vm.MapleCursorOn; };
+        var end = DispatcherQueue.CreateTimer(); end.Interval = TimeSpan.FromMilliseconds(350); end.IsRepeating = false;
+        end.Tick += (_, _) => _cursor?.Set("point");
+        Root.AddHandler(UIElement.PointerMovedEvent, new Microsoft.UI.Xaml.Input.PointerEventHandler((_, e) => { if (!_pressed) _cursor?.Set(StateFor(e.OriginalSource as DependencyObject)); }), true);
+        Root.AddHandler(UIElement.PointerPressedEvent, new Microsoft.UI.Xaml.Input.PointerEventHandler((_, e) => { _pressed = true; _cursor?.Set(StateFor(e.OriginalSource as DependencyObject) == "pickup" ? "pickup" : "press"); }), true);
+        Root.AddHandler(UIElement.PointerReleasedEvent, new Microsoft.UI.Xaml.Input.PointerEventHandler((_, e) => { _pressed = false; _cursor?.Set(StateFor(e.OriginalSource as DependencyObject)); }), true);
+        Root.AddHandler(UIElement.PointerWheelChangedEvent, new Microsoft.UI.Xaml.Input.PointerEventHandler((_, e) => { _cursor?.Set(e.GetCurrentPoint(Root).Properties.IsHorizontalMouseWheel ? "scroll_h" : "scroll_v"); end.Stop(); end.Start(); }), true);
+        // WinUI makes some child windows later (popups, menus): hook them as they appear
+        var rehook = DispatcherQueue.CreateTimer(); rehook.Interval = TimeSpan.FromSeconds(2); rehook.Tick += (_, _) => _cursor?.HookAll(); rehook.Start();
+        Closed += (_, _) => { rehook.Stop(); _cursor?.Dispose(); };
+    }
+    private static string StateFor(DependencyObject? d)
+    {
+        for (; d != null; d = Microsoft.UI.Xaml.Media.VisualTreeHelper.GetParent(d))
+        {
+            switch (d)
+            {
+                case Slider or Microsoft.UI.Xaml.Controls.Primitives.Thumb: return "pickup";
+                case Microsoft.UI.Xaml.Controls.Primitives.ButtonBase or ToggleSwitch or ComboBox or ListViewItem or Expander or Microsoft.UI.Xaml.Documents.Hyperlink: return "clickable";
+                case TextBox or AutoSuggestBox: return "point";
+            }
+        }
+        return "point";
     }
 
     /// <summary>Theme (Windows / light / dark, also for the caption buttons) and the content size.</summary>
@@ -105,6 +140,7 @@ public sealed partial class MainWindow : Window
             ("", () => { }),
             ("Exit", ExitApp),
         };
+        ApplyMenuTheme();
         var m = Win32.CreatePopupMenu();
         for (int i = 0; i < items.Length; i++) Win32.AppendMenuW(m, items[i].Text.Length == 0 ? 0x800u : 0u, (UIntPtr)(i + 1), items[i].Text.Length == 0 ? null : items[i].Text);
         Win32.GetCursorPos(out var pt);
@@ -113,6 +149,16 @@ public sealed partial class MainWindow : Window
         Win32.PostMessageW(_hwnd, 0, 0, 0);
         Win32.DestroyMenu(m);
         if (chosen > 0) items[chosen - 1].Run();
+    }
+
+    // Native popup menus follow dark mode only when the process opts in (uxtheme SetPreferredAppMode #135, FlushMenuThemes #136),
+    // the same as the MSClassic tray. Follows BWatcher's theme setting, or Windows.
+    [System.Runtime.InteropServices.DllImport("uxtheme.dll", EntryPoint = "#135")] private static extern int SetPreferredAppMode(int mode);
+    [System.Runtime.InteropServices.DllImport("uxtheme.dll", EntryPoint = "#136")] private static extern void FlushMenuThemes();
+    private void ApplyMenuTheme()
+    {
+        bool dark = Vm.Theme switch { 1 => false, 2 => true, _ => Application.Current.RequestedTheme == ApplicationTheme.Dark };
+        try { SetPreferredAppMode(dark ? 2 : 3); FlushMenuThemes(); } catch { }
     }
 
     // ---- game window picker: suggests the titles of open windows ----

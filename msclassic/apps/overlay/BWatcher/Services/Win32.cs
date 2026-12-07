@@ -15,6 +15,7 @@ internal static partial class Win32
 
     [DllImport("user32.dll")] public static extern bool EnumWindows(EnumWindowsProc lpEnumFunc, IntPtr lParam);
     [LibraryImport("user32.dll")][return: MarshalAs(UnmanagedType.Bool)] public static partial bool IsWindowVisible(IntPtr hWnd);
+    [LibraryImport("user32.dll")] public static partial uint GetDpiForWindow(IntPtr hWnd);
     /// <summary>Reads whether a key is down right now. Read-only: it sends and changes nothing.</summary>
     [LibraryImport("user32.dll")] public static partial short GetAsyncKeyState(int vKey);
     [LibraryImport("user32.dll")][return: MarshalAs(UnmanagedType.Bool)] public static partial bool IsWindow(IntPtr hWnd);
