@@ -87,6 +87,7 @@ public sealed partial class MainWindow : Window
             ("Open Buff Watch page", () => Vm.OpenPageCommand.Execute(null)),
             ("Test alert", () => Vm.TestAlertCommand.Execute(null)),
             ("Open recordings", () => Vm.OpenRecordingsCommand.Execute(null)),
+            ("Report bug", () => System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("https://github.com/or1n/or1ns-web-hub/issues/new?labels=bug&title=BWatcher%3A%20") { UseShellExecute = true })),
             ("", () => { }),
             ("Exit", ExitApp),
         };
