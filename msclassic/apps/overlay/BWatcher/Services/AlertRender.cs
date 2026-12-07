@@ -30,10 +30,13 @@ public static partial class AlertRender
 
     private sealed record Run(string Part, string Text, Color Color, bool Bold, bool Italic, float Px);
 
-    [GeneratedRegex(@"\{(buff|key)\}")] private static partial Regex Token();
+    [GeneratedRegex(@"\{(buff|key|icon)\}")] private static partial Regex Token();
 
     /// <summary>Draws onto g (a W x H transparent bitmap). Returns the window opacity 0..1 (design opacity times the animation).</summary>
-    public static float Draw(Graphics g, int W, int H, OverlayDesign d, string buff, string key, double t)
+    public static float Draw(Graphics g, int W, int H, OverlayDesign d, string buff, string key, double t, System.Drawing.Image? icon = null) => Draw(g, W, H, d, buff, key, t, icon, out _);
+
+    /// <summary>As Draw, and gives the area the text covers (without animation) in game-window pixels.</summary>
+    public static float Draw(Graphics g, int W, int H, OverlayDesign d, string buff, string key, double t, System.Drawing.Image? icon, out RectangleF area)
     {
         var a = Animate(d.Anim, t, d.Speed);
         float unit = H / 1080f, baseFont = W * d.Size / 100f * a.Scale;
@@ -47,7 +50,7 @@ public static partial class AlertRender
         {
             if (m.Index > i) runs.Add(Base(d, d.Text[i..m.Index], baseFont));
             var part = m.Groups[1].Value; var ts = d.Token(part);
-            runs.Add(new Run(part, part == "buff" ? buff : key, Parse(ts.Color, Color.White), ts.Weight >= 600, ts.Italic, Math.Max(6, baseFont * (ts.Scale <= 0 ? 1 : ts.Scale))));
+            runs.Add(new Run(part, part == "buff" ? buff : part == "icon" ? "■" : key, Parse(ts.Color, Color.White), ts.Weight >= 600, ts.Italic, Math.Max(6, baseFont * (ts.Scale <= 0 ? 1 : ts.Scale))));
             i = m.Index + m.Length;
         }
         if (i < d.Text.Length) runs.Add(Base(d, d.Text[i..], baseFont));
@@ -60,13 +63,22 @@ public static partial class AlertRender
         fmt.FormatFlags |= StringFormatFlags.MeasureTrailingSpaces;
 
         // widths (advance), centred like the canvas
-        var widths = runs.Select(r => { using var f = new Font(family, r.Px, Style(r), GraphicsUnit.Pixel); return g.MeasureString(r.Text, f, PointF.Empty, fmt).Width; }).ToList();
+        var widths = runs.Select(r => { if (r.Part == "icon") return r.Px * 1.15f; using var f = new Font(family, r.Px, Style(r), GraphicsUnit.Pixel); return g.MeasureString(r.Text, f, PointF.Empty, fmt).Width; }).ToList();
         float total = widths.Sum(), em = baseFont;
         float x = W * d.X / 100f - total / 2 + a.Dx * em, cy = H * d.Y / 100f + a.Dy * em;
+        float maxPx = runs.Count > 0 ? runs.Max(r => r.Px) : baseFont;
+        area = new RectangleF(x, cy - maxPx * 0.65f, total, maxPx * 1.3f);
 
         for (int k = 0; k < runs.Count; k++)
         {
             var r = runs[k]; var st = Style(r);
+            if (r.Part == "icon")
+            {
+                var box = new RectangleF(x, cy - r.Px / 2, r.Px, r.Px);
+                if (icon is not null) { var im = g.InterpolationMode; var po = g.PixelOffsetMode; g.InterpolationMode = InterpolationMode.NearestNeighbor; g.PixelOffsetMode = PixelOffsetMode.Half; g.DrawImage(icon, box); g.InterpolationMode = im; g.PixelOffsetMode = po; }
+                else { using var ph = new SolidBrush(Color.FromArgb(51, 255, 255, 255)); g.FillRectangle(ph, box); }
+                x += widths[k]; continue;
+            }
             if (!family.IsStyleAvailable(st)) st = FontStyle.Regular;
             // canvas "middle" baseline: the middle of the em square
             float emH = family.GetEmHeight(st), asc = family.GetCellAscent(st);

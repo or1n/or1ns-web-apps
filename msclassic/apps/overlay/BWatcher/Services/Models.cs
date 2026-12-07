@@ -10,7 +10,7 @@ public sealed record ReviewInfo(string? Name, int Frames, int Kept, string? Sess
 public sealed record RecConfig(string? Key, int Secs, int Every, bool AutoStop);
 public sealed record ArmInfo(string? Key, bool Armed);
 public sealed record PageState(string? Preset, bool Sharing, string? Count, List<BuffInfo>? Buffs, RecInfo? Rec, ReviewInfo? Review, RecConfig? Cfg, long At, long Seq, ArmInfo? Arm);
-public sealed record OverlayAlert(long Id, string? Text, long At);
+public sealed record OverlayAlert(long Id, string? Text, long At, string? Buff = null, string? Icon = null);
 
 /// <summary>The alert design from Buff Watch's Alert design tab (data/overlay.json). Same fields as hub/web/overlay-render.mjs.</summary>
 public sealed record OverlayDesign
@@ -44,11 +44,11 @@ public sealed record OverlayDesign
         Effect = (StrokeW ?? 3) > 0 ? "outline" : "none",
     };
     public TokenStyle Token(string part) => Tokens is not null && Tokens.TryGetValue(part, out var t) ? t
-        : part == "buff" ? new TokenStyle("#ffffff", 900, 1.1f, false) : new TokenStyle("#7fdbff", 700, 1f, false);
+        : part == "buff" ? new TokenStyle("#ffffff", 900, 1.1f, false) : part == "icon" ? new TokenStyle("#ffffff", 400, 1.4f, false) : new TokenStyle("#7fdbff", 700, 1f, false);
 }
 public sealed record TokenStyle(string Color, int Weight, float Scale, bool Italic);
 public sealed record OverlayDoc(OverlayDesign? Design);
-public sealed record LivePreview(bool On, OverlayDesign? Design, string? Buff, string? Key);
+public sealed record LivePreview(bool On, OverlayDesign? Design, string? Buff, string? Key, string? Icon = null);
 
 [JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase, PropertyNameCaseInsensitive = true, NumberHandling = JsonNumberHandling.AllowReadingFromString)]
 [JsonSerializable(typeof(PageState))]

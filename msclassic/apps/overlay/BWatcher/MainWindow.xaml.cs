@@ -25,12 +25,10 @@ public sealed partial class MainWindow : Window
         ExtendsContentIntoTitleBar = true;
         SetTitleBar(TitleBar);
         AppWindow.SetIcon(Path.Combine(AppContext.BaseDirectory, "Assets", "bwatcher.ico"));
-        // open at a size that shows every card; the minimum still shows the whole layout (cards wrap two by two)
-        double dpi = Win32.GetDpiForWindow(_hwnd) / 96.0; if (dpi <= 0) dpi = 1;
-        if (AppWindow.Presenter is OverlappedPresenter p) { p.PreferredMinimumWidth = (int)(760 * dpi); p.PreferredMinimumHeight = (int)(720 * dpi); }
-        var area = DisplayArea.GetFromWindowId(AppWindow.Id, DisplayAreaFallback.Primary).WorkArea;
-        int w = Math.Min((int)(1040 * dpi), area.Width), h = Math.Min((int)(980 * dpi), area.Height);
-        AppWindow.MoveAndResize(new Windows.Graphics.RectInt32(area.X + (area.Width - w) / 2, area.Y + (area.Height - h) / 2, w, h));
+        // a fixed size from the content: the Windows display scale times the app scale (title bar slider); not resizable
+        _dpi = Win32.GetDpiForWindow(_hwnd) / 96.0; if (_dpi <= 0) _dpi = 1;
+        if (AppWindow.Presenter is OverlappedPresenter p) { p.IsResizable = false; p.IsMaximizable = false; }
+        FitWindow(true);
 
         // the start key: Raw Input to this window, also while the game has focus
         _keys = new KeyWatcher(_hwnd);
@@ -49,17 +47,41 @@ public sealed partial class MainWindow : Window
             if (!_exiting && Vm.CloseToTray) { e.Cancel = true; AppWindow.Hide(); }
         };
         Closed += (_, _) => { _keys.Dispose(); _tray.Dispose(); };
-        SizeChanged += (_, e) => Relayout(e.Size.Width);
+        Body.SizeChanged += (_, _) => FitWindow(false);
         Vm.LookChanged += ApplyLook;
         Root.Loaded += (_, _) => ApplyLook();
         bool sized = false;
         Activated += (_, _) =>
         {
             if (sized) return; sized = true;
-            Relayout(AppWindow.Size.Width / dpi);
-            StartCursor(dpi);
+            Relayout(1000);
+            FitWindow(true);
+            StartCursor(_dpi);
         };
     }
+
+    private double _dpi = 1;
+    private int _lastW, _lastH;
+    /// <summary>Sizes the window to the whole content (no scrolling), scaled by Windows and the app scale; kept inside the screen.</summary>
+    private void FitWindow(bool center)
+    {
+        Body.Measure(new Windows.Foundation.Size(1000, double.PositiveInfinity));
+        double contentH = Body.DesiredSize.Height > 0 ? Body.DesiredSize.Height : 900;
+        double z = Vm.ZoomFactor * _dpi;
+        var area = DisplayArea.GetFromWindowId(AppWindow.Id, DisplayAreaFallback.Primary).WorkArea;
+        // when the screen is too small, shrink the whole app to fit rather than cut it
+        double fit = Math.Min(1, Math.Min(area.Width / (1000 * z), (area.Height - 48 * _dpi) / (contentH * z)));
+        int w = (int)Math.Ceiling(1000 * z * fit), h = (int)Math.Ceiling(48 * _dpi + contentH * z * fit);
+        Scaler.Width = w / _dpi; Scaler.Height = (h - 48 * _dpi) / _dpi;
+        if (w == _lastW && h == _lastH) return;
+        _lastW = w; _lastH = h;
+        var pos = AppWindow.Position;
+        int x = center ? area.X + (area.Width - w) / 2 : Math.Clamp(pos.X, area.X, area.X + area.Width - w);
+        int y = center ? area.Y + (area.Height - h) / 2 : Math.Clamp(pos.Y, area.Y, area.Y + area.Height - h);
+        AppWindow.MoveAndResize(new Windows.Graphics.RectInt32(x, y, w, h));
+    }
+
+    private void ThemeButton_Click(object sender, RoutedEventArgs e) => Vm.ToggleTheme();
 
     /// <summary>Status cards: four across on a wide window, two by two on a narrow one.</summary>
     private void Relayout(double width)
@@ -85,10 +107,13 @@ public sealed partial class MainWindow : Window
         Vm.LookChanged += () => { if (_cursor != null) _cursor.Enabled = Vm.MapleCursorOn; };
         var end = DispatcherQueue.CreateTimer(); end.Interval = TimeSpan.FromMilliseconds(350); end.IsRepeating = false;
         end.Tick += (_, _) => _cursor?.Set("point");
-        Root.AddHandler(UIElement.PointerMovedEvent, new Microsoft.UI.Xaml.Input.PointerEventHandler((_, e) => { if (!_pressed) _cursor?.Set(StateFor(e.OriginalSource as DependencyObject)); }), true);
+        Root.AddHandler(UIElement.PointerMovedEvent, new Microsoft.UI.Xaml.Input.PointerEventHandler((_, e) => { if (!_pressed) _cursor?.Set(StateFor(e.OriginalSource as DependencyObject)); Reapply(); }), true);
         Root.AddHandler(UIElement.PointerPressedEvent, new Microsoft.UI.Xaml.Input.PointerEventHandler((_, e) => { _pressed = true; _cursor?.Set(StateFor(e.OriginalSource as DependencyObject) == "pickup" ? "pickup" : "press"); }), true);
         Root.AddHandler(UIElement.PointerReleasedEvent, new Microsoft.UI.Xaml.Input.PointerEventHandler((_, e) => { _pressed = false; _cursor?.Set(StateFor(e.OriginalSource as DependencyObject)); }), true);
         Root.AddHandler(UIElement.PointerWheelChangedEvent, new Microsoft.UI.Xaml.Input.PointerEventHandler((_, e) => { _cursor?.Set(e.GetCurrentPoint(Root).Properties.IsHorizontalMouseWheel ? "scroll_h" : "scroll_v"); end.Stop(); end.Start(); }), true);
+        // WinUI puts its arrow back after each pointer event: set the frame again once it is done
+        void Reapply() { DispatcherQueue.TryEnqueue(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, () => _cursor?.Apply()); }
+        Root.AddHandler(UIElement.PointerEnteredEvent, new Microsoft.UI.Xaml.Input.PointerEventHandler((_, _) => Reapply()), true);
         // WinUI makes some child windows later (popups, menus): hook them as they appear
         var rehook = DispatcherQueue.CreateTimer(); rehook.Interval = TimeSpan.FromSeconds(2); rehook.Tick += (_, _) => _cursor?.HookAll(); rehook.Start();
         Closed += (_, _) => { rehook.Stop(); _cursor?.Dispose(); };
@@ -116,7 +141,8 @@ public sealed partial class MainWindow : Window
         tb.ButtonBackgroundColor = Colors.Transparent; tb.ButtonInactiveBackgroundColor = Colors.Transparent;
         tb.ButtonForegroundColor = dark ? Colors.White : Colors.Black;
         tb.ButtonHoverBackgroundColor = dark ? Windows.UI.Color.FromArgb(24, 255, 255, 255) : Windows.UI.Color.FromArgb(24, 0, 0, 0);
-        Scroller.ChangeView(null, null, (float)Vm.ZoomFactor, true);
+        Vm.IsDark = Root.ActualTheme == ElementTheme.Dark; Vm.RefreshThemeIcon();
+        FitWindow(false);
     }
 
     public void ShowWindow()

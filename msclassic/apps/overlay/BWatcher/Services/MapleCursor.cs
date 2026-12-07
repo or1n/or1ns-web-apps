@@ -53,6 +53,9 @@ public sealed partial class MapleCursor : IDisposable
         Show();
     }
 
+    /// <summary>WinUI sets its own arrow while it handles pointer input; call after that to put the current frame back.</summary>
+    public void Apply() { if (Enabled && _current != IntPtr.Zero && Over()) SetCursor(_current); }
+
     private void Show()
     {
         if (!_states.TryGetValue(_state, out var frames)) return;

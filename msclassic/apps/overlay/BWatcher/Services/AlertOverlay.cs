@@ -21,7 +21,7 @@ public sealed class AlertOverlay : IDisposable
     private volatile string _liveBuff = "Haste", _liveKey = "Alt";
     private long _shownAt, _liveSince;
     private bool _visible, _cleared = true;
-    private int _w, _h;
+    private int _w, _h, _gx, _gy;
 
     public string GameTitle { get; set; } = "MapleStory";
     public bool Enabled { get; set; } = true;
@@ -40,11 +40,13 @@ public sealed class AlertOverlay : IDisposable
     public void SetDesign(OverlayDesign? d) { if (d is not null) _design = d.Upgraded(); }
 
     /// <summary>Shows an alert. The page sends "Recast Haste"; the buff name goes into {buff}.</summary>
-    public void Show(string text)
+    public void Show(string text, string? buff = null, string? icon = null)
     {
-        _buff = text.StartsWith("Recast ", StringComparison.Ordinal) ? text[7..] : text;
+        _buff = !string.IsNullOrEmpty(buff) ? buff : text.StartsWith("Recast ", StringComparison.Ordinal) ? text[7..] : text;
+        _icon = Icons.Get(icon);
         if (_hwnd != IntPtr.Zero) Win32.PostMessageW(_hwnd, WM_SHOW, 0, 0);
     }
+    private volatile System.Drawing.Image? _icon, _liveIcon;
 
     /// <summary>Live preview from the Alert design tab: drawn until it is turned off.</summary>
     public void Live(LivePreview p)
@@ -52,6 +54,7 @@ public sealed class AlertOverlay : IDisposable
         _liveDesign = p.On && p.Design is not null ? p.Design.Upgraded() : null;
         if (!string.IsNullOrEmpty(p.Buff)) _liveBuff = p.Buff;
         if (!string.IsNullOrEmpty(p.Key)) _liveKey = p.Key;
+        _liveIcon = Icons.Get(p.Icon);
         if (_hwnd != IntPtr.Zero) Win32.PostMessageW(_hwnd, WM_LIVE, 0, 0);
     }
 
@@ -92,15 +95,17 @@ public sealed class AlertOverlay : IDisposable
     private bool Frame()
     {
         var live = _liveDesign;
-        double t; OverlayDesign d; string buff, key;
-        if (live is not null) { d = live; t = (Environment.TickCount64 - _liveSince) / 1000.0; buff = _liveBuff; key = _liveKey; }
-        else if (_shownAt != 0 && (t = (Environment.TickCount64 - _shownAt) / 1000.0) <= Math.Max(1, _design.Show)) { d = _design; buff = _buff; key = Key; }
+        double t; OverlayDesign d; string buff, key; System.Drawing.Image? icon;
+        if (live is not null) { d = live; t = (Environment.TickCount64 - _liveSince) / 1000.0; buff = _liveBuff; key = _liveKey; icon = _liveIcon; }
+        else if (_shownAt != 0 && (t = (Environment.TickCount64 - _shownAt) / 1000.0) <= Math.Max(1, _design.Show)) { d = _design; buff = _buff; key = Key; icon = _icon; }
         else { _shownAt = 0; Clear(); return false; }
         if (!_visible || _w <= 0 || _h <= 0) return true;
-        using var bmp = new System.Drawing.Bitmap(_w, _h, System.Drawing.Imaging.PixelFormat.Format32bppPArgb);
+        // only the part of the game window around the text is drawn and sent each frame: smooth animation even at 4K
+        var r = Region(d, buff, key, icon);
+        using var bmp = new System.Drawing.Bitmap(r.Width, r.Height, System.Drawing.Imaging.PixelFormat.Format32bppPArgb);
         float alpha;
-        using (var g = System.Drawing.Graphics.FromImage(bmp)) { g.Clear(System.Drawing.Color.Transparent); alpha = AlertRender.Draw(g, _w, _h, d, buff, key, t); }
-        Push(bmp, (byte)Math.Round(alpha * 255));
+        using (var g = System.Drawing.Graphics.FromImage(bmp)) { g.Clear(System.Drawing.Color.Transparent); g.TranslateTransform(-r.X, -r.Y); alpha = AlertRender.Draw(g, _w, _h, d, buff, key, t, icon); }
+        Push(bmp, (byte)Math.Round(alpha * 255), r);
         _cleared = false;
         return true;
     }
@@ -108,19 +113,38 @@ public sealed class AlertOverlay : IDisposable
     private void Clear()
     {
         if (_cleared || _w <= 0 || _h <= 0) return;
-        using var bmp = new System.Drawing.Bitmap(_w, _h, System.Drawing.Imaging.PixelFormat.Format32bppPArgb);
-        Push(bmp, 0); _cleared = true;
+        using var bmp = new System.Drawing.Bitmap(1, 1, System.Drawing.Imaging.PixelFormat.Format32bppPArgb);
+        Push(bmp, 0, new System.Drawing.Rectangle(0, 0, 1, 1)); _cleared = true;
+    }
+
+    // the text's area plus room for the animation (pulse, bob, shake) and the widest effect (glow)
+    private (OverlayDesign, string, string, int, int)? _regionKey;
+    private System.Drawing.Rectangle _region;
+    private System.Drawing.Rectangle Region(OverlayDesign d, string buff, string key, System.Drawing.Image? icon)
+    {
+        var k = (d, buff, key, _w, _h);
+        if (_regionKey == k) return _region;
+        using var probe = new System.Drawing.Bitmap(1, 1);
+        using var g = System.Drawing.Graphics.FromImage(probe);
+        AlertRender.Draw(g, _w, _h, d with { Anim = "none" }, buff, key, 0, icon, out var a);
+        float em = _w * d.Size / 100f, pad = em * 0.6f + Math.Max(0, d.EffectW) * _h / 1080f * 14 + 4;
+        var rf = System.Drawing.RectangleF.Inflate(a, a.Width * 0.08f + pad, a.Height * 0.08f + pad);
+        var r = System.Drawing.Rectangle.Intersect(System.Drawing.Rectangle.Round(rf), new System.Drawing.Rectangle(0, 0, _w, _h));
+        if (r.Width < 1 || r.Height < 1) r = new System.Drawing.Rectangle(0, 0, 1, 1);
+        _regionKey = k; _region = r;
+        return r;
     }
 
     // per-pixel alpha: the bitmap's own transparency, times one opacity for the whole alert
-    private void Push(System.Drawing.Bitmap bmp, byte opacity)
+    private void Push(System.Drawing.Bitmap bmp, byte opacity, System.Drawing.Rectangle at)
     {
         var screen = GetDC(IntPtr.Zero); var mem = Win32.CreateCompatibleDC(screen);
         var hb = bmp.GetHbitmap(System.Drawing.Color.FromArgb(0)); var old = Win32.SelectObject(mem, hb);
         try
         {
-            var size = new SIZE { cx = _w, cy = _h }; var src = new Win32.POINT(); var blend = new BLENDFUNCTION { BlendOp = 0, SourceConstantAlpha = opacity, AlphaFormat = 1 };
-            UpdateLayeredWindow(_hwnd, screen, IntPtr.Zero, ref size, mem, ref src, 0, ref blend, 2 /* ULW_ALPHA */);
+            var size = new SIZE { cx = at.Width, cy = at.Height }; var src = new Win32.POINT(); var blend = new BLENDFUNCTION { BlendOp = 0, SourceConstantAlpha = opacity, AlphaFormat = 1 };
+            var dst = new Win32.POINT { X = _gx + at.X, Y = _gy + at.Y };
+            UpdateLayeredWindow(_hwnd, screen, ref dst, ref size, mem, ref src, 0, ref blend, 2 /* ULW_ALPHA */);
         }
         finally { Win32.SelectObject(mem, old); Win32.DeleteObject(hb); Win32.DeleteDC(mem); ReleaseDC(IntPtr.Zero, screen); }
     }
@@ -138,8 +162,10 @@ public sealed class AlertOverlay : IDisposable
         }
         var p = new Win32.POINT();
         Win32.ClientToScreen(_game, ref p);
-        _w = rc.Right; _h = rc.Bottom;
-        Win32.SetWindowPos(_hwnd, Win32.HWND_TOPMOST, p.X, p.Y, _w, _h, Win32.SWP_NOACTIVATE | Win32.SWP_SHOWWINDOW);
+        if (_w != rc.Right || _h != rc.Bottom) _regionKey = null;
+        _w = rc.Right; _h = rc.Bottom; _gx = p.X; _gy = p.Y;
+        // the window itself is placed by UpdateLayeredWindow around the text; here it is only kept on top and shown
+        Win32.SetWindowPos(_hwnd, Win32.HWND_TOPMOST, 0, 0, 0, 0, Win32.SWP_NOACTIVATE | Win32.SWP_SHOWWINDOW | 0x0001 /* NOSIZE */ | 0x0002 /* NOMOVE */);
         _visible = true;
     }
 
@@ -154,7 +180,31 @@ public sealed class AlertOverlay : IDisposable
 
     [StructLayout(LayoutKind.Sequential)] private struct SIZE { public int cx, cy; }
     [StructLayout(LayoutKind.Sequential, Pack = 1)] private struct BLENDFUNCTION { public byte BlendOp, BlendFlags, SourceConstantAlpha, AlphaFormat; }
-    [DllImport("user32.dll")] private static extern bool UpdateLayeredWindow(IntPtr hwnd, IntPtr hdcDst, IntPtr pptDst, ref SIZE psize, IntPtr hdcSrc, ref Win32.POINT pptSrc, uint crKey, ref BLENDFUNCTION pblend, uint dwFlags);
+    [DllImport("user32.dll")] private static extern bool UpdateLayeredWindow(IntPtr hwnd, IntPtr hdcDst, ref Win32.POINT pptDst, ref SIZE psize, IntPtr hdcSrc, ref Win32.POINT pptSrc, uint crKey, ref BLENDFUNCTION pblend, uint dwFlags);
     [DllImport("user32.dll")] private static extern IntPtr GetDC(IntPtr hwnd);
     [DllImport("user32.dll")] private static extern int ReleaseDC(IntPtr hwnd, IntPtr dc);
+}
+
+/// <summary>Buff pictures for {icon}: from a data: URL (recorded icon) or the icon address (downloaded once, kept in memory).</summary>
+internal static class Icons
+{
+    private static readonly Dictionary<string, System.Drawing.Image?> Cache = [];
+    private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromSeconds(5) };
+    public static System.Drawing.Image? Get(string? src)
+    {
+        if (string.IsNullOrEmpty(src)) return null;
+        lock (Cache) if (Cache.TryGetValue(src, out var hit)) return hit;
+        System.Drawing.Image? img = null;
+        try
+        {
+            byte[] bytes;
+            if (src.StartsWith("data:", StringComparison.Ordinal)) bytes = Convert.FromBase64String(src[(src.IndexOf(',') + 1)..]);
+            else if (src.StartsWith("https://", StringComparison.Ordinal)) bytes = Http.GetByteArrayAsync(new Uri(src)).GetAwaiter().GetResult();
+            else return null;
+            using var ms = new MemoryStream(bytes); using var tmp = System.Drawing.Image.FromStream(ms); img = new System.Drawing.Bitmap(tmp);
+        }
+        catch (Exception ex) when (ex is FormatException or HttpRequestException or TaskCanceledException or ArgumentException or IOException) { }
+        lock (Cache) Cache[src] = img;
+        return img;
+    }
 }
