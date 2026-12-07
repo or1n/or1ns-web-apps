@@ -24,6 +24,7 @@ public partial class App : Application
         _showSignal = new EventWaitHandle(false, EventResetMode.AutoReset, InstanceName + ".show");
         if (!first) { _showSignal.Set(); Exit(); return; }
 
+        RegisterLink();
         var settings = AppSettings.Load();
         _hub = new HubClient();
         _overlay = new AlertOverlay();
@@ -39,5 +40,19 @@ public partial class App : Application
         bool tray = Environment.GetCommandLineArgs().Contains("--tray", StringComparer.OrdinalIgnoreCase);
         if (!tray) _window.Activate();
         else _window.AppWindow.Hide();
+    }
+
+    /// <summary>bwatcher:// links (the "Open BWatcher" button on the Buff Watch page) start or show this app. Current user only.</summary>
+    private static void RegisterLink()
+    {
+        try
+        {
+            var exe = Environment.ProcessPath; if (exe is null) return;
+            using var k = Microsoft.Win32.Registry.CurrentUser.CreateSubKey(@"Software\Classes\bwatcher");
+            k.SetValue("", "URL:BWatcher"); k.SetValue("URL Protocol", "");
+            using var c = k.CreateSubKey(@"shell\open\command");
+            c.SetValue("", $"\"{exe}\" \"%1\"");
+        }
+        catch { }
     }
 }
