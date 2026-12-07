@@ -1,0 +1,278 @@
+// MSClassic overlay window.
+// A transparent, click-through window placed over the MapleStory window. It only draws text on top of the
+// game's area. It does not read or write the game's memory, does not hook input and does not send keys.
+// It follows the game window (moves and scales with it) and shows the buff alerts the hub relays.
+using System.Diagnostics;
+using System.Drawing.Drawing2D;
+using System.Net.Http.Json;
+using System.Runtime.InteropServices;
+using System.Text.Json;
+using System.Text.Json.Serialization;
+
+namespace MSClassic.Overlay;
+
+internal static class Program
+{
+    [STAThread]
+    private static void Main()
+    {
+        ApplicationConfiguration.Initialize();
+        Application.Run(new OverlayForm(new HubClient(new Uri("http://127.0.0.1:8770/"))));
+    }
+}
+
+/// <summary>Reads the design and the latest alert from the hub. Failures are quiet: the overlay just keeps its last values.</summary>
+internal sealed class HubClient
+{
+    private static readonly JsonSerializerOptions Json = new() { PropertyNameCaseInsensitive = true };
+    private readonly HttpClient _http;
+
+    public HubClient(Uri baseUri)
+    {
+        _http = new HttpClient { BaseAddress = baseUri, Timeout = TimeSpan.FromSeconds(2) };
+    }
+
+    public async Task<OverlayDesign?> GetDesignAsync(CancellationToken ct)
+    {
+        try
+        {
+            using var doc = JsonDocument.Parse(await _http.GetStringAsync("api/overlay", ct));
+            return doc.RootElement.TryGetProperty("design", out var d) && d.ValueKind == JsonValueKind.Object
+                ? d.Deserialize<OverlayDesign>(Json)
+                : null;
+        }
+        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or JsonException)
+        {
+            return null;
+        }
+    }
+
+    public async Task<Alert?> GetAlertAsync(CancellationToken ct)
+    {
+        try
+        {
+            return await _http.GetFromJsonAsync<Alert>("api/overlay/alert", Json, ct);
+        }
+        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or JsonException)
+        {
+            return null;
+        }
+    }
+}
+
+public sealed record Alert(
+    [property: JsonPropertyName("id")] long Id,
+    [property: JsonPropertyName("text")] string Text,
+    [property: JsonPropertyName("at")] long At);
+
+/// <summary>The design the designer page saves (see hub/web/overlay.html).</summary>
+public sealed class OverlayDesign
+{
+    public string Text { get; set; } = "Recast {buff}";
+    public string Font { get; set; } = "Segoe UI";
+    public int Weight { get; set; } = 700;
+    public float Size { get; set; } = 3f;          // % of the game window's width
+    public string Color { get; set; } = "#ffd23f";
+    public string Stroke { get; set; } = "#000000";
+    public float StrokeW { get; set; } = 3f;        // px at 1080 p game height
+    public float Shadow { get; set; } = 6f;
+    public float Opacity { get; set; } = 100f;     // %
+    public float X { get; set; } = 50f;            // % across the game window
+    public float Y { get; set; } = 22f;            // % down the game window
+    public string Anim { get; set; } = "pulse";
+    public float Speed { get; set; } = 0.8f;       // seconds per cycle
+    public float Show { get; set; } = 6f;          // seconds
+}
+
+internal sealed class OverlayForm : Form
+{
+    private const int WS_EX_TRANSPARENT = 0x20, WS_EX_TOOLWINDOW = 0x80, WS_EX_NOACTIVATE = 0x08000000;
+    private static readonly Color Key = Color.Magenta;
+
+    private readonly HubClient _hub;
+    private readonly System.Windows.Forms.Timer _frame = new() { Interval = 16 };   // ~60 fps while showing
+    private readonly System.Windows.Forms.Timer _poll = new() { Interval = 250 };   // alerts and the game window
+    private readonly System.Windows.Forms.Timer _design = new() { Interval = 3000 };
+    private readonly Stopwatch _clock = new();
+    private CancellationTokenSource _cts = new();
+    private OverlayDesign _d = new();
+    private Alert? _alert;
+    private long _lastAlertId;
+    private IntPtr _game = IntPtr.Zero;
+    private string _shown = "";
+    private bool _visible;
+
+    public OverlayForm(HubClient hub)
+    {
+        _hub = hub;
+        FormBorderStyle = FormBorderStyle.None;
+        ShowInTaskbar = false;
+        TopMost = true;
+        StartPosition = FormStartPosition.Manual;
+        BackColor = Key;
+        TransparencyKey = Key;
+        DoubleBuffered = true;
+        Text = "MSClassic Overlay";
+        Bounds = new Rectangle(0, 0, 1, 1);
+        Hide();
+
+        _frame.Tick += (_, _) => Invalidate();
+        _poll.Tick += async (_, _) => await PollAsync();
+        _design.Tick += async (_, _) => _d = await _hub.GetDesignAsync(_cts.Token) ?? _d;
+        Load += async (_, _) => { _d = await _hub.GetDesignAsync(_cts.Token) ?? _d; };
+        _poll.Start(); _design.Start();
+    }
+
+    // Click-through, never takes focus, not in Alt-Tab.
+    protected override CreateParams CreateParams
+    {
+        get
+        {
+            var cp = base.CreateParams;
+            cp.ExStyle |= WS_EX_TRANSPARENT | WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE;
+            return cp;
+        }
+    }
+    protected override bool ShowWithoutActivation => true;
+
+    private async Task PollAsync()
+    {
+        FollowGameWindow();
+        var a = await _hub.GetAlertAsync(_cts.Token);
+        if (a is null || a.Id == _lastAlertId || a.Id == 0) return;
+        _lastAlertId = a.Id;
+        _alert = a;
+        _shown = a.Text;
+        _clock.Restart();
+        _frame.Start();
+    }
+
+    /// <summary>Moves and sizes the overlay to the game's client area, or hides it when the game is not open.</summary>
+    private void FollowGameWindow()
+    {
+        if (_game == IntPtr.Zero || !NativeMethods.IsWindow(_game) || NativeMethods.IsIconic(_game))
+            _game = FindGameWindow();
+        if (_game == IntPtr.Zero)
+        {
+            if (_visible) { Hide(); _visible = false; }
+            return;
+        }
+        if (!NativeMethods.GetClientRect(_game, out var rc)) return;
+        var pt = new NativeMethods.POINT { X = 0, Y = 0 };
+        NativeMethods.ClientToScreen(_game, ref pt);
+        var bounds = new Rectangle(pt.X, pt.Y, rc.Right - rc.Left, rc.Bottom - rc.Top);
+        if (bounds.Width <= 0 || bounds.Height <= 0) return;
+        if (Bounds != bounds) Bounds = bounds;
+        if (!_visible) { Show(); _visible = true; }
+    }
+
+    private static IntPtr FindGameWindow()
+    {
+        IntPtr best = IntPtr.Zero; long bestArea = 0;
+        NativeMethods.EnumWindows((h, _) =>
+        {
+            if (!NativeMethods.IsWindowVisible(h)) return true;
+            var sb = new System.Text.StringBuilder(256);
+            NativeMethods.GetWindowText(h, sb, sb.Capacity);
+            var title = sb.ToString();
+            if (!title.Contains("MapleStory", StringComparison.OrdinalIgnoreCase)) return true;
+            if (!NativeMethods.GetClientRect(h, out var rc)) return true;
+            long area = (long)(rc.Right - rc.Left) * (rc.Bottom - rc.Top);
+            if (area > bestArea) { bestArea = area; best = h; }
+            return true;
+        }, IntPtr.Zero);
+        return best;
+    }
+
+    protected override void OnPaint(PaintEventArgs e)
+    {
+        base.OnPaint(e);
+        if (_alert is null) return;
+        var elapsed = _clock.Elapsed.TotalSeconds;
+        if (elapsed > Math.Max(1, _d.Show)) { _frame.Stop(); _alert = null; return; }
+
+        var g = e.Graphics;
+        g.SmoothingMode = SmoothingMode.AntiAlias;
+        g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.AntiAliasGridFit;
+
+        var w = ClientSize.Width; var h = ClientSize.Height;
+        float px = w * _d.Size / 100f;                       // font size scales with the game window
+        float scale = h / 1080f;                              // outline and shadow scale with the game height
+        var (dx, dy, sc, alpha) = Animate(_d.Anim, elapsed, Math.Max(0.2f, _d.Speed));
+        var text = _d.Text.Replace("{buff}", _shown.Replace("Recast ", "", StringComparison.Ordinal));
+
+        using var family = FontFamilyOr(_d.Font);
+        using var font = new Font(family, Math.Max(4f, px * sc), FontStyleFromWeight(_d.Weight), GraphicsUnit.Pixel);
+        using var path = new GraphicsPath();
+        var size = g.MeasureString(text, font);
+        float cx = w * _d.X / 100f + dx, cy = h * _d.Y / 100f + dy;
+        var origin = new PointF(cx - size.Width / 2f, cy - size.Height / 2f);
+        path.AddString(text, family, (int)FontStyleFromWeight(_d.Weight), font.Size, origin, StringFormat.GenericDefault);
+
+        int a = (int)Math.Round(Math.Clamp(_d.Opacity, 0, 100) / 100f * alpha * 255f);
+        if (a <= 0) return;
+        var fill = ColorTranslator.FromHtml(_d.Color);
+        var edge = ColorTranslator.FromHtml(_d.Stroke);
+
+        if (_d.Shadow > 0)
+        {
+            using var shadow = new SolidBrush(Color.FromArgb(a / 2, 0, 0, 0));
+            using var sp = (GraphicsPath)path.Clone();
+            sp.Transform(new Matrix(1, 0, 0, 1, 0, _d.Shadow * scale / 2f));
+            g.FillPath(shadow, sp);
+        }
+        using (var brush = new SolidBrush(Color.FromArgb(a, fill)))
+        {
+            if (_d.StrokeW > 0)
+            {
+                using var pen = new Pen(Color.FromArgb(a, edge), Math.Max(1f, _d.StrokeW * scale) * 2f) { LineJoin = LineJoin.Round };
+                g.DrawPath(pen, path);
+            }
+            g.FillPath(brush, path);
+        }
+    }
+
+    /// <summary>Offsets, scale and alpha for the chosen animation at this moment.</summary>
+    private static (float dx, float dy, float scale, float alpha) Animate(string anim, double t, float speed)
+    {
+        double phase = (t % speed) / speed;                  // 0..1 each cycle
+        double wave = Math.Sin(phase * Math.PI * 2);
+        return anim switch
+        {
+            "pulse" => (0, 0, (float)(1 + 0.12 * wave), 1),
+            "blink" => (0, 0, 1, phase < 0.5 ? 1 : 0.15f),
+            "bob"   => (0, (float)(-0.6 * Math.Abs(wave) * 40), 1, 1),
+            "shake" => ((float)(Math.Sin(phase * Math.PI * 8) * 6), 0, 1, 1),
+            "slide" => (0, (float)((1 - Math.Min(1, t / speed)) * 40), 1, (float)Math.Min(1, t / speed)),
+            _ => (0, 0, 1, 1),
+        };
+    }
+
+    private static FontStyle FontStyleFromWeight(int weight) => weight >= 700 ? FontStyle.Bold : FontStyle.Regular;
+
+    private static FontFamily FontFamilyOr(string name)
+    {
+        try { return new FontFamily(name); } catch (ArgumentException) { return FontFamily.GenericSansSerif; }
+    }
+
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing) { _cts.Cancel(); _frame.Dispose(); _poll.Dispose(); _design.Dispose(); _cts.Dispose(); }
+        base.Dispose(disposing);
+    }
+}
+
+internal static class NativeMethods
+{
+    [StructLayout(LayoutKind.Sequential)] public struct RECT { public int Left, Top, Right, Bottom; }
+    [StructLayout(LayoutKind.Sequential)] public struct POINT { public int X, Y; }
+    public delegate bool EnumProc(IntPtr hWnd, IntPtr lParam);
+
+    [DllImport("user32.dll")] public static extern bool EnumWindows(EnumProc lpEnumFunc, IntPtr lParam);
+    [DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr hWnd);
+    [DllImport("user32.dll")] public static extern bool IsWindow(IntPtr hWnd);
+    [DllImport("user32.dll")] public static extern bool IsIconic(IntPtr hWnd);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern int GetWindowText(IntPtr hWnd, System.Text.StringBuilder lpString, int nMaxCount);
+    [DllImport("user32.dll")] public static extern bool GetClientRect(IntPtr hWnd, out RECT lpRect);
+    [DllImport("user32.dll")] public static extern bool ClientToScreen(IntPtr hWnd, ref POINT lpPoint);
+}
