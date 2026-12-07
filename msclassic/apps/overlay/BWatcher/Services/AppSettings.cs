@@ -11,6 +11,10 @@ public sealed class AppSettings
     public bool OverlayOn { get; set; } = true;
     public bool CloseToTray { get; set; } = true;
     public bool StartMinimized { get; set; }
+    /// <summary>0 = follow Windows, 1 = light, 2 = dark.</summary>
+    public int Theme { get; set; }
+    /// <summary>Extra zoom on top of the Windows display scale: 90, 100, 115 or 130 (%).</summary>
+    public int Zoom { get; set; } = 100;
 
     private static string Dir => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "BWatcher");
     private static string File_ => Path.Combine(Dir, "settings.json");

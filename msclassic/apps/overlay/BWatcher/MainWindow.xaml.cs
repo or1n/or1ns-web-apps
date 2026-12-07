@@ -45,6 +45,8 @@ public sealed partial class MainWindow : Window
         };
         Closed += (_, _) => { _keys.Dispose(); _tray.Dispose(); };
         SizeChanged += (_, e) => Relayout(e.Size.Width);
+        Vm.LookChanged += ApplyLook;
+        Root.Loaded += (_, _) => ApplyLook();
         bool sized = false;
         Activated += (_, _) =>
         {
@@ -68,6 +70,18 @@ public sealed partial class MainWindow : Window
             var el = (FrameworkElement)StatusGrid.Children[k];
             Grid.SetColumn(el, k % cols); Grid.SetRow(el, k / cols);
         }
+    }
+
+    /// <summary>Theme (Windows / light / dark, also for the caption buttons) and the content size.</summary>
+    private void ApplyLook()
+    {
+        Root.RequestedTheme = Vm.Theme switch { 1 => ElementTheme.Light, 2 => ElementTheme.Dark, _ => ElementTheme.Default };
+        bool dark = Root.ActualTheme == ElementTheme.Dark;
+        var tb = AppWindow.TitleBar;
+        tb.ButtonBackgroundColor = Colors.Transparent; tb.ButtonInactiveBackgroundColor = Colors.Transparent;
+        tb.ButtonForegroundColor = dark ? Colors.White : Colors.Black;
+        tb.ButtonHoverBackgroundColor = dark ? Windows.UI.Color.FromArgb(24, 255, 255, 255) : Windows.UI.Color.FromArgb(24, 0, 0, 0);
+        Scroller.ChangeView(null, null, (float)Vm.ZoomFactor, true);
     }
 
     public void ShowWindow()

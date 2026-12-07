@@ -56,6 +56,15 @@ public sealed partial class MainViewModel : ObservableObject
     [ObservableProperty] public partial bool CloseToTray { get; set; }
     [ObservableProperty] public partial bool StartWithWindows { get; set; }
     [ObservableProperty] public partial string LastAlert { get; set; } = "";
+    [ObservableProperty] public partial int ThemeIndex { get; set; }
+    [ObservableProperty] public partial int ZoomIndex { get; set; } = 1;
+    public static readonly int[] Zooms = [90, 100, 115, 130];
+    /// <summary>The window applies theme and zoom when these change.</summary>
+    public event Action? LookChanged;
+    public int Theme => ThemeIndex;
+    public double ZoomFactor => Zooms[Math.Clamp(ZoomIndex, 0, Zooms.Length - 1)] / 100.0;
+    partial void OnThemeIndexChanged(int value) { if (_loading) return; _settings.Theme = value; _settings.Save(); LookChanged?.Invoke(); }
+    partial void OnZoomIndexChanged(int value) { if (_loading) return; _settings.Zoom = Zooms[Math.Clamp(value, 0, Zooms.Length - 1)]; _settings.Save(); LookChanged?.Invoke(); }
 
     private bool _loading = true;
 
@@ -65,6 +74,7 @@ public sealed partial class MainViewModel : ObservableObject
         _ui = DispatcherQueue.GetForCurrentThread();
         WindowTitle = settings.WindowTitle; OverlayOn = settings.OverlayOn; CloseToTray = settings.CloseToTray;
         StartWithWindows = AppSettings.StartWithWindows;
+        ThemeIndex = Math.Clamp(settings.Theme, 0, 2); ZoomIndex = Math.Max(0, Array.IndexOf(Zooms, settings.Zoom));
         _overlay.GameTitle = WindowTitle; _overlay.Enabled = OverlayOn;
         _loading = false;
 
