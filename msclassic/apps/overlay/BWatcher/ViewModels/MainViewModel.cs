@@ -92,7 +92,7 @@ public sealed partial class MainViewModel : ObservableObject
         hub.Arm += a => _ui.TryEnqueue(() => ApplyArm(a));
         hub.Design += d => _overlay.SetDesign(d);
         hub.Live += lv => _overlay.Live(lv);
-        hub.Alert += a => _ui.TryEnqueue(() => { if (string.IsNullOrEmpty(a.Text)) return; LastAlert = a.Text; var al = a; _ = Task.Run(() => _overlay.Show(al.Text!, al.Buff, al.Icon, al.Key)); });
+        hub.Alert += a => _ui.TryEnqueue(() => { var al = a; if (al.Clear) { _ = Task.Run(() => _overlay.Hide(al.Buff)); return; } if (string.IsNullOrEmpty(al.Text)) return; LastAlert = al.Text; _ = Task.Run(() => _overlay.Show(al.Text!, al.Buff, al.Icon, al.Key, al.Hold)); });
 
         _clock = _ui.CreateTimer();
         _clock.Interval = TimeSpan.FromMilliseconds(500);
