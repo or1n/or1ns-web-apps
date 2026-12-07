@@ -13,26 +13,49 @@ namespace BWatcher;
 
 internal static class Program
 {
-    /// <summary>Part of the window title to sit over. Read from bwatcher.json next to the program (key "windowTitle").</summary>
-    internal static string TargetTitle { get; private set; } = "";
+    /// <summary>Part of the window title to sit over (default "MapleStory"). Saved in %APPDATA%\BWatcher\bwatcher.json.</summary>
+    internal static string TargetTitle { get; set; } = "MapleStory";
+    /// <summary>Whether the alert overlay is drawn over the game.</summary>
+    internal static bool OverlayOn { get; set; } = true;
+    internal const string HubUrl = "http://127.0.0.1:8770/";
+
+    private static string SettingsFile => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "BWatcher", "bwatcher.json");
 
     private static void LoadSettings()
     {
+        foreach (var file in new[] { SettingsFile, Path.Combine(AppContext.BaseDirectory, "bwatcher.json") })
+        {
+            try
+            {
+                using var doc = JsonDocument.Parse(File.ReadAllText(file));
+                if (doc.RootElement.TryGetProperty("windowTitle", out var t) && !string.IsNullOrWhiteSpace(t.GetString())) TargetTitle = t.GetString()!;
+                if (doc.RootElement.TryGetProperty("overlay", out var o) && o.ValueKind is JsonValueKind.True or JsonValueKind.False) OverlayOn = o.GetBoolean();
+                return;
+            }
+            catch (Exception ex) when (ex is IOException or JsonException or UnauthorizedAccessException) { }
+        }
+    }
+
+    internal static void SaveSettings()
+    {
         try
         {
-            var file = Path.Combine(AppContext.BaseDirectory, "bwatcher.json");
-            using var doc = JsonDocument.Parse(File.ReadAllText(file));
-            if (doc.RootElement.TryGetProperty("windowTitle", out var t)) TargetTitle = t.GetString() ?? "";
+            Directory.CreateDirectory(Path.GetDirectoryName(SettingsFile)!);
+            File.WriteAllText(SettingsFile, JsonSerializer.Serialize(new { windowTitle = TargetTitle, overlay = OverlayOn }, new JsonSerializerOptions { WriteIndented = true }));
         }
-        catch (Exception ex) when (ex is IOException or JsonException or UnauthorizedAccessException) { }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
     }
 
     [STAThread]
     private static void Main()
     {
+        using var single = new Mutex(true, "BWatcher.single", out bool first);
+        if (!first) { NativeMethods.ShowExisting("BWatcher"); return; }
         LoadSettings();
         ApplicationConfiguration.Initialize();
-        Application.Run(new OverlayForm(new HubClient(new Uri("http://127.0.0.1:8770/"))));
+        var hub = new HubClient(new Uri(HubUrl));
+        var overlay = new OverlayForm(hub);
+        Application.Run(new ControlForm(hub, overlay));
     }
 }
 
@@ -75,6 +98,20 @@ internal sealed class HubClient
         {
             return null;
         }
+    }
+
+    /// <summary>GET a hub path as JSON; null when the hub is not reachable.</summary>
+    public async Task<JsonDocument?> GetJsonAsync(string path, CancellationToken ct)
+    {
+        try { return JsonDocument.Parse(await _http.GetStringAsync(path, ct)); }
+        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or JsonException) { return null; }
+    }
+
+    /// <summary>POST a JSON body; true when the hub answered OK.</summary>
+    public async Task<bool> PostJsonAsync(string path, object body, CancellationToken ct)
+    {
+        try { using var r = await _http.PostAsJsonAsync(path, body, ct); return r.IsSuccessStatusCode; }
+        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException) { return false; }
     }
 
     public async Task PressAsync(CancellationToken ct)
@@ -175,6 +212,13 @@ internal sealed class OverlayForm : Form
     private int _armVk;
     private bool _keyDown;
 
+    /// <summary>True while the game window is found; read by the control window.</summary>
+    public bool GameFound { get; private set; }
+    /// <summary>The key BWatcher is watching right now (0 = none); read by the control window.</summary>
+    public int WatchedVk => _armVk;
+    /// <summary>Forget the window found so far, after the title changed.</summary>
+    public void ResetGame() => _game = IntPtr.Zero;
+
     /// <summary>A key name as the browser gives it (KeyboardEvent.key or .code) to a Windows virtual-key code; 0 when unknown.</summary>
     internal static int KeyToVk(string key)
     {
@@ -232,7 +276,8 @@ internal sealed class OverlayForm : Form
     {
         if (_game == IntPtr.Zero || !NativeMethods.IsWindow(_game) || NativeMethods.IsIconic(_game))
             _game = FindGameWindow();
-        if (_game == IntPtr.Zero)
+        GameFound = _game != IntPtr.Zero;
+        if (_game == IntPtr.Zero || !Program.OverlayOn)
         {
             if (_visible) { Hide(); _visible = false; }
             return;
@@ -356,4 +401,31 @@ internal static class NativeMethods
     [DllImport("user32.dll")] public static extern bool GetClientRect(IntPtr hWnd, out RECT lpRect);
     [DllImport("user32.dll")] public static extern bool ClientToScreen(IntPtr hWnd, ref POINT lpPoint);
     [DllImport("user32.dll")] public static extern short GetAsyncKeyState(int vKey);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern IntPtr FindWindow(string? lpClassName, string lpWindowName);
+    [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr hWnd, int nCmdShow);
+    [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr hWnd);
+
+    /// <summary>A second start brings the open control window to the front instead.</summary>
+    public static void ShowExisting(string title)
+    {
+        var h = FindWindow(null, title);
+        if (h != IntPtr.Zero) { ShowWindow(h, 9); SetForegroundWindow(h); }
+    }
+
+    /// <summary>Titles of the visible top-level windows, for the game window picker.</summary>
+    public static List<string> WindowTitles()
+    {
+        var list = new List<string>();
+        EnumWindows((h, _) =>
+        {
+            if (!IsWindowVisible(h)) return true;
+            var sb = new System.Text.StringBuilder(256);
+            GetWindowText(h, sb, sb.Capacity);
+            var t = sb.ToString().Trim();
+            if (t.Length > 0 && !list.Contains(t)) list.Add(t);
+            return true;
+        }, IntPtr.Zero);
+        list.Sort(StringComparer.OrdinalIgnoreCase);
+        return list;
+    }
 }
