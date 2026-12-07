@@ -1,7 +1,6 @@
-// MSClassic overlay window.
-// A transparent, click-through window placed over the MapleStory window. It only draws text on top of the
-// game's area. It does not read or write the game's memory, does not hook input and does not send keys.
-// It follows the game window (moves and scales with it) and shows the buff alerts the hub relays.
+// BWatcher: a transparent, click-through window placed over a chosen window. It only draws text on top of
+// that window's area. It does not read or write other programs' memory, does not hook input and does not send keys.
+// It follows the chosen window (moves and scales with it) and shows the alerts the local hub relays.
 using System.Diagnostics;
 using System.Drawing.Drawing2D;
 using System.Net.Http.Json;
@@ -9,13 +8,28 @@ using System.Runtime.InteropServices;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
-namespace MSClassic.Overlay;
+namespace BWatcher;
 
 internal static class Program
 {
+    /// <summary>Part of the window title to sit over. Read from bwatcher.json next to the program (key "windowTitle").</summary>
+    internal static string TargetTitle { get; private set; } = "";
+
+    private static void LoadSettings()
+    {
+        try
+        {
+            var file = Path.Combine(AppContext.BaseDirectory, "bwatcher.json");
+            using var doc = JsonDocument.Parse(File.ReadAllText(file));
+            if (doc.RootElement.TryGetProperty("windowTitle", out var t)) TargetTitle = t.GetString() ?? "";
+        }
+        catch (Exception ex) when (ex is IOException or JsonException or UnauthorizedAccessException) { }
+    }
+
     [STAThread]
     private static void Main()
     {
+        LoadSettings();
         ApplicationConfiguration.Initialize();
         Application.Run(new OverlayForm(new HubClient(new Uri("http://127.0.0.1:8770/"))));
     }
@@ -112,7 +126,7 @@ internal sealed class OverlayForm : Form
         BackColor = Key;
         TransparencyKey = Key;
         DoubleBuffered = true;
-        Text = "MSClassic Overlay";
+        Text = "BWatcher";
         Bounds = new Rectangle(0, 0, 1, 1);
         Hide();
 
@@ -175,7 +189,7 @@ internal sealed class OverlayForm : Form
             var sb = new System.Text.StringBuilder(256);
             NativeMethods.GetWindowText(h, sb, sb.Capacity);
             var title = sb.ToString();
-            if (!title.Contains("MapleStory", StringComparison.OrdinalIgnoreCase)) return true;
+            if (string.IsNullOrEmpty(TargetTitle) || !title.Contains(TargetTitle, StringComparison.OrdinalIgnoreCase)) return true;
             if (!NativeMethods.GetClientRect(h, out var rc)) return true;
             long area = (long)(rc.Right - rc.Left) * (rc.Bottom - rc.Top);
             if (area > bestArea) { bestArea = area; best = h; }

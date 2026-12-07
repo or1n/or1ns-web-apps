@@ -6,8 +6,8 @@
     <UseWindowsForms>true</UseWindowsForms>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
-    <AssemblyName>MSClassicOverlay</AssemblyName>
-    <RootNamespace>MSClassic.Overlay</RootNamespace>
+    <AssemblyName>BWatcher</AssemblyName>
+    <RootNamespace>BWatcher</RootNamespace>
     <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
     <SelfContained>false</SelfContained>
     <PublishSingleFile>true</PublishSingleFile>
