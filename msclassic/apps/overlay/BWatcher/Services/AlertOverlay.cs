@@ -40,8 +40,9 @@ public sealed class AlertOverlay : IDisposable
     public void SetDesign(OverlayDesign? d) { if (d is not null) _design = d.Upgraded(); }
 
     /// <summary>Shows an alert. The page sends "Recast Haste"; the buff name goes into {buff}.</summary>
-    public void Show(string text, string? buff = null, string? icon = null)
+    public void Show(string text, string? buff = null, string? icon = null, string? key = null)
     {
+        if (!string.IsNullOrEmpty(key)) Key = key == " " ? "Space" : key;
         _buff = !string.IsNullOrEmpty(buff) ? buff : text.StartsWith("Recast ", StringComparison.Ordinal) ? text[7..] : text;
         _icon = Icons.Get(icon);
         if (_hwnd != IntPtr.Zero) Win32.PostMessageW(_hwnd, WM_SHOW, 0, 0);

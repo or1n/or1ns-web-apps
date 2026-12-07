@@ -92,7 +92,7 @@ public sealed partial class MainViewModel : ObservableObject
         hub.Arm += a => _ui.TryEnqueue(() => ApplyArm(a));
         hub.Design += d => _overlay.SetDesign(d);
         hub.Live += lv => _overlay.Live(lv);
-        hub.Alert += a => _ui.TryEnqueue(() => { if (string.IsNullOrEmpty(a.Text)) return; LastAlert = a.Text; var al = a; _ = Task.Run(() => _overlay.Show(al.Text!, al.Buff, al.Icon)); });
+        hub.Alert += a => _ui.TryEnqueue(() => { if (string.IsNullOrEmpty(a.Text)) return; LastAlert = a.Text; var al = a; _ = Task.Run(() => _overlay.Show(al.Text!, al.Buff, al.Icon, al.Key)); });
 
         _clock = _ui.CreateTimer();
         _clock.Interval = TimeSpan.FromMilliseconds(500);
@@ -134,7 +134,7 @@ public sealed partial class MainViewModel : ObservableObject
             if (k >= Buffs.Count || Buffs[k].Index != b.I) { if (k < Buffs.Count) Buffs.RemoveAt(k); Buffs.Insert(k, new BuffRow { Index = b.I }); }
             var row = Buffs[k];
             row.Name = b.Name; row.Status = b.Status ?? ""; row.Tone = b.Cls ?? "grey";
-            row.Recorded = b.Duration > 0 ? $"{b.Duration} s recorded" : b.Learned ? "Not recorded" : "Picture not learned";
+            row.Recorded = (b.Duration > 0 ? $"{b.Duration} s recorded" : b.Learned ? "Not recorded" : "Picture not learned") + (string.IsNullOrEmpty(b.Hotkey) ? "" : $" · hotkey {KeyLabel(b.Hotkey)}");
         }
         Selected ??= Buffs.FirstOrDefault();
 

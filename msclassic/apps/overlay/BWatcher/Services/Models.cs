@@ -4,13 +4,13 @@ using System.Text.Json.Serialization;
 namespace BWatcher.Services;
 
 // What the Buff Watch page reports (POST /api/buffwatch/state), as the hub relays it.
-public sealed record BuffInfo(int I, string Name, bool Learned, int Duration, string? Cls, string? Status);
+public sealed record BuffInfo(int I, string Name, bool Learned, int Duration, string? Cls, string? Status, string? Hotkey = null);
 public sealed record RecInfo(int I, string? Name, bool Armed, int Secs, int Frames, string? Session);
 public sealed record ReviewInfo(string? Name, int Frames, int Kept, string? Session);
 public sealed record RecConfig(string? Key, int Secs, int Every, bool AutoStop);
 public sealed record ArmInfo(string? Key, bool Armed);
 public sealed record PageState(string? Preset, bool Sharing, string? Count, List<BuffInfo>? Buffs, RecInfo? Rec, ReviewInfo? Review, RecConfig? Cfg, long At, long Seq, ArmInfo? Arm);
-public sealed record OverlayAlert(long Id, string? Text, long At, string? Buff = null, string? Icon = null);
+public sealed record OverlayAlert(long Id, string? Text, long At, string? Buff = null, string? Icon = null, string? Key = null);
 
 /// <summary>The alert design from Buff Watch's Alert design tab (data/overlay.json). Same fields as hub/web/overlay-render.mjs.</summary>
 public sealed record OverlayDesign
@@ -46,7 +46,8 @@ public sealed record OverlayDesign
     public TokenStyle Token(string part) => Tokens is not null && Tokens.TryGetValue(part, out var t) ? t
         : part == "buff" ? new TokenStyle("#ffffff", 900, 1.1f, false) : part == "icon" ? new TokenStyle("#ffffff", 400, 1.4f, false) : new TokenStyle("#7fdbff", 700, 1f, false);
 }
-public sealed record TokenStyle(string Color, int Weight, float Scale, bool Italic);
+/// <summary>Mode: "text" (the name or key as letters) or "icon" (the buff's picture, or the key as a keyboard key).</summary>
+public sealed record TokenStyle(string Color, int Weight, float Scale, bool Italic, string? Mode = null);
 public sealed record OverlayDoc(OverlayDesign? Design);
 public sealed record LivePreview(bool On, OverlayDesign? Design, string? Buff, string? Key, string? Icon = null);
 
