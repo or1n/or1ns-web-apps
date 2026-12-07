@@ -24,7 +24,7 @@ for (const p of [...paths, "."]) {
   repoBad = bad - before; if (repoBad) continue;
   console.log(`✔ ${p}: ${changed.length} changed file(s) checked`);
   if (flags.has("--check") || repoBad) continue;
-  git(cwd, "add", "-A"); git(cwd, "commit", "-q", "-m", `${msg}\n\nCo-Authored-By: Claude Sonnet 5.5 <noreply@local>`);
+  git(cwd, "add", "-A"); git(cwd, "commit", "-q", "-m", msg);
   if (!flags.has("--no-push")) git(cwd, "push", "-q", "origin", "HEAD");
 }
 console.log(bad ? `${bad} problem(s): fix them, nothing with problems was committed.` : "All saved.");
