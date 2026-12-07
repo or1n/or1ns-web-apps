@@ -20,6 +20,8 @@ public sealed class HubClient : IAsyncDisposable
     public event Action<ArmInfo>? Arm;
     public event Action<OverlayAlert>? Alert;
     public event Action<bool>? Connected;
+    public event Action<OverlayDesign>? Design;
+    public event Action<LivePreview>? Live;
 
     public bool IsConnected { get; private set; }
 
@@ -72,6 +74,8 @@ public sealed class HubClient : IAsyncDisposable
                 case "state": if (JsonSerializer.Deserialize(data, Json.Default.PageState) is { } s) State?.Invoke(s); break;
                 case "arm": if (JsonSerializer.Deserialize(data, Json.Default.ArmInfo) is { } a) Arm?.Invoke(a); break;
                 case "alert": if (JsonSerializer.Deserialize(data, Json.Default.OverlayAlert) is { } al) Alert?.Invoke(al); break;
+                case "design": if (JsonSerializer.Deserialize(data, Json.Default.OverlayDesign) is { } d) Design?.Invoke(d); break;
+                case "live": if (JsonSerializer.Deserialize(data, Json.Default.LivePreview) is { } lv) Live?.Invoke(lv); break;
             }
         }
         catch (JsonException) { /* a malformed event is skipped */ }

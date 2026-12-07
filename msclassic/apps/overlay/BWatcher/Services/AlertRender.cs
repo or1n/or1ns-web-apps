@@ -1,0 +1,112 @@
+using System.Drawing;
+using System.Drawing.Drawing2D;
+using System.Drawing.Text;
+using System.Text.RegularExpressions;
+
+namespace BWatcher.Services;
+
+/// <summary>
+/// Draws the alert exactly as the Alert design tab previews it (hub/web/overlay-render.mjs follows the same steps):
+/// the same parts ({buff}, {key}), layout, effects and animation maths, all sized from the game window (W x H).
+/// </summary>
+public static partial class AlertRender
+{
+    public readonly record struct Anim(float Scale, float Alpha, float Dx, float Dy);
+
+    public static Anim Animate(string anim, double t, float speed)
+    {
+        speed = Math.Max(0.2f, speed);
+        double phase = t % speed / speed, wave = Math.Sin(phase * Math.PI * 2);
+        return anim switch
+        {
+            "pulse" => new((float)(1 + 0.12 * wave), 1, 0, 0),
+            "blink" => new(1, phase < 0.5 ? 1 : 0.15f, 0, 0),
+            "bob" => new(1, 1, 0, (float)(-0.3 * (wave + 1) / 2)),
+            "shake" => new(1, 1, (float)(0.12 * Math.Sin(phase * Math.PI * 4)), 0),
+            "slide" => new(1, (float)Math.Min(1, t / speed), 0, (float)(0.4 * (1 - Math.Min(1, t / speed)))),
+            _ => new(1, 1, 0, 0),
+        };
+    }
+
+    private sealed record Run(string Part, string Text, Color Color, bool Bold, bool Italic, float Px);
+
+    [GeneratedRegex(@"\{(buff|key)\}")] private static partial Regex Token();
+
+    /// <summary>Draws onto g (a W x H transparent bitmap). Returns the window opacity 0..1 (design opacity times the animation).</summary>
+    public static float Draw(Graphics g, int W, int H, OverlayDesign d, string buff, string key, double t)
+    {
+        var a = Animate(d.Anim, t, d.Speed);
+        float unit = H / 1080f, baseFont = W * d.Size / 100f * a.Scale;
+        g.SmoothingMode = SmoothingMode.AntiAlias;
+        g.TextRenderingHint = TextRenderingHint.AntiAliasGridFit;
+        g.CompositingQuality = CompositingQuality.HighQuality;
+
+        // the parts
+        var runs = new List<Run>(); int i = 0;
+        foreach (Match m in Token().Matches(d.Text))
+        {
+            if (m.Index > i) runs.Add(Base(d, d.Text[i..m.Index], baseFont));
+            var part = m.Groups[1].Value; var ts = d.Token(part);
+            runs.Add(new Run(part, part == "buff" ? buff : key, Parse(ts.Color, Color.White), ts.Weight >= 600, ts.Italic, Math.Max(6, baseFont * (ts.Scale <= 0 ? 1 : ts.Scale))));
+            i = m.Index + m.Length;
+        }
+        if (i < d.Text.Length) runs.Add(Base(d, d.Text[i..], baseFont));
+        runs.RemoveAll(r => r.Text.Length == 0);
+
+        FontFamily family;
+        try { family = new FontFamily(d.Font); } catch (ArgumentException) { family = new FontFamily("Segoe UI"); }
+        using var _ = family;
+        var fmt = StringFormat.GenericTypographic;
+        fmt.FormatFlags |= StringFormatFlags.MeasureTrailingSpaces;
+
+        // widths (advance), centred like the canvas
+        var widths = runs.Select(r => { using var f = new Font(family, r.Px, Style(r), GraphicsUnit.Pixel); return g.MeasureString(r.Text, f, PointF.Empty, fmt).Width; }).ToList();
+        float total = widths.Sum(), em = baseFont;
+        float x = W * d.X / 100f - total / 2 + a.Dx * em, cy = H * d.Y / 100f + a.Dy * em;
+
+        for (int k = 0; k < runs.Count; k++)
+        {
+            var r = runs[k]; var st = Style(r);
+            if (!family.IsStyleAvailable(st)) st = FontStyle.Regular;
+            // canvas "middle" baseline: the middle of the em square
+            float emH = family.GetEmHeight(st), asc = family.GetCellAscent(st);
+            float top = cy - r.Px / 2 - (asc - emH) / emH * r.Px;
+            using var path = new GraphicsPath();
+            path.AddString(r.Text, family, (int)st, r.Px, new PointF(x, top), fmt);
+            DrawEffect(g, path, d, r, unit);
+            using (var fill = new SolidBrush(r.Color)) g.FillPath(fill, path);
+            x += widths[k];
+        }
+        return Math.Clamp(d.Opacity / 100f * a.Alpha, 0, 1);
+    }
+
+    private static Run Base(OverlayDesign d, string text, float px) => new("text", text, Parse(d.Color, Color.Gold), d.Weight >= 600, d.Italic, Math.Max(6, px));
+    private static FontStyle Style(Run r) => (r.Bold ? FontStyle.Bold : FontStyle.Regular) | (r.Italic ? FontStyle.Italic : FontStyle.Regular);
+
+    private static void DrawEffect(Graphics g, GraphicsPath path, OverlayDesign d, Run r, float unit)
+    {
+        float w = Math.Max(0, d.EffectW) * unit; var ec = Parse(d.EffectColor, Color.Black);
+        void Stroke(float width, Color c) { if (width <= 0) return; using var p = new Pen(c, width) { LineJoin = LineJoin.Round, StartCap = LineCap.Round, EndCap = LineCap.Round }; g.DrawPath(p, path); }
+        void Offset(int n, Color c) { using var b = new SolidBrush(c); for (int s = n; s >= 1; s--) { using var m = new Matrix(); m.Translate(s * unit, s * unit); using var p2 = (GraphicsPath)path.Clone(); p2.Transform(m); g.FillPath(b, p2); } }
+        switch (d.Effect)
+        {
+            case "outline": Stroke(2 * w, ec); break;
+            case "double": Stroke(4 * w, ec); Stroke(2 * w, Color.White); break;
+            case "glow":
+            case "neon":
+                var c = d.Effect == "neon" ? r.Color : ec;
+                for (int s = 6; s >= 1; s--) Stroke(2 * w * s, Color.FromArgb(26, c));
+                if (d.Effect == "neon") Stroke(Math.Max(1, unit), Color.FromArgb(230, 255, 255, 255));
+                break;
+            case "shadow": Offset(Math.Max(1, (int)Math.Round(d.EffectW)), Color.FromArgb(204, ec)); Stroke(Math.Max(1, unit), ec); break;
+            case "3d": Offset(Math.Max(1, (int)Math.Round(d.EffectW * 1.5)), ec); break;
+        }
+    }
+
+    public static Color Parse(string? hex, Color fallback)
+    {
+        if (string.IsNullOrEmpty(hex) || hex[0] != '#' || hex.Length < 7) return fallback;
+        try { return Color.FromArgb(Convert.ToInt32(hex[1..3], 16), Convert.ToInt32(hex[3..5], 16), Convert.ToInt32(hex[5..7], 16)); }
+        catch (FormatException) { return fallback; }
+    }
+}

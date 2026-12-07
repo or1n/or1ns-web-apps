@@ -84,6 +84,8 @@ public sealed partial class MainViewModel : ObservableObject
         hub.Connected += on => _ui.TryEnqueue(() => { HubOk = on; HubText = on ? "Connected · 127.0.0.1:8770" : "Not running: start the MSClassic tray"; if (on) _ = LoadDesignAsync(); });
         hub.State += s => _ui.TryEnqueue(() => Apply(s));
         hub.Arm += a => _ui.TryEnqueue(() => ApplyArm(a));
+        hub.Design += d => _overlay.SetDesign(d);
+        hub.Live += lv => _overlay.Live(lv);
         hub.Alert += a => _ui.TryEnqueue(() => { if (string.IsNullOrEmpty(a.Text)) return; LastAlert = a.Text; _overlay.Show(a.Text); });
 
         _clock = _ui.CreateTimer();
@@ -112,6 +114,7 @@ public sealed partial class MainViewModel : ObservableObject
         Count = s.Count ?? "";
 
         _key = s.Cfg?.Key ?? "";
+        _overlay.Key = _key switch { "" => "your key", " " => "Space", _ => _key };
         _recSecs = s.Cfg?.Secs ?? 0;
         CfgText = s.Cfg is null ? "" : $"Start key {(_key.Length > 0 ? KeyLabel(_key) : "none (starts at once)")} · {s.Cfg.Secs} s · a picture every {s.Cfg.Every} ms";
         ApplyArm(s.Arm ?? new ArmInfo(_key, false));
