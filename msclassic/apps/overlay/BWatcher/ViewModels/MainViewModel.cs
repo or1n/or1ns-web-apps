@@ -57,16 +57,22 @@ public sealed partial class MainViewModel : ObservableObject
     [ObservableProperty] public partial bool StartWithWindows { get; set; }
     [ObservableProperty] public partial string LastAlert { get; set; } = "";
     [ObservableProperty] public partial int ThemeIndex { get; set; }
-    [ObservableProperty] public partial int ZoomIndex { get; set; } = 1;
+    [ObservableProperty] public partial double ZoomPct { get; set; } = 100;
     [ObservableProperty] public partial bool MapleCursorOn { get; set; } = true;
     partial void OnMapleCursorOnChanged(bool value) { if (_loading) return; _settings.MapleCursor = value; _settings.Save(); LookChanged?.Invoke(); }
-    public static readonly int[] Zooms = [90, 100, 115, 130];
     /// <summary>The window applies theme and zoom when these change.</summary>
     public event Action? LookChanged;
     public int Theme => ThemeIndex;
-    public double ZoomFactor => Zooms[Math.Clamp(ZoomIndex, 0, Zooms.Length - 1)] / 100.0;
+    public double ZoomFactor => Math.Clamp(ZoomPct, 70, 160) / 100.0;
+    public string ZoomText => $"{Math.Round(ZoomPct)} %";
+    /// <summary>Set by the window: whether the app shows dark now (also when it follows Windows).</summary>
+    public bool IsDark { get; set; }
+    public string ThemeGlyph => IsDark ? "" : "";
+    public string ThemeText => IsDark ? "Switch to light" : "Switch to dark";
+    public void ToggleTheme() { ThemeIndex = IsDark ? 1 : 2; }
+    public void RefreshThemeIcon() { OnPropertyChanged(nameof(ThemeGlyph)); OnPropertyChanged(nameof(ThemeText)); }
     partial void OnThemeIndexChanged(int value) { if (_loading) return; _settings.Theme = value; _settings.Save(); LookChanged?.Invoke(); }
-    partial void OnZoomIndexChanged(int value) { if (_loading) return; _settings.Zoom = Zooms[Math.Clamp(value, 0, Zooms.Length - 1)]; _settings.Save(); LookChanged?.Invoke(); }
+    partial void OnZoomPctChanged(double value) { OnPropertyChanged(nameof(ZoomText)); if (_loading) return; _settings.Zoom = (int)Math.Round(value); _settings.Save(); LookChanged?.Invoke(); }
 
     private bool _loading = true;
 
@@ -77,7 +83,7 @@ public sealed partial class MainViewModel : ObservableObject
         WindowTitle = settings.WindowTitle; OverlayOn = settings.OverlayOn; CloseToTray = settings.CloseToTray;
         StartWithWindows = AppSettings.StartWithWindows;
         MapleCursorOn = settings.MapleCursor;
-        ThemeIndex = Math.Clamp(settings.Theme, 0, 2); ZoomIndex = Math.Max(0, Array.IndexOf(Zooms, settings.Zoom));
+        ThemeIndex = Math.Clamp(settings.Theme, 0, 2); ZoomPct = Math.Clamp(settings.Zoom, 70, 160);
         _overlay.GameTitle = WindowTitle; _overlay.Enabled = OverlayOn;
         _loading = false;
 
@@ -86,7 +92,7 @@ public sealed partial class MainViewModel : ObservableObject
         hub.Arm += a => _ui.TryEnqueue(() => ApplyArm(a));
         hub.Design += d => _overlay.SetDesign(d);
         hub.Live += lv => _overlay.Live(lv);
-        hub.Alert += a => _ui.TryEnqueue(() => { if (string.IsNullOrEmpty(a.Text)) return; LastAlert = a.Text; _overlay.Show(a.Text); });
+        hub.Alert += a => _ui.TryEnqueue(() => { if (string.IsNullOrEmpty(a.Text)) return; LastAlert = a.Text; var al = a; _ = Task.Run(() => _overlay.Show(al.Text!, al.Buff, al.Icon)); });
 
         _clock = _ui.CreateTimer();
         _clock.Interval = TimeSpan.FromMilliseconds(500);
