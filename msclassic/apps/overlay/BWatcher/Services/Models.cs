@@ -30,7 +30,8 @@ public sealed record OverlayDesign
     public float EffectW { get; init; } = 3f;        // px at 1080p
     public string Anim { get; init; } = "pulse";
     public float Speed { get; init; } = 0.8f;        // seconds per cycle
-    public float Show { get; init; } = 6f;           // seconds on screen
+    public float Show { get; init; } = 6f;
+    public string Layout { get; init; } = "row";     // row, or stack: the buff picture on top, the rest under it           // seconds on screen
     public Dictionary<string, TokenStyle>? Tokens { get; init; }
     // version 1 fields, read once and turned into the v2 ones
     public string? Stroke { get; init; }
