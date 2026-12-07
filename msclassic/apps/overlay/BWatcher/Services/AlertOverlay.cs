@@ -200,7 +200,7 @@ internal static class Icons
         {
             byte[] bytes;
             if (src.StartsWith("data:", StringComparison.Ordinal)) bytes = Convert.FromBase64String(src[(src.IndexOf(',') + 1)..]);
-            else if (src.StartsWith("https://", StringComparison.Ordinal)) bytes = Http.GetByteArrayAsync(new Uri(src)).GetAwaiter().GetResult();
+            else if (src.StartsWith("https://", StringComparison.Ordinal) || src.StartsWith("http://127.0.0.1:", StringComparison.Ordinal)) bytes = Http.GetByteArrayAsync(new Uri(src)).GetAwaiter().GetResult();
             else return null;
             using var ms = new MemoryStream(bytes); using var tmp = System.Drawing.Image.FromStream(ms); img = new System.Drawing.Bitmap(tmp);
         }

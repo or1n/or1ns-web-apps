@@ -28,7 +28,7 @@ public static partial class AlertRender
         };
     }
 
-    private sealed record Run(string Part, string Text, Color Color, bool Bold, bool Italic, float Px);
+    private sealed record Run(string Part, string Text, Color Color, bool Bold, bool Italic, float Px, float Dx = 0, float Dy = 0);
 
     [GeneratedRegex(@"\{(buff|key|icon)\}")] private static partial Regex Token();
 
@@ -53,7 +53,7 @@ public static partial class AlertRender
             // icon mode: {buff} shows the buff's picture, {key} a keyboard key with the letter on it
             if (ts.Mode == "icon" && part == "buff") part = "icon";
             else if (ts.Mode == "icon" && part == "key") part = "keycap";
-            runs.Add(new Run(part, part == "buff" || part == "icon" && m.Groups[1].Value == "buff" ? buff : part == "icon" ? "■" : key, Parse(ts.Color, Color.White), ts.Weight >= 600, ts.Italic, Math.Max(6, baseFont * (ts.Scale <= 0 ? 1 : ts.Scale))));
+            runs.Add(new Run(part, part == "buff" || part == "icon" && m.Groups[1].Value == "buff" ? buff : part == "icon" ? "■" : key, Parse(ts.Color, Color.White), ts.Weight >= 600, ts.Italic, Math.Max(6, baseFont * (ts.Scale <= 0 ? 1 : ts.Scale)), ts.Dx, ts.Dy));
             i = m.Index + m.Length;
         }
         if (i < d.Text.Length) runs.Add(Base(d, d.Text[i..], baseFont));
@@ -66,7 +66,7 @@ public static partial class AlertRender
         fmt.FormatFlags |= StringFormatFlags.MeasureTrailingSpaces;
 
         // widths (advance), centred like the canvas
-        var widths = runs.Select(r => { if (r.Part == "icon") return r.Px * 1.15f; if (r.Part == "keycap") { using var kf = new Font(family, r.Px * 0.42f, FontStyle.Bold, GraphicsUnit.Pixel); return Math.Max(r.Px, g.MeasureString(r.Text, kf, PointF.Empty, fmt).Width + r.Px * 0.5f) + r.Px * 0.15f; } using var f = new Font(family, r.Px, Style(r), GraphicsUnit.Pixel); return g.MeasureString(r.Text, f, PointF.Empty, fmt).Width; }).ToList();
+        var widths = runs.Select(r => { if (r.Part == "icon") return r.Px * 1.15f; if (r.Part == "keycap") return KeyW(KeyLabel(r.Text)) / 26f * r.Px + r.Px * 0.15f; using var f = new Font(family, r.Px, Style(r), GraphicsUnit.Pixel); return g.MeasureString(r.Text, f, PointF.Empty, fmt).Width; }).ToList();
         float em = baseFont;
         // layout "stack": the buff's picture on its own row, centred, with the rest centred under it
         var idx = Enumerable.Range(0, runs.Count).ToList();
@@ -82,14 +82,15 @@ public static partial class AlertRender
             foreach (int k in lines[n])
             {
                 var r = runs[k]; var st = Style(r);
+                float sx = x; x += r.Dx * unit; float cyy = cy; cy += r.Dy * unit;
                 if (r.Part == "icon")
                 {
                     var box = new RectangleF(x, cy - r.Px / 2, r.Px, r.Px);
                     if (icon is not null) { var im = g.InterpolationMode; var po = g.PixelOffsetMode; g.InterpolationMode = InterpolationMode.NearestNeighbor; g.PixelOffsetMode = PixelOffsetMode.Half; g.DrawImage(icon, box); g.InterpolationMode = im; g.PixelOffsetMode = po; }
                     else { using var ph = new SolidBrush(Color.FromArgb(51, 255, 255, 255)); g.FillRectangle(ph, box); }
-                    x += widths[k]; continue;
+                    x = sx + widths[k]; cy = cyy; continue;
                 }
-                if (r.Part == "keycap") { DrawKeycap(g, family, fmt, r, new RectangleF(x, cy - r.Px / 2, widths[k] - r.Px * 0.15f, r.Px)); x += widths[k]; continue; }
+                if (r.Part == "keycap") { DrawKeycap(g, r, x, cy); x = sx + widths[k]; cy = cyy; continue; }
                 if (!family.IsStyleAvailable(st)) st = FontStyle.Regular;
                 float emH = family.GetEmHeight(st), asc = family.GetCellAscent(st);
                 float tp = cy - r.Px / 2 - (asc - emH) / emH * r.Px;
@@ -97,7 +98,7 @@ public static partial class AlertRender
                 path.AddString(r.Text, family, (int)st, r.Px, new PointF(x, tp), fmt);
                 DrawEffect(g, path, d, r, unit);
                 using (var fill = new SolidBrush(r.Color)) g.FillPath(fill, path);
-                x += widths[k];
+                x = sx + widths[k]; cy = cyy;
             }
         }
         float totalH = lh.Sum();
@@ -106,18 +107,31 @@ public static partial class AlertRender
     }
 
     /// <summary>A keyboard key in the game's key-config look: light key face, darker rim, dark letter.</summary>
-    private static void DrawKeycap(Graphics g, FontFamily family, StringFormat fmt, Run r, RectangleF box)
+    private static readonly Dictionary<string, string> KeyNames = new() { ["PageDown"] = "Pdn", ["PageUp"] = "Pup", ["Home"] = "Hm", ["Insert"] = "Ins", ["Delete"] = "Del", ["Control"] = "Ctrl", ["Escape"] = "ESC", ["Backspace"] = "Bksp", ["CapsLock"] = "Lock", ["ScrollLock"] = "Slk", ["Pause"] = "Brk", ["PrintScreen"] = "Psc", [" "] = "Space", ["ArrowUp"] = "^", ["ArrowDown"] = "v", ["ArrowLeft"] = "<", ["ArrowRight"] = ">" };
+    public static string KeyLabel(string k) => KeyNames.TryGetValue(k, out var v) ? v : k.Length == 1 ? k.ToUpperInvariant() : k.Length > 4 ? k[..4] : k;
+    private static int KeyW(string label) => Math.Max(26, 8 + label.Length * 7);
+    /// <summary>The game's key-binding key, drawn at its small real size and scaled up with hard pixels (overlay-render.mjs does the same).</summary>
+    private static void DrawKeycap(Graphics g, Run r, float x, float cy)
     {
-        float h = box.Height, rad = h * 0.14f;
-        using (var path = Rounded(box, rad)) using (var rim = new SolidBrush(Color.FromArgb(255, 89, 96, 110))) g.FillPath(rim, path);
-        var face = new RectangleF(box.X + h * 0.08f, box.Y + h * 0.08f, box.Width - h * 0.16f, h * 0.78f);
-        using (var fp = Rounded(face, rad * 0.7f)) using (var fill = new SolidBrush(Color.FromArgb(255, 243, 245, 248))) g.FillPath(fill, fp);
-        using (var sh = new SolidBrush(Color.FromArgb(255, 207, 212, 220))) g.FillRectangle(sh, face.X + rad * 0.5f, face.Bottom - h * 0.06f, face.Width - rad, h * 0.06f);
-        float fs = r.Px * 0.42f;
-        using var tp = new GraphicsPath();
-        tp.AddString(r.Text, family, (int)FontStyle.Bold, fs, new PointF(face.X + h * 0.1f, face.Y + h * 0.04f), fmt);
-        using (var pen = new Pen(Color.FromArgb(255, 122, 13, 20), Math.Max(1, fs * 0.12f)) { LineJoin = LineJoin.Round }) g.DrawPath(pen, tp);
-        using (var ink = new SolidBrush(Color.FromArgb(255, 238, 43, 54))) g.FillPath(ink, tp);
+        string label = KeyLabel(r.Text); int kw = KeyW(label), kh = 26;
+        using var bmp = new Bitmap(kw, kh, System.Drawing.Imaging.PixelFormat.Format32bppArgb);
+        using (var k = Graphics.FromImage(bmp))
+        {
+            void Fill(int c, int fx, int fy, int fw, int fh) { using var b = new SolidBrush(Color.FromArgb(c | unchecked((int)0xFF000000))); k.FillRectangle(b, fx, fy, fw, fh); }
+            Fill(0x4b5160, 1, 0, kw - 2, kh); Fill(0x4b5160, 0, 1, kw, kh - 2);
+            Fill(0xa9afba, 1, 1, kw - 2, kh - 2);
+            Fill(0xf7f8fa, 2, 1, kw - 4, kh - 5); Fill(0xf7f8fa, 1, 2, kw - 2, kh - 7);
+            Fill(0xdfe3e9, 2, kh - 7, kw - 4, 2);
+            k.TextRenderingHint = TextRenderingHint.SingleBitPerPixelGridFit;
+            using var f = new Font("Tahoma", 9, FontStyle.Bold, GraphicsUnit.Pixel);
+            void Txt(Color c, int dx, int dy) { using var b = new SolidBrush(c); k.DrawString(label, f, b, 2 + dx, 1 + dy); }
+            foreach (var (dx, dy) in new[] { (-2, 0), (2, 0), (0, -2), (0, 2) }) Txt(Color.FromArgb(255, 141, 147, 156), dx, dy);
+            foreach (var (dx, dy) in new[] { (-1, 0), (1, 0), (0, -1), (0, 1), (-1, -1), (1, 1), (1, -1), (-1, 1) }) Txt(Color.White, dx, dy);
+            Txt(Color.FromArgb(255, 232, 33, 43), 0, 0);
+        }
+        float s = r.Px / kh; var im = g.InterpolationMode; var po = g.PixelOffsetMode;
+        g.InterpolationMode = InterpolationMode.NearestNeighbor; g.PixelOffsetMode = PixelOffsetMode.Half;
+        g.DrawImage(bmp, new RectangleF(x, cy - r.Px / 2, kw * s, r.Px)); g.InterpolationMode = im; g.PixelOffsetMode = po;
     }
     private static GraphicsPath Rounded(RectangleF b, float rad)
     {
@@ -126,7 +140,7 @@ public static partial class AlertRender
         p.AddArc(b.Right - d, b.Bottom - d, d, d, 0, 90); p.AddArc(b.X, b.Bottom - d, d, d, 90, 90); p.CloseFigure(); return p;
     }
 
-    private static Run Base(OverlayDesign d, string text, float px) => new("text", text, Parse(d.Color, Color.Gold), d.Weight >= 600, d.Italic, Math.Max(6, px));
+    private static Run Base(OverlayDesign d, string text, float px) => new("text", text, Parse(d.Color, Color.Gold), d.Weight >= 600, d.Italic, Math.Max(6, px), d.TextDx, d.TextDy);
     private static FontStyle Style(Run r) => (r.Bold ? FontStyle.Bold : FontStyle.Regular) | (r.Italic ? FontStyle.Italic : FontStyle.Regular);
 
     private static void DrawEffect(Graphics g, GraphicsPath path, OverlayDesign d, Run r, float unit)
