@@ -9,7 +9,7 @@ namespace BWatcher.Services;
 /// </summary>
 public sealed class AlertOverlay : IDisposable
 {
-    private const uint WM_SHOW = Win32.WM_APP + 1, WM_STOP = Win32.WM_APP + 2, WM_LIVE = Win32.WM_APP + 3;
+    private const uint WM_SHOW = Win32.WM_APP + 1, WM_STOP = Win32.WM_APP + 2, WM_LIVE = Win32.WM_APP + 3, WM_SHOW_END = Win32.WM_APP + 4;
     private const int TIMER_FRAME = 1, TIMER_FOLLOW = 2;
 
     private readonly Thread _thread;
@@ -40,14 +40,24 @@ public sealed class AlertOverlay : IDisposable
     public void SetDesign(OverlayDesign? d) { if (d is not null) _design = d.Upgraded(); }
 
     /// <summary>Shows an alert. The page sends "Recast Haste"; the buff name goes into {buff}.</summary>
-    public void Show(string text, string? buff = null, string? icon = null, string? key = null)
+    public void Show(string text, string? buff = null, string? icon = null, string? key = null, bool hold = false)
     {
+        _hold = hold;
         if (!string.IsNullOrEmpty(key)) Key = key == " " ? "Space" : key;
         _buff = !string.IsNullOrEmpty(buff) ? buff : text.StartsWith("Recast ", StringComparison.Ordinal) ? text[7..] : text;
         _icon = Icons.Get(icon);
         if (_hwnd != IntPtr.Zero) Win32.PostMessageW(_hwnd, WM_SHOW, 0, 0);
     }
     private volatile System.Drawing.Image? _icon, _liveIcon;
+    private volatile bool _hold;
+
+    /// <summary>The buff is up again: a held alert for it (or any, when no name) goes away.</summary>
+    public void Hide(string? buff)
+    {
+        if (!string.IsNullOrEmpty(buff) && buff != _buff) return;
+        _hold = false; _shownAt = 0;
+        if (_hwnd != IntPtr.Zero) Win32.PostMessageW(_hwnd, WM_SHOW_END, 0, 0);
+    }
 
     /// <summary>Live preview from the Alert design tab: drawn until it is turned off.</summary>
     public void Live(LivePreview p)
@@ -86,6 +96,8 @@ public sealed class AlertOverlay : IDisposable
             case Win32.WM_TIMER when w == TIMER_FRAME:
                 if (!Frame()) Win32.KillTimer(h, TIMER_FRAME);
                 return 0;
+            case WM_SHOW_END:
+                Win32.SetTimer(h, TIMER_FRAME, 33, IntPtr.Zero); return 0;
             case WM_STOP: Win32.DestroyWindow(h); return 0;
             case Win32.WM_DESTROY: Win32.PostQuitMessage(0); return 0;
         }
@@ -98,7 +110,7 @@ public sealed class AlertOverlay : IDisposable
         var live = _liveDesign;
         double t; OverlayDesign d; string buff, key; System.Drawing.Image? icon;
         if (live is not null) { d = live; t = (Environment.TickCount64 - _liveSince) / 1000.0; buff = _liveBuff; key = _liveKey; icon = _liveIcon; }
-        else if (_shownAt != 0 && (t = (Environment.TickCount64 - _shownAt) / 1000.0) <= Math.Max(1, _design.Show)) { d = _design; buff = _buff; key = Key; icon = _icon; }
+        else if (_shownAt != 0 && ((t = (Environment.TickCount64 - _shownAt) / 1000.0) <= Math.Max(1, _design.Show) || _hold)) { d = _design; buff = _buff; key = Key; icon = _icon; }
         else { _shownAt = 0; Clear(); return false; }
         if (!_visible || _w <= 0 || _h <= 0) return true;
         // only the part of the game window around the text is drawn and sent each frame: smooth animation even at 4K

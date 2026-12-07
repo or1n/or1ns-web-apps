@@ -10,7 +10,7 @@ public sealed record ReviewInfo(string? Name, int Frames, int Kept, string? Sess
 public sealed record RecConfig(string? Key, int Secs, int Every, bool AutoStop);
 public sealed record ArmInfo(string? Key, bool Armed);
 public sealed record PageState(string? Preset, bool Sharing, string? Count, List<BuffInfo>? Buffs, RecInfo? Rec, ReviewInfo? Review, RecConfig? Cfg, long At, long Seq, ArmInfo? Arm);
-public sealed record OverlayAlert(long Id, string? Text, long At, string? Buff = null, string? Icon = null, string? Key = null);
+public sealed record OverlayAlert(long Id, string? Text, long At, string? Buff = null, string? Icon = null, string? Key = null, bool Hold = false, bool Clear = false);
 
 /// <summary>The alert design from Buff Watch's Alert design tab (data/overlay.json). Same fields as hub/web/overlay-render.mjs.</summary>
 public sealed record OverlayDesign
