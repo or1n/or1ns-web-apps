@@ -189,7 +189,7 @@ internal sealed class OverlayForm : Form
             var sb = new System.Text.StringBuilder(256);
             NativeMethods.GetWindowText(h, sb, sb.Capacity);
             var title = sb.ToString();
-            if (string.IsNullOrEmpty(TargetTitle) || !title.Contains(TargetTitle, StringComparison.OrdinalIgnoreCase)) return true;
+            if (string.IsNullOrEmpty(Program.TargetTitle) || !title.Contains(Program.TargetTitle, StringComparison.OrdinalIgnoreCase)) return true;
             if (!NativeMethods.GetClientRect(h, out var rc)) return true;
             long area = (long)(rc.Right - rc.Left) * (rc.Bottom - rc.Top);
             if (area > bestArea) { bestArea = area; best = h; }
