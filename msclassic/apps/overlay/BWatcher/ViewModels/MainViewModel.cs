@@ -1,0 +1,172 @@
+using System.Collections.ObjectModel;
+using BWatcher.Services;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using Microsoft.UI.Dispatching;
+
+namespace BWatcher.ViewModels;
+
+/// <summary>One buff as the web app reports it.</summary>
+public sealed partial class BuffRow : ObservableObject
+{
+    public int Index { get; init; }
+    [ObservableProperty] public partial string Name { get; set; } = "";
+    [ObservableProperty] public partial string Status { get; set; } = "";
+    [ObservableProperty] public partial string Recorded { get; set; } = "";
+    [ObservableProperty] public partial string Tone { get; set; } = "grey";   // on | grey | gone
+}
+
+/// <summary>Everything the window shows. The web app is the source of truth; this mirrors it and sends commands back.</summary>
+public sealed partial class MainViewModel : ObservableObject
+{
+    private readonly HubClient _hub;
+    private readonly AlertOverlay _overlay;
+    private readonly AppSettings _settings;
+    private readonly DispatcherQueue _ui;
+    private readonly DispatcherQueueTimer _clock;
+    private DateTime _lastState = DateTime.MinValue;
+    private string _session = "";
+    private string _key = "";
+    private int _recSecs;
+
+    public ObservableCollection<BuffRow> Buffs { get; } = [];
+    public KeyWatcher? Keys { get; set; }
+
+    [ObservableProperty] public partial bool HubOk { get; set; }
+    [ObservableProperty] public partial string HubText { get; set; } = "Connecting…";
+    [ObservableProperty] public partial bool PageOk { get; set; }
+    [ObservableProperty] public partial string PageText { get; set; } = "Waiting for the page";
+    [ObservableProperty] public partial bool GameOk { get; set; }
+    [ObservableProperty] public partial string GameText { get; set; } = "Looking…";
+    [ObservableProperty] public partial bool KeyOk { get; set; }
+    [ObservableProperty] public partial string KeyText { get; set; } = "None set";
+    [ObservableProperty] public partial string Count { get; set; } = "";
+    [ObservableProperty] public partial string RecTitle { get; set; } = "Not recording";
+    [ObservableProperty] public partial string RecDetail { get; set; } = "";
+    [ObservableProperty] public partial double RecProgress { get; set; }
+    [ObservableProperty] public partial bool RecBusy { get; set; }
+    [ObservableProperty] public partial bool RecArmed { get; set; }
+    [ObservableProperty] public partial string StopLabel { get; set; } = "Stop";
+    [ObservableProperty] public partial string CfgText { get; set; } = "";
+    [ObservableProperty] public partial bool NeedsSharing { get; set; } = true;
+    [ObservableProperty] public partial string SetupMessage { get; set; } = "Open the Buff Watch page and share the MapleStory window to start.";
+    [ObservableProperty] public partial BuffRow? Selected { get; set; }
+    [ObservableProperty] public partial string WindowTitle { get; set; } = "MapleStory";
+    [ObservableProperty] public partial bool OverlayOn { get; set; }
+    [ObservableProperty] public partial bool CloseToTray { get; set; }
+    [ObservableProperty] public partial bool StartWithWindows { get; set; }
+    [ObservableProperty] public partial string LastAlert { get; set; } = "";
+
+    private bool _loading = true;
+
+    public MainViewModel(HubClient hub, AlertOverlay overlay, AppSettings settings)
+    {
+        _hub = hub; _overlay = overlay; _settings = settings;
+        _ui = DispatcherQueue.GetForCurrentThread();
+        WindowTitle = settings.WindowTitle; OverlayOn = settings.OverlayOn; CloseToTray = settings.CloseToTray;
+        StartWithWindows = AppSettings.StartWithWindows;
+        _overlay.GameTitle = WindowTitle; _overlay.Enabled = OverlayOn;
+        _loading = false;
+
+        hub.Connected += on => _ui.TryEnqueue(() => { HubOk = on; HubText = on ? "Connected · 127.0.0.1:8770" : "Not running: start the MSClassic tray"; if (on) _ = LoadDesignAsync(); });
+        hub.State += s => _ui.TryEnqueue(() => Apply(s));
+        hub.Arm += a => _ui.TryEnqueue(() => ApplyArm(a));
+        hub.Alert += a => _ui.TryEnqueue(() => { if (string.IsNullOrEmpty(a.Text)) return; LastAlert = a.Text; _overlay.Show(a.Text); });
+
+        _clock = _ui.CreateTimer();
+        _clock.Interval = TimeSpan.FromMilliseconds(500);
+        _clock.Tick += (_, _) => Tick();
+        _clock.Start();
+    }
+
+    private async Task LoadDesignAsync() => _overlay.SetDesign(await _hub.DesignAsync());
+
+    private void Tick()
+    {
+        bool page = HubOk && (DateTime.UtcNow - _lastState).TotalSeconds < 3;
+        if (!page) { PageOk = false; PageText = HubOk ? "Not open" : "-"; NeedsSharing = true; SetupMessage = HubOk ? "Open the Buff Watch page and share the MapleStory window to start." : "The hub is not running. Start the MSClassic tray."; }
+        GameOk = _overlay.GameFound;
+        GameText = !GameOk ? $"No window with \"{WindowTitle}\"" : OverlayOn ? "Found · alerts shown over it" : "Found · overlay off";
+    }
+
+    private void Apply(PageState s)
+    {
+        _lastState = DateTime.UtcNow;
+        PageOk = s.Sharing;
+        PageText = s.Sharing ? $"Watching · preset {s.Preset}" : "Open, not sharing the game";
+        NeedsSharing = !s.Sharing;
+        if (!s.Sharing) SetupMessage = "The Buff Watch page is open. Press \"Share the MapleStory window\" there.";
+        Count = s.Count ?? "";
+
+        _key = s.Cfg?.Key ?? "";
+        _recSecs = s.Cfg?.Secs ?? 0;
+        CfgText = s.Cfg is null ? "" : $"Start key {(_key.Length > 0 ? KeyLabel(_key) : "none (starts at once)")} · {s.Cfg.Secs} s · a picture every {s.Cfg.Every} ms";
+        ApplyArm(s.Arm ?? new ArmInfo(_key, false));
+
+        // buffs, updated in place so the selection and scroll position stay
+        var list = s.Buffs ?? [];
+        while (Buffs.Count > list.Count) Buffs.RemoveAt(Buffs.Count - 1);
+        for (int k = 0; k < list.Count; k++)
+        {
+            var b = list[k];
+            if (k >= Buffs.Count || Buffs[k].Index != b.I) { if (k < Buffs.Count) Buffs.RemoveAt(k); Buffs.Insert(k, new BuffRow { Index = b.I }); }
+            var row = Buffs[k];
+            row.Name = b.Name; row.Status = b.Status ?? ""; row.Tone = b.Cls ?? "grey";
+            row.Recorded = b.Duration > 0 ? $"{b.Duration} s recorded" : b.Learned ? "Not recorded" : "Picture not learned";
+        }
+        Selected ??= Buffs.FirstOrDefault();
+
+        if (s.Rec is { } r)
+        {
+            _session = r.Session ?? "";
+            RecBusy = true; RecArmed = r.Armed; StopLabel = r.Armed ? "Cancel" : "Stop";
+            RecTitle = r.Armed ? $"{r.Name}: armed" : $"Recording {r.Name}";
+            RecDetail = r.Armed ? $"Press {KeyLabel(_key)} when you cast it (in the game or on the page)." : $"{r.Secs} s · {r.Frames} pictures";
+            RecProgress = !r.Armed && _recSecs > 0 ? Math.Min(100, r.Secs * 100.0 / _recSecs) : 0;
+        }
+        else if (s.Review is { } v)
+        {
+            _session = v.Session ?? "";
+            RecBusy = false; RecArmed = false; RecProgress = 0;
+            RecTitle = $"{v.Name}: ready for review";
+            RecDetail = $"{v.Kept} of {v.Frames} pictures kept. Review and save on the Buff Watch page.";
+        }
+        else
+        {
+            RecBusy = false; RecArmed = false; RecProgress = 0;
+            RecTitle = "Not recording";
+            RecDetail = s.Sharing ? "Pick a buff and press Record." : "Share the game on the Buff Watch page first.";
+        }
+        RecordCommand.NotifyCanExecuteChanged(); StopCommand.NotifyCanExecuteChanged();
+    }
+
+    private void ApplyArm(ArmInfo a)
+    {
+        int vk = a.Armed ? KeyWatcher.ToVk(a.Key) : 0;
+        if (Keys is not null) Keys.WatchVk = vk;
+        bool listening = Keys?.Active == true;
+        KeyOk = a.Armed && vk != 0 && listening;
+        KeyText = string.IsNullOrEmpty(_key) ? "None set" : !listening ? "Keyboard not available" : a.Armed ? (vk != 0 ? $"{KeyLabel(_key)} · listening" : $"{_key}: unknown key") : $"{KeyLabel(_key)} · idle";
+    }
+
+    private static string KeyLabel(string k) => k == " " ? "Space" : k;
+
+    /// <summary>The start key went down while armed: tell the page through the hub.</summary>
+    public void OnStartKey() => _ = _hub.PressAsync();
+
+    private bool CanRecord() => PageOk && !RecBusy && Selected is not null;
+    [RelayCommand(CanExecute = nameof(CanRecord))] private Task Record() => _hub.CommandAsync("record", Selected!.Index);
+    private bool CanStop() => RecBusy;
+    [RelayCommand(CanExecute = nameof(CanStop))] private Task Stop() => _hub.CommandAsync(RecArmed ? "cancel" : "stop");
+    [RelayCommand] private Task TestAlert() => _hub.TestAlertAsync();
+    [RelayCommand] private Task OpenRecordings() => _hub.OpenFolderAsync(_session);
+    [RelayCommand] private static void OpenPage() => System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(new Uri(HubClient.Base, "hub/timers.html").ToString()) { UseShellExecute = true });
+    [RelayCommand] private static void OpenDesigner() => System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(new Uri(HubClient.Base, "hub/overlay.html").ToString()) { UseShellExecute = true });
+
+    partial void OnSelectedChanged(BuffRow? value) => RecordCommand.NotifyCanExecuteChanged();
+    partial void OnPageOkChanged(bool value) => RecordCommand.NotifyCanExecuteChanged();
+    partial void OnWindowTitleChanged(string value) { if (_loading) return; _settings.WindowTitle = value.Trim(); _settings.Save(); _overlay.GameTitle = _settings.WindowTitle; _overlay.ResetGame(); }
+    partial void OnOverlayOnChanged(bool value) { if (_loading) return; _settings.OverlayOn = value; _settings.Save(); _overlay.Enabled = value; }
+    partial void OnCloseToTrayChanged(bool value) { if (_loading) return; _settings.CloseToTray = value; _settings.Save(); }
+    partial void OnStartWithWindowsChanged(bool value) { if (!_loading) AppSettings.StartWithWindows = value; }
+}
