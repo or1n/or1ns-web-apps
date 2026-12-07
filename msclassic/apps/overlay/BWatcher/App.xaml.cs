@@ -1,0 +1,43 @@
+using BWatcher.Services;
+using BWatcher.ViewModels;
+
+namespace BWatcher;
+
+/// <summary>
+/// BWatcher: one instance per user. A second start brings the open window to the front.
+/// Started with --tray (Start with Windows) it stays in the tray until you open it.
+/// </summary>
+public partial class App : Application
+{
+    private const string InstanceName = "or1n.BWatcher";
+    private Mutex? _single;
+    private EventWaitHandle? _showSignal;
+    private MainWindow? _window;
+    private HubClient? _hub;
+    private AlertOverlay? _overlay;
+
+    public App() => InitializeComponent();
+
+    protected override void OnLaunched(LaunchActivatedEventArgs args)
+    {
+        _single = new Mutex(true, InstanceName, out bool first);
+        _showSignal = new EventWaitHandle(false, EventResetMode.AutoReset, InstanceName + ".show");
+        if (!first) { _showSignal.Set(); Exit(); return; }
+
+        var settings = AppSettings.Load();
+        _hub = new HubClient();
+        _overlay = new AlertOverlay();
+        var vm = new MainViewModel(_hub, _overlay, settings);
+        _window = new MainWindow(vm);
+        _window.Closed += async (_, _) => { _overlay.Dispose(); await _hub.DisposeAsync(); };
+
+        // a second start asks this one to show its window
+        var ui = _window.DispatcherQueue;
+        new Thread(() => { while (_showSignal.WaitOne()) ui.TryEnqueue(_window.ShowWindow); }) { IsBackground = true, Name = "BWatcher show signal" }.Start();
+
+        _hub.Start();
+        bool tray = Environment.GetCommandLineArgs().Contains("--tray", StringComparer.OrdinalIgnoreCase);
+        if (!tray) _window.Activate();
+        else _window.AppWindow.Hide();
+    }
+}
