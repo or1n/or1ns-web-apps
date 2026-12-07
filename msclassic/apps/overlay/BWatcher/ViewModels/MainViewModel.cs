@@ -104,7 +104,7 @@ public sealed partial class MainViewModel : ObservableObject
 
     private void Tick()
     {
-        bool page = HubOk && (DateTime.UtcNow - _lastState).TotalSeconds < 3;
+        bool page = HubOk && (DateTime.UtcNow - _lastState).TotalSeconds < 6;
         if (!page) { PageOk = false; PageText = HubOk ? "Not open" : "-"; NeedsSharing = true; SetupMessage = HubOk ? "Open the Buff Watch page and share the MapleStory window to start." : "The hub is not running. Start the MSClassic tray."; }
         GameOk = _overlay.GameFound;
         GameText = !GameOk ? $"No window with \"{WindowTitle}\"" : OverlayOn ? "Found · alerts shown over it" : "Found · overlay off";
@@ -168,7 +168,8 @@ public sealed partial class MainViewModel : ObservableObject
         if (Keys is not null) Keys.WatchVk = vk;
         bool listening = Keys?.Active == true;
         KeyOk = a.Armed && vk != 0 && listening;
-        KeyText = string.IsNullOrEmpty(_key) ? "None set" : !listening ? "Keyboard not available" : a.Armed ? (vk != 0 ? $"{KeyLabel(_key)} · listening" : $"{_key}: unknown key") : $"{KeyLabel(_key)} · idle";
+        KeyText = a.Armed ? (!listening ? "Keyboard not available" : vk != 0 ? $"{KeyLabel(a.Key)} · listening" : $"{a.Key}: unknown key") : "Only used while recording";
+        KeyOk = KeyOk || !a.Armed;
     }
 
     private static string KeyLabel(string k) => k == " " ? "Space" : k;
