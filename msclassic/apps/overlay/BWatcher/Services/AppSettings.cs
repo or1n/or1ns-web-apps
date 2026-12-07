@@ -15,6 +15,8 @@ public sealed class AppSettings
     public int Theme { get; set; }
     /// <summary>Extra zoom on top of the Windows display scale: 90, 100, 115 or 130 (%).</summary>
     public int Zoom { get; set; } = 100;
+    /// <summary>The MapleStory cursor inside BWatcher, like in the web apps.</summary>
+    public bool MapleCursor { get; set; } = true;
 
     private static string Dir => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "BWatcher");
     private static string File_ => Path.Combine(Dir, "settings.json");

@@ -58,6 +58,8 @@ public sealed partial class MainViewModel : ObservableObject
     [ObservableProperty] public partial string LastAlert { get; set; } = "";
     [ObservableProperty] public partial int ThemeIndex { get; set; }
     [ObservableProperty] public partial int ZoomIndex { get; set; } = 1;
+    [ObservableProperty] public partial bool MapleCursorOn { get; set; } = true;
+    partial void OnMapleCursorOnChanged(bool value) { if (_loading) return; _settings.MapleCursor = value; _settings.Save(); LookChanged?.Invoke(); }
     public static readonly int[] Zooms = [90, 100, 115, 130];
     /// <summary>The window applies theme and zoom when these change.</summary>
     public event Action? LookChanged;
@@ -74,6 +76,7 @@ public sealed partial class MainViewModel : ObservableObject
         _ui = DispatcherQueue.GetForCurrentThread();
         WindowTitle = settings.WindowTitle; OverlayOn = settings.OverlayOn; CloseToTray = settings.CloseToTray;
         StartWithWindows = AppSettings.StartWithWindows;
+        MapleCursorOn = settings.MapleCursor;
         ThemeIndex = Math.Clamp(settings.Theme, 0, 2); ZoomIndex = Math.Max(0, Array.IndexOf(Zooms, settings.Zoom));
         _overlay.GameTitle = WindowTitle; _overlay.Enabled = OverlayOn;
         _loading = false;
@@ -85,7 +88,7 @@ public sealed partial class MainViewModel : ObservableObject
 
         _clock = _ui.CreateTimer();
         _clock.Interval = TimeSpan.FromMilliseconds(500);
-        _clock.Tick += (_, _) => Tick();
+        _clock.Tick += (_, _) => { Tick(); if (++_elevCheck % 10 == 1) CheckElevation(); };
         _clock.Start();
     }
 
@@ -169,6 +172,36 @@ public sealed partial class MainViewModel : ObservableObject
     private bool CanStop() => RecBusy;
     [RelayCommand(CanExecute = nameof(CanStop))] private Task Stop() => _hub.CommandAsync(RecArmed ? "cancel" : "stop");
     [RelayCommand] private Task TestAlert() => _hub.TestAlertAsync();
+
+    // ---- key presses into a game that runs as administrator ----
+    // Windows does not show the key presses of a program with higher rights to programs with lower rights. MapleStory runs as
+    // administrator, so BWatcher must too, to read (never send) your start key. Nothing else changes.
+    private int _elevCheck;
+    [ObservableProperty] public partial bool NeedsElevation { get; set; }
+    public static bool IsElevated { get; } = new System.Security.Principal.WindowsPrincipal(System.Security.Principal.WindowsIdentity.GetCurrent()).IsInRole(System.Security.Principal.WindowsBuiltInRole.Administrator);
+    private void CheckElevation()
+    {
+        if (IsElevated) { NeedsElevation = false; return; }
+        bool locked = false;
+        foreach (var p in System.Diagnostics.Process.GetProcesses())
+        {
+            try { if (!p.MainWindowTitle.Contains(WindowTitle, StringComparison.OrdinalIgnoreCase) || WindowTitle.Length == 0) continue; locked = string.IsNullOrEmpty(p.MainModule?.FileName); }
+            catch { locked = true; }
+            finally { p.Dispose(); }
+            if (locked) break;
+        }
+        NeedsElevation = locked;
+    }
+    [RelayCommand]
+    private static void RestartElevated()
+    {
+        try
+        {
+            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(Environment.ProcessPath!, "--elevated") { UseShellExecute = true, Verb = "runas" });
+            Application.Current.Exit();
+        }
+        catch (System.ComponentModel.Win32Exception) { /* the user said No to the Windows prompt */ }
+    }
     [RelayCommand] private Task OpenRecordings() => _hub.OpenFolderAsync(_session);
     [RelayCommand] private static void OpenPage() => System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(new Uri(HubClient.Base, "hub/timers.html").ToString()) { UseShellExecute = true });
     [RelayCommand] private static void OpenDesigner() => System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(new Uri(HubClient.Base, "hub/overlay.html").ToString()) { UseShellExecute = true });

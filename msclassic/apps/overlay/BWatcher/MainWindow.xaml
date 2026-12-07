@@ -28,6 +28,14 @@
                     </InfoBar.ActionButton>
                 </InfoBar>
 
+                <InfoBar IsOpen="{x:Bind Vm.NeedsElevation, Mode=OneWay}" IsClosable="False" Severity="Warning"
+                         Title="Your key presses are hidden from BWatcher"
+                         Message="MapleStory runs as administrator, so Windows hides its key presses from programs that do not. Restart BWatcher as administrator so it can see your start key. It still only reads the key; it never sends anything to the game.">
+                    <InfoBar.ActionButton>
+                        <Button Content="Restart as administrator" Command="{x:Bind Vm.RestartElevatedCommand}" />
+                    </InfoBar.ActionButton>
+                </InfoBar>
+
                 <!-- four status cards -->
                 <Grid ColumnSpacing="12" RowSpacing="12" x:Name="StatusGrid" ColumnDefinitions="*,*,*,*">
                     <Border Style="{StaticResource Card}">
@@ -143,6 +151,10 @@
                                 <x:String>130 %</x:String>
                             </ComboBox>
                         </StackPanel>
+                        <HyperlinkButton NavigateUri="https://github.com/or1n/or1ns-web-hub/issues/new?labels=bug&amp;title=BWatcher%3A%20" ToolTipService.ToolTip="Opens a new GitHub issue">
+                            <StackPanel Orientation="Horizontal" Spacing="8"><FontIcon Glyph="&#xEBE8;" FontSize="14" /><TextBlock Text="Report bug" /></StackPanel>
+                        </HyperlinkButton>
+                        <ToggleSwitch Header="MapleStory cursor" IsOn="{x:Bind Vm.MapleCursorOn, Mode=TwoWay}" />
                         <ToggleSwitch Header="Start with Windows (in the tray)" IsOn="{x:Bind Vm.StartWithWindows, Mode=TwoWay}" />
                         <ToggleSwitch Header="Closing the window keeps BWatcher in the tray" IsOn="{x:Bind Vm.CloseToTray, Mode=TwoWay}" />
                         <TextBlock TextWrapping="Wrap" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}"
