@@ -10,13 +10,13 @@ Repos hold the methods (code, algorithms, parsers, tests). Game data and formula
 | Repo | What |
 | --- | --- |
 | `or1ns-web-hub-shared` | Shared UI and UX, design tokens (no game logic) |
-| `or1ns-web-hub-msclassic-wiki` | The Wiki: database, API, wiki browser, MapleStory game data and formulas |
-| `or1ns-web-hub-msclassic-sin-builder` | Sin Builder |
-| `or1ns-web-hub-msclassic-scroll-lab` | Scroll Lab |
-| `or1ns-web-hub-msclassic-nx-portfolio` | NX Portfolio |
-| `or1ns-web-hub-msclassic-potions` | Potion Market |
-| `or1ns-web-hub-msclassic-tray` | Windows tray launcher |
-| `or1ns-web-hub-msclassic-market-extension` | Chrome extension that captures market data and pages |
+| `or1ns-web-msclassic-hub` | The Wiki: database, API, wiki browser, MapleStory game data and formulas |
+| `or1ns-web-msclassic-sin-builder` | Sin Builder |
+| `or1ns-web-msclassic-scroll-lab` | Scroll Lab |
+| `or1ns-web-msclassic-nx-portfolio` | NX Portfolio |
+| `or1ns-web-msclassic-potions` | Potion Market |
+| `or1ns-web-tray-launcher` | Windows tray launcher |
+| `or1ns-web-msclassic-market-chromium-extension` | Chrome extension that captures market data and pages |
 
 This umbrella repo links them as submodules: `git clone --recurse-submodules`.
 
