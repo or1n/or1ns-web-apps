@@ -10,7 +10,7 @@ the app. Sources are cited in each app's `CREDITS.md`.
 | Pot Checker | `msclassic/pots` | `npm start` (port 8765) | Meso per HP/MP from imported meso.watch and cozy.markets CSVs | Working; tests pass |
 | Thief Planner | `msclassic/pots/planner.html` (linked from Pot Checker) | same server | Scroll cost simulator, damage builder (unverified formula), equip window, budgets and goals, star sets, market export import with cozy.markets links | Working on shared UI; data sections empty (no verified source yet); not yet checked in a browser |
 | Market export extension | `msclassic/pots/extension` | load unpacked in Chrome | Exports listings from cozy.markets/meso.watch pages you open (no crawling) | Written; selectors not yet tested on the live site |
-| Market Compass | `msclassic/apps/market-compass` (hub, `/compass/`) | Start the hub | Inflation per day, cheapest day after release, what beats inflation (hold, grow, swing) | Working on crate data; cleaner with the market capture |
+| Market | `msclassic/apps/market-compass` (hub, `/compass/`) | Start the hub | Inflation per day, cheapest day after release, what beats inflation (hold, grow, swing) | Working on crate data; cleaner with the market capture |
 | Cash Portfolio | `msclassic/cash` (port 8766) | `Start Cash Portfolio.cmd` | Track Cash Shop items in meso and real money, price history | Working |
 
 Not started: equip database levels 0–60, all claws, all stars, buffs, monster defence and potion data.
