@@ -27,6 +27,27 @@ public sealed class KeyWatcher : IDisposable
         Win32.SetWindowSubclass(hwnd, _proc, 1, 0);
         var dev = new[] { new Win32.RAWINPUTDEVICE { UsagePage = 0x01, Usage = 0x06, Flags = Win32.RIDEV_INPUTSINK, Target = hwnd } };
         _registered = Win32.RegisterRawInputDevices(dev, 1, (uint)System.Runtime.InteropServices.Marshal.SizeOf<Win32.RAWINPUTDEVICE>());
+        // Backup: WinUI can take over the window's Raw Input, and Windows hides keys typed into a game that runs as administrator.
+        // So the watched key's state is also read every 30 ms. This only reads whether the key is down; nothing is sent to the game.
+        _poll = new Timer(_ => Poll(), null, 30, 30);
+    }
+
+    private readonly Timer _poll;
+    private bool _polledDown;
+    private long _lastPress;
+    private void Poll()
+    {
+        int vk = WatchVk; if (vk == 0) { _polledDown = false; return; }
+        bool down = (Win32.GetAsyncKeyState(vk) & 0x8000) != 0;
+        if (down && !_polledDown) Fire();
+        _polledDown = down;
+    }
+    // both paths can see the same press; report it once
+    private void Fire()
+    {
+        long now = Environment.TickCount64;
+        if (now - Interlocked.Exchange(ref _lastPress, now) < 250) return;
+        Pressed?.Invoke();
     }
 
     public bool Active => _registered;
@@ -51,7 +72,7 @@ public sealed class KeyWatcher : IDisposable
                         else if (_down.Add(vk))
                         {
                             AnyKey?.Invoke(vk);
-                            if (vk == WatchVk && vk != 0) Pressed?.Invoke();
+                            if (vk == WatchVk && vk != 0) Fire();
                         }
                     }
                 }
@@ -101,6 +122,7 @@ public sealed class KeyWatcher : IDisposable
 
     public void Dispose()
     {
+        _poll.Dispose();
         if (_registered)
         {
             var dev = new[] { new Win32.RAWINPUTDEVICE { UsagePage = 0x01, Usage = 0x06, Flags = Win32.RIDEV_REMOVE, Target = IntPtr.Zero } };
