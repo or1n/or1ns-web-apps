@@ -31,7 +31,9 @@ public sealed record OverlayDesign
     public string Anim { get; init; } = "pulse";
     public float Speed { get; init; } = 0.8f;        // seconds per cycle
     public float Show { get; init; } = 6f;
-    public string Layout { get; init; } = "row";     // row, or stack: the buff picture on top, the rest under it           // seconds on screen
+    public string Layout { get; init; } = "row";
+    public float TextDx { get; init; }
+    public float TextDy { get; init; }     // row, or stack: the buff picture on top, the rest under it           // seconds on screen
     public Dictionary<string, TokenStyle>? Tokens { get; init; }
     // version 1 fields, read once and turned into the v2 ones
     public string? Stroke { get; init; }
@@ -48,7 +50,7 @@ public sealed record OverlayDesign
         : part == "buff" ? new TokenStyle("#ffffff", 900, 1.1f, false) : part == "icon" ? new TokenStyle("#ffffff", 400, 1.4f, false) : new TokenStyle("#7fdbff", 700, 1f, false);
 }
 /// <summary>Mode: "text" (the name or key as letters) or "icon" (the buff's picture, or the key as a keyboard key).</summary>
-public sealed record TokenStyle(string Color, int Weight, float Scale, bool Italic, string? Mode = null);
+public sealed record TokenStyle(string Color, int Weight, float Scale, bool Italic, string? Mode = null, float Dx = 0, float Dy = 0);
 public sealed record OverlayDoc(OverlayDesign? Design);
 public sealed record LivePreview(bool On, OverlayDesign? Design, string? Buff, string? Key, string? Icon = null);
 
