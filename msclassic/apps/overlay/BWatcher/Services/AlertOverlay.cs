@@ -42,13 +42,24 @@ public sealed class AlertOverlay : IDisposable
     /// <summary>Shows an alert. The page sends "Recast Haste"; the buff name goes into {buff}.</summary>
     public void Show(string text, string? buff = null, string? icon = null, string? key = null, bool hold = false)
     {
-        _hold = hold;
-        if (!string.IsNullOrEmpty(key)) Key = key == " " ? "Space" : key;
-        _buff = !string.IsNullOrEmpty(buff) ? buff : text.StartsWith("Recast ", StringComparison.Ordinal) ? text[7..] : text;
-        _icon = Icons.Get(icon);
+        // alerts are shown on worker threads and the picture may take a while to download: everything of one alert is set
+        // together, and an older alert that finishes later never overwrites a newer one (it put one buff's picture on another)
+        var seq = Interlocked.Increment(ref _showSeq);
+        var img = Icons.Get(icon);
+        lock (_showLock)
+        {
+            if (seq < _showDone) return;
+            _showDone = seq;
+            _hold = hold;
+            if (!string.IsNullOrEmpty(key)) Key = key == " " ? "Space" : key;
+            _buff = !string.IsNullOrEmpty(buff) ? buff : text.StartsWith("Recast ", StringComparison.Ordinal) ? text[7..] : text;
+            _icon = img;
+        }
         if (_hwnd != IntPtr.Zero) Win32.PostMessageW(_hwnd, WM_SHOW, 0, 0);
     }
     private volatile System.Drawing.Image? _icon, _liveIcon;
+    private long _showSeq, _showDone, _liveSeq, _liveDone;
+    private readonly object _showLock = new(), _liveLock = new();
     private volatile bool _hold;
 
     /// <summary>The buff is up again: a held alert for it (or any, when no name) goes away.</summary>
@@ -62,10 +73,17 @@ public sealed class AlertOverlay : IDisposable
     /// <summary>Live preview from the Alert design tab: drawn until it is turned off.</summary>
     public void Live(LivePreview p)
     {
-        _liveDesign = p.On && p.Design is not null ? p.Design.Upgraded() : null;
-        if (!string.IsNullOrEmpty(p.Buff)) _liveBuff = p.Buff;
-        if (!string.IsNullOrEmpty(p.Key)) _liveKey = p.Key;
-        _liveIcon = Icons.Get(p.Icon);
+        var seq = Interlocked.Increment(ref _liveSeq);
+        var img = Icons.Get(p.Icon);
+        lock (_liveLock)
+        {
+            if (seq < _liveDone) return;
+            _liveDone = seq;
+            _liveDesign = p.On && p.Design is not null ? p.Design.Upgraded() : null;
+            if (!string.IsNullOrEmpty(p.Buff)) _liveBuff = p.Buff;
+            if (!string.IsNullOrEmpty(p.Key)) _liveKey = p.Key;
+            _liveIcon = img;
+        }
         if (_hwnd != IntPtr.Zero) Win32.PostMessageW(_hwnd, WM_LIVE, 0, 0);
     }
 
