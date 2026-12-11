@@ -53,7 +53,7 @@ public sealed class AlertOverlay : IDisposable
             if (seq < _showDone) return;
             _showDone = seq;
             _hold = hold;
-            if (!string.IsNullOrEmpty(key)) Key = key == " " ? "Space" : key;
+            _alertKey = string.IsNullOrEmpty(key) ? null : key == " " ? "Space" : key;   // this alert's own key (the buff's hotkey); a later page update cannot change it
             _buff = !string.IsNullOrEmpty(buff) ? buff : text.StartsWith("Recast ", StringComparison.Ordinal) ? text[7..] : text;
             _icon = img;
         }
@@ -63,6 +63,7 @@ public sealed class AlertOverlay : IDisposable
     private long _showSeq, _showDone, _liveSeq, _liveDone;
     private readonly object _showLock = new(), _liveLock = new();
     private volatile bool _hold;
+    private volatile string? _alertKey;
 
     /// <summary>The buff is up again: a held alert for it (or any, when no name) goes away.</summary>
     public void Hide(string? buff)
@@ -131,7 +132,7 @@ public sealed class AlertOverlay : IDisposable
         var live = _liveDesign;
         double t; OverlayDesign d; string buff, key; System.Drawing.Image? icon;
         if (live is not null) { d = live; t = (Environment.TickCount64 - _liveSince) / 1000.0; buff = _liveBuff; key = _liveKey; icon = _liveIcon; }
-        else if (_shownAt != 0 && ((t = (Environment.TickCount64 - _shownAt) / 1000.0) <= Math.Max(1, _design.Show) || _hold)) { d = _design; buff = _buff; key = Key; icon = _icon; }
+        else if (_shownAt != 0 && ((t = (Environment.TickCount64 - _shownAt) / 1000.0) <= Math.Max(1, _design.Show) || _hold)) { d = _design; buff = _buff; key = _alertKey ?? Key; icon = _icon; }
         else { _shownAt = 0; Clear(); return false; }
         if (!_visible || _w <= 0 || _h <= 0) return true;
         // only the part of the game window around the text is drawn and sent each frame: smooth animation even at 4K
@@ -224,6 +225,7 @@ internal static class Icons
 {
     private static readonly Dictionary<string, System.Drawing.Image?> Cache = [];
     private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromSeconds(5) };
+    private static readonly string Dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "BWatcher", "icons");
     /// <summary>The picture if it was downloaded before (known = true), without waiting.</summary>
     public static System.Drawing.Image? Cached(string? src, out bool known)
     {
@@ -233,6 +235,17 @@ internal static class Icons
         known = false; return null;
     }
     /// <summary>Downloads pictures ahead of time (each buff's icon when the Buff Watch page changes), so alerts never wait.</summary>
+    /// <summary>Every skill picture the hub knows goes into BWatcher's own icon folder (each only once).</summary>
+    public static async Task WarmAllSkillsAsync()
+    {
+        try
+        {
+            using var doc = System.Text.Json.JsonDocument.Parse(await Http.GetStringAsync("http://127.0.0.1:8770/data/reference/skills-catalog.json"));
+            foreach (var sk in doc.RootElement.GetProperty("skills").EnumerateArray())
+                if (sk.TryGetProperty("icon_url", out var u) && u.GetString() is { Length: > 0 } url) Get("http://127.0.0.1:8770/api/icon?src=" + Uri.EscapeDataString(url));
+        }
+        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or System.Text.Json.JsonException or KeyNotFoundException or InvalidOperationException) { }
+    }
     public static void Warm(IEnumerable<string?> srcs) { foreach (var s in srcs) if (!string.IsNullOrEmpty(s)) _ = Task.Run(() => Get(s)); }
     public static System.Drawing.Image? Get(string? src)
     {
@@ -243,8 +256,11 @@ internal static class Icons
         try
         {
             byte[] bytes;
+            // BWatcher keeps every buff picture in its own folder (%LOCALAPPDATA%\BWatcher\icons): downloaded once, then read from disk
+            var file = src.StartsWith("data:", StringComparison.Ordinal) ? null : Path.Combine(Dir, Convert.ToHexString(System.Security.Cryptography.SHA1.HashData(System.Text.Encoding.UTF8.GetBytes(src)))[..16] + ".png");
             if (src.StartsWith("data:", StringComparison.Ordinal)) bytes = Convert.FromBase64String(src[(src.IndexOf(',') + 1)..]);
-            else if (src.StartsWith("https://", StringComparison.Ordinal) || src.StartsWith("http://127.0.0.1:", StringComparison.Ordinal)) bytes = Http.GetByteArrayAsync(new Uri(src)).GetAwaiter().GetResult();
+            else if (file is not null && File.Exists(file)) bytes = File.ReadAllBytes(file);
+            else if (src.StartsWith("https://", StringComparison.Ordinal) || src.StartsWith("http://127.0.0.1:", StringComparison.Ordinal)) { bytes = Http.GetByteArrayAsync(new Uri(src)).GetAwaiter().GetResult(); try { Directory.CreateDirectory(Dir); File.WriteAllBytes(file!, bytes); } catch (IOException) { } catch (UnauthorizedAccessException) { } }
             else return null;
             using var ms = new MemoryStream(bytes); using var tmp = System.Drawing.Image.FromStream(ms); img = new System.Drawing.Bitmap(tmp);
         }

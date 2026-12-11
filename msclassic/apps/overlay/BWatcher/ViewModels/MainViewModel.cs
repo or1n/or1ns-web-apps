@@ -92,7 +92,7 @@ public sealed partial class MainViewModel : ObservableObject
         _overlay.GameTitle = WindowTitle; _overlay.Enabled = OverlayOn;
         _loading = false;
 
-        hub.Connected += on => _ui.TryEnqueue(() => { HubOk = on; HubText = on ? "Connected · 127.0.0.1:8770" : "Not running: start the MSClassic tray"; if (on) _ = LoadDesignAsync(); });
+        hub.Connected += on => _ui.TryEnqueue(() => { HubOk = on; HubText = on ? "Connected · 127.0.0.1:8770" : "Not running: start the MSClassic tray"; if (on) { _ = LoadDesignAsync(); _ = Task.Run(Services.Icons.WarmAllSkillsAsync); } });
         hub.State += s => _ui.TryEnqueue(() => Apply(s));
         hub.Arm += a => _ui.TryEnqueue(() => ApplyArm(a));
         hub.Design += d => _overlay.SetDesign(d);
