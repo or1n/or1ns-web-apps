@@ -12,7 +12,7 @@ dotnet publish "$here\BWatcher.csproj" -c Release -r win-x64 -p:Platform=x64 -o 
 if ($LASTEXITCODE -ne 0) { Get-Content $log | Select-String ": error " | Select-Object -First 10; throw "build failed, see $log" }
 if ($BuildOnly) { "Built: $out\BWatcher.exe"; return }
 $dest = Join-Path $env:LOCALAPPDATA "Programs\BWatcher"
-Get-Process BWatcher -ErrorAction SilentlyContinue | Where-Object { $_.Path -like "$dest*" } | Stop-Process -Force
+Get-Process BWatcher -ErrorAction SilentlyContinue | Where-Object { -not $_.Path -or $_.Path -like "$dest*" } | Stop-Process -Force
 Start-Sleep -Milliseconds 800
 New-Item -ItemType Directory -Force $dest | Out-Null
 Copy-Item "$out\*" $dest -Recurse -Force

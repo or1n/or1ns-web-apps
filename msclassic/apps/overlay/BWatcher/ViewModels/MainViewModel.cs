@@ -97,7 +97,8 @@ public sealed partial class MainViewModel : ObservableObject
         hub.Arm += a => _ui.TryEnqueue(() => ApplyArm(a));
         hub.Design += d => _overlay.SetDesign(d);
         hub.Live += lv => _overlay.Live(lv);
-        hub.Alert += a => _ui.TryEnqueue(() => { var al = a; if (al.Clear) { _ = Task.Run(() => _overlay.Hide(al.Buff)); return; } if (string.IsNullOrEmpty(al.Text)) return; LastAlert = al.Text; _ = Task.Run(() => _overlay.Show(al.Text!, al.Buff, al.Icon, al.Key, al.Hold)); });
+        // alerts go straight to the overlay thread from the stream (not through the window's queue, which can be busy); only the label waits for the window
+        hub.Alert += al => { if (al.Clear) { _overlay.Hide(al.Buff); return; } if (string.IsNullOrEmpty(al.Text)) return; _overlay.Show(al.Text!, al.Buff, al.Icon, al.Key, al.Hold); _ui.TryEnqueue(() => LastAlert = al.Text); };
 
         _clock = _ui.CreateTimer();
         _clock.Interval = TimeSpan.FromMilliseconds(500);
@@ -126,6 +127,7 @@ public sealed partial class MainViewModel : ObservableObject
         if (!s.Sharing) SetupMessage = "The Buff Watch page is open. Press \"Share the MapleStory window\" there.";
         Count = s.Count ?? "";
 
+        if (s.Buffs is { } bl) Services.Icons.Warm(bl.Select(b => string.IsNullOrEmpty(b.Icon) || b.Icon.StartsWith("data:") ? b.Icon : "http://127.0.0.1:8770/api/icon?src=" + Uri.EscapeDataString(b.Icon)));
         _key = s.Cfg?.Key ?? "";
         _overlay.Key = _key switch { "" => "your key", " " => "Space", _ => _key };
         _recSecs = s.Cfg?.Secs ?? 0;
