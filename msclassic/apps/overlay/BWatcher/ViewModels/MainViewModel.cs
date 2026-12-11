@@ -14,6 +14,9 @@ public sealed partial class BuffRow : ObservableObject
     [ObservableProperty] public partial string Status { get; set; } = "";
     [ObservableProperty] public partial string Recorded { get; set; } = "";
     [ObservableProperty] public partial string Tone { get; set; } = "grey";   // on | grey | gone
+    // the buff's real icon (the game's sprite from the hub or meowdb), not a captured picture
+    [ObservableProperty] public partial Microsoft.UI.Xaml.Media.ImageSource? Icon { get; set; }
+    public string? IconUrl { get; set; }
 }
 
 /// <summary>Everything the window shows. The web app is the source of truth; this mirrors it and sends commands back.</summary>
@@ -138,7 +141,9 @@ public sealed partial class MainViewModel : ObservableObject
             if (k >= Buffs.Count || Buffs[k].Index != b.I) { if (k < Buffs.Count) Buffs.RemoveAt(k); Buffs.Insert(k, new BuffRow { Index = b.I }); }
             var row = Buffs[k];
             row.Name = b.Name; row.Status = b.Status ?? ""; row.Tone = b.Cls ?? "grey";
-            row.Recorded = (b.Duration > 0 ? $"{b.Duration} s recorded" : b.Learned ? "Not recorded" : "Picture not learned") + (string.IsNullOrEmpty(b.Hotkey) ? "" : $" · hotkey {KeyLabel(b.Hotkey)}");
+            var url = string.IsNullOrEmpty(b.Icon) ? null : b.Icon.StartsWith("/") ? new Uri(HubClient.Base, b.Icon.TrimStart('/')).ToString() : b.Icon;
+            if (url != row.IconUrl) { row.IconUrl = url; try { row.Icon = url is null ? null : new Microsoft.UI.Xaml.Media.Imaging.BitmapImage(new Uri(url)); } catch { row.Icon = null; } }
+            row.Recorded = (b.Duration > 0 ? (b.Duration >= 60 ? $"{b.Duration / 60} min{(b.Duration % 60 > 0 ? $" {b.Duration % 60} s" : "")}" : $"{b.Duration} s") : b.Learned ? "Not recorded" : "Picture not learned") + (string.IsNullOrEmpty(b.Hotkey) ? "" : $" · hotkey {KeyLabel(b.Hotkey)}");
         }
         Selected ??= Buffs.FirstOrDefault();
 

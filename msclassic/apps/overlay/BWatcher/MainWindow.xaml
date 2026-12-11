@@ -98,10 +98,13 @@
                         <ListView Grid.Row="1" ItemsSource="{x:Bind Vm.Buffs}" SelectedItem="{x:Bind Vm.Selected, Mode=TwoWay}" SelectionMode="Single" MaxHeight="320">
                             <ListView.ItemTemplate>
                                 <DataTemplate x:DataType="vm:BuffRow">
-                                    <Grid ColumnDefinitions="*,Auto,140" ColumnSpacing="12" Padding="0,8">
-                                        <TextBlock Text="{x:Bind Name, Mode=OneWay}" Style="{StaticResource BodyStrongTextBlockStyle}" VerticalAlignment="Center" />
-                                        <TextBlock Grid.Column="1" Text="{x:Bind Status, Mode=OneWay}" Foreground="{x:Bind local:MainWindow.ToneBrush(Tone), Mode=OneWay}" FontWeight="SemiBold" VerticalAlignment="Center" />
-                                        <TextBlock Grid.Column="2" Text="{x:Bind Recorded, Mode=OneWay}" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" VerticalAlignment="Center" HorizontalAlignment="Right" />
+                                    <Grid ColumnDefinitions="40,*,Auto,160" ColumnSpacing="12" Padding="0,6">
+                                        <Border Width="36" Height="36" CornerRadius="6" Background="{ThemeResource SubtleFillColorSecondaryBrush}">
+                                            <Image Source="{x:Bind Icon, Mode=OneWay}" Width="32" Height="32" Stretch="Uniform" />
+                                        </Border>
+                                        <TextBlock Grid.Column="1" Text="{x:Bind Name, Mode=OneWay}" Style="{StaticResource BodyStrongTextBlockStyle}" VerticalAlignment="Center" />
+                                        <TextBlock Grid.Column="2" Text="{x:Bind Status, Mode=OneWay}" Foreground="{x:Bind local:MainWindow.ToneBrush(Tone), Mode=OneWay}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                        <TextBlock Grid.Column="3" Text="{x:Bind Recorded, Mode=OneWay}" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" VerticalAlignment="Center" HorizontalAlignment="Right" />
                                     </Grid>
                                 </DataTemplate>
                             </ListView.ItemTemplate>
