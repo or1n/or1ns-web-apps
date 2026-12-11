@@ -21,7 +21,7 @@
     <InvariantGlobalization>true</InvariantGlobalization>
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
     <DefaultItemExcludes>$(DefaultItemExcludes);obj/**;bin/**;dist/**</DefaultItemExcludes>
-    <Version>2.0.1</Version>
+    <Version>2.0.2</Version>
     <Company>or1n</Company>
     <Product>BWatcher</Product>
     <AnalysisLevel>latest-recommended</AnalysisLevel>
