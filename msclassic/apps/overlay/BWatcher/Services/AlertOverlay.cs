@@ -18,7 +18,7 @@ public sealed class AlertOverlay : IDisposable
     private volatile string _buff = "";
     private volatile OverlayDesign _design = new();
     private volatile OverlayDesign? _liveDesign;
-    private volatile string _liveBuff = "Haste", _liveKey = "Alt";
+    private volatile string _liveBuff = "Haste", _liveKey = "";
     private long _shownAt, _liveSince;
     private bool _visible, _cleared = true;
     private int _w, _h, _gx, _gy;
@@ -27,7 +27,7 @@ public sealed class AlertOverlay : IDisposable
     public bool Enabled { get; set; } = true;
     public bool GameFound { get; private set; }
     /// <summary>The start key shown for {key}.</summary>
-    public string Key { get; set; } = "Alt";
+    public string Key { get; set; } = "";
 
     public AlertOverlay()
     {
@@ -45,7 +45,9 @@ public sealed class AlertOverlay : IDisposable
         // alerts are shown on worker threads and the picture may take a while to download: everything of one alert is set
         // together, and an older alert that finishes later never overwrites a newer one (it put one buff's picture on another)
         var seq = Interlocked.Increment(ref _showSeq);
-        var img = Icons.Get(icon);
+        // the alert goes up at once; a picture not downloaded yet is fetched beside it and drawn when it arrives (no waiting on the network)
+        var img = Icons.Cached(icon, out var known);
+        if (!known) _ = Task.Run(() => { var got = Icons.Get(icon); lock (_showLock) if (_showDone == seq) _icon = got; });
         lock (_showLock)
         {
             if (seq < _showDone) return;
@@ -74,7 +76,8 @@ public sealed class AlertOverlay : IDisposable
     public void Live(LivePreview p)
     {
         var seq = Interlocked.Increment(ref _liveSeq);
-        var img = Icons.Get(p.Icon);
+        var img = Icons.Cached(p.Icon, out var known);
+        if (!known) _ = Task.Run(() => { var got = Icons.Get(p.Icon); lock (_liveLock) if (_liveDone == seq) _liveIcon = got; if (_hwnd != IntPtr.Zero) Win32.PostMessageW(_hwnd, WM_LIVE, 0, 0); });
         lock (_liveLock)
         {
             if (seq < _liveDone) return;
@@ -221,8 +224,19 @@ internal static class Icons
 {
     private static readonly Dictionary<string, System.Drawing.Image?> Cache = [];
     private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromSeconds(5) };
+    /// <summary>The picture if it was downloaded before (known = true), without waiting.</summary>
+    public static System.Drawing.Image? Cached(string? src, out bool known)
+    {
+        known = true; if (string.IsNullOrEmpty(src)) return null;
+        if (src.StartsWith("data:", StringComparison.Ordinal)) return Get(src);
+        lock (Cache) if (Cache.TryGetValue(src, out var hit)) return hit;
+        known = false; return null;
+    }
+    /// <summary>Downloads pictures ahead of time (each buff's icon when the Buff Watch page changes), so alerts never wait.</summary>
+    public static void Warm(IEnumerable<string?> srcs) { foreach (var s in srcs) if (!string.IsNullOrEmpty(s)) _ = Task.Run(() => Get(s)); }
     public static System.Drawing.Image? Get(string? src)
     {
+        if (src is not null && src.StartsWith('/')) src = "http://127.0.0.1:8770" + src;
         if (string.IsNullOrEmpty(src)) return null;
         lock (Cache) if (Cache.TryGetValue(src, out var hit)) return hit;
         System.Drawing.Image? img = null;
