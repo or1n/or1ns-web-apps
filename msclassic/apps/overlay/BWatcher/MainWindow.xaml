@@ -36,7 +36,7 @@
                 <InfoBar IsOpen="{x:Bind Vm.NeedsSharing, Mode=OneWay}" IsClosable="False" Severity="Informational"
                          Title="Get started" Message="{x:Bind Vm.SetupMessage, Mode=OneWay}">
                     <InfoBar.ActionButton>
-                        <Button Content="Open Buff Watch" Command="{x:Bind Vm.OpenPageCommand}" />
+                        <Button Content="Open Buff Watch" Command="{x:Bind Vm.OpenPageCommand}" Visibility="{x:Bind Vm.PageClosed, Mode=OneWay}" />
                     </InfoBar.ActionButton>
                 </InfoBar>
 

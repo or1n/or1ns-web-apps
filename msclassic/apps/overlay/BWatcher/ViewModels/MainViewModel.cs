@@ -49,6 +49,8 @@ public sealed partial class MainViewModel : ObservableObject
     [ObservableProperty] public partial string StopLabel { get; set; } = "Stop";
     [ObservableProperty] public partial string CfgText { get; set; } = "";
     [ObservableProperty] public partial bool NeedsSharing { get; set; } = true;
+    // the page is open (only sharing is missing): then do not offer to open it again
+    [ObservableProperty] public partial bool PageClosed { get; set; } = true;
     [ObservableProperty] public partial string SetupMessage { get; set; } = "Open the Buff Watch page and share the MapleStory window to start.";
     [ObservableProperty] public partial BuffRow? Selected { get; set; }
     [ObservableProperty] public partial string WindowTitle { get; set; } = "MapleStory";
@@ -105,6 +107,7 @@ public sealed partial class MainViewModel : ObservableObject
     private void Tick()
     {
         bool page = HubOk && (DateTime.UtcNow - _lastState).TotalSeconds < 6;
+        PageClosed = !page;
         if (!page) { PageOk = false; PageText = HubOk ? "Not open" : "-"; NeedsSharing = true; SetupMessage = HubOk ? "Open the Buff Watch page and share the MapleStory window to start." : "The hub is not running. Start the MSClassic tray."; }
         GameOk = _overlay.GameFound;
         GameText = !GameOk ? $"No window with \"{WindowTitle}\"" : OverlayOn ? "Found · alerts shown over it" : "Found · overlay off";
@@ -113,6 +116,7 @@ public sealed partial class MainViewModel : ObservableObject
     private void Apply(PageState s)
     {
         _lastState = DateTime.UtcNow;
+        PageClosed = false;
         PageOk = s.Sharing;
         PageText = s.Sharing ? $"Watching · preset {s.Preset}" : "Open, not sharing the game";
         NeedsSharing = !s.Sharing;
