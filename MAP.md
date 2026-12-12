@@ -26,7 +26,7 @@ Run `node scripts/doctor.mjs` first (add `--fast` to skip tests). It lists every
 | trays | `shared/tray` (C# program) with settings in `msclassic/apps/tray` and `personal/tray` | `publish.ps1`, logs in `%LOCALAPPDATA%\<Suite>Tray\logs` |
 
 ## Apps and ports
-msclassic: hub 8770 (`/sin-builder/`, `/scroll-lab/`, `/compass/`, `/hub/`), Potion Market 8770/potions/, NX Portfolio 8770/nx-portfolio/ (no own ports). personal: Planner 8780, Resume 8771, Invoices 8772, Reiskas 8773.
+msclassic: hub 8770 (`/sin-builder/`, `/scroll-lab/`, `/compass/`, `/hub/`), Potion Market 8770/potions/, NX Portfolio 8770/nx-portfolio/ (no own ports). personal: suite 8780 (`/planner/`, `/resume/`, `/invoices/`, `/splitter/`; no own ports).
 
 ## When something breaks
 1. `node scripts/doctor.mjs --fast`: syntax and servers.
