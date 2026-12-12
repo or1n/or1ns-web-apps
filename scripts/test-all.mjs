@@ -5,6 +5,7 @@
 //      the check fails when the count goes UP, so new mistakes are caught while old ones are fixed bit by bit.
 //      Lower counts are written back, so the bar only moves one way.
 //   3. Biome lint: errors fail, warnings are counted against the baseline like type errors.
+//   4. Raw HTML writes (innerHTML and friends) are counted the same way.
 // Output goes to data/logs/check-<time>.log; the screen shows the summary.
 import { execFileSync, spawnSync } from "node:child_process";
 import { readdirSync, statSync, readFileSync, writeFileSync, mkdirSync } from "node:fs";
@@ -60,6 +61,17 @@ if (run("lint")) {
   const errors = Number(/Found (\d+) errors?/.exec(out)?.[1] || 0), warnings = Number(/Found (\d+) warnings?/.exec(out)?.[1] || 0);
   if (errors) { failed = true; say(`lint: ${errors} errors (must be 0)`); }
   ratchet("lintWarnings", warnings);
+}
+
+// raw HTML writes (innerHTML, outerHTML, insertAdjacentHTML, document.write) are where injection bugs live.
+// New code draws with /shared/js/view.mjs (lit-html); this count may only go down.
+if (run("html")) {
+  const files = [];
+  const walk = (d) => { for (const n of readdirSync(d)) { if (SKIP.has(n)) continue; const p = join(d, n); if (statSync(p).isDirectory()) walk(p); else if (/\.(m?js)$/.test(n) && !n.endsWith(".test.mjs")) files.push(p); } };
+  for (const d of ["shared", "msclassic", "personal", "work", "dev"]) { try { walk(join(ROOT, d)); } catch { /* not here */ } }
+  let n = 0;
+  for (const f of files) n += (readFileSync(f, "utf8").match(/\.(inner|outer)HTML\s*\+?=(?!=)|insertAdjacentHTML\(|document\.write\(/g) || []).length;
+  ratchet("rawHtmlWrites", n);
 }
 
 writeFileSync(BASE, JSON.stringify(base, null, 2) + "\n");

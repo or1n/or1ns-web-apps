@@ -1,4 +1,5 @@
 {
   "typeErrors": 185,
-  "lintWarnings": 63
+  "lintWarnings": 63,
+  "rawHtmlWrites": 295
 }
