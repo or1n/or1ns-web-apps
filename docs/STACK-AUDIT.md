@@ -8,8 +8,8 @@ authoritative count.
 **Short verdict.** The core follows good practice: one SQLite file with versioned migrations and bound parameters, one guard
 (rate limits, robots, noindex, bot refusal), one CSP, loopback binding, a secret scan, and one shared UI layer. It is **not
 "best practice everywhere" yet**. The largest gaps are: the hub has no authentication, and it accepts writes from third-party
-origins; there is a stale second copy of the database; several API routes return whole rows (`SELECT *`); 136 raw HTML
-writes remain; and the baseline still carries 181 type errors and 50 lint warnings.
+origins; there is a stale second copy of the database; several API routes return whole rows (`SELECT *`); and the
+baseline still carries 181 type errors and 50 lint warnings.
 
 ---
 
@@ -47,19 +47,19 @@ Legend: ✅ done · ◐ partial · ✗ not started · – not applicable.
 
 | Part | lit-html (`view.mjs`) | Served by hub 8770 | Central logging | `guard.mjs` shield |
 | --- | --- | --- | --- | --- |
-| Hub web (Wiki, Data) | ✅ (0 raw writes, approx.) | ✅ | ✅ (`logDir: data/logs`, `/api/ext-log`) | ✅ (hub server) |
+| Hub web (Wiki, Data) | ✅ | ✅ | ✅ (`logDir: data/logs`, `/api/ext-log`) | ✅ (hub server) |
 | Scroll Lab | ✅ | ✅ | ✅ via hub | ✅ via hub |
 | Market (Compass) | ✅ | ✅ | ✅ via hub | ✅ via hub |
-| Sin Builder | ◐ (~26 raw writes, approx.) | ✅ | ✅ via hub | ✅ via hub |
-| NX Portfolio | ✗ (~19 raw writes, approx.) | ◐ (mirror on 8770, own server 8766 too) | ◐ own log | ✅ |
-| Potion Market | ✗ (no `view.mjs` import found) | ◐ (`/potions/` on 8770, own server 8765) | ◐ own log | ✅ |
-| Planner, Resume, Invoices, Reiskas | ✗ | – (personal suite, 8780) | ◐ tray log per server | ✅ |
-| Monoframe | ✗ | – (8790) | ◐ | ✗ not found |
-| App Inventory | ✗ (~22 raw writes, approx.) | – | ◐ | ✅ |
+| Sin Builder | ✅ | ✅ | ✅ via hub | ✅ via hub |
+| NX Portfolio | ✅ | ◐ (mirror on 8770, own server 8766 too) | ◐ own log | ✅ |
+| Potion Market | ✅ | ◐ (`/potions/` on 8770, own server 8765) | ◐ own log | ✅ |
+| Planner, Resume, Invoices, Reiskas | ✅ (0 raw writes) | – (personal suite, 8780) | ◐ tray log per server | ✅ |
+| Monoframe | ? not scanned | – (8790) | ◐ | ✗ not found |
+| App Inventory | ✅ | – | ◐ | ✅ |
 | Extension | – (no page UI except an in-page panel) | – | ✅ (`/api/ext-log`) | – |
 | Trays, BWatcher | – | – | ✅ `%LOCALAPPDATA%\<Suite>Tray\logs` | – |
 
-The ratchet (`scripts/check-baseline.json`) allows 136 raw HTML writes, 181 type errors and 50 lint warnings; these may only go down.
+The ratchet (`scripts/check-baseline.json`) now stands at **0 raw HTML writes** (lit-migration finished 2026-12-12), 181 type errors and 50 lint warnings; these may only go down. The raw-HTML scan covers `shared`, `msclassic`, `personal`, `work` and `dev`; `monoframe` is not scanned yet.
 
 ## 3. Best-practice check
 
@@ -80,7 +80,7 @@ The ratchet (`scripts/check-baseline.json`) allows 136 raw HTML writes, 181 type
 | Extension message proxy | ◐ | `background.js:92` relays any `/api/*` path and method from its own content scripts. Pages cannot reach it directly, but content scripts forward page-posted data (`content.js:1842`, meowdb and meso.watch captures) unvalidated |
 | DTOs / input validation | ◐ | JSON bodies are read through a shared helper with size limits, but there is no schema per route; most routes check fields inline |
 | DTOs / output shaping | ✗ in places | `routes-api.mjs:32,38,42` and `lib/db.mjs:278,359` return `SELECT *` rows (every column of `items`, `scans`, `jobs`) |
-| HTML injection | ◐ | lit-html escapes by default; 136 raw writes still exist (converted in a parallel session) |
+| HTML injection | ✅ | lit-html escapes by default; 0 raw writes in the scanned folders (`monoframe` not scanned) |
 
 ### 3.2 Back end
 - ✅ One Node process serves the MSClassic apps; no npm runtime dependencies (`node:http`, `node:sqlite`).
@@ -287,7 +287,7 @@ Dense tools (market scanner, portfolio, labs, trackers) need the following. Each
     - Split `content.js` per site, and inject each part only on its own site and only at `127.0.0.1:8770`.
     - Split `routes-data.mjs` and `routes-market.mjs` into short-line modules.
 11. **Finish lit-html and the ratchet.**
-    - Bring raw HTML writes to 0.
+    - Raw HTML writes are 0 (done). Add `monoframe` to the scan.
     - Then move dynamic styles to classes and custom properties and remove `style-src 'unsafe-inline'`.
     - Bring the 181 type errors and 50 lint warnings to 0.
 12. **UX for data-heavy views (§9).**
@@ -350,18 +350,369 @@ Every rule below holds locally too, so the code that runs on `127.0.0.1` today i
 10. **Exposure per suite:**
     - Monoframe can be public.
     - MSClassic should sit behind a login, with public read-only pages only if you want them.
-    - Personal is best not exposed to the internet at all: reach it through Tailscale or the Synology VPN, or at least a login plus DSM firewall rules by country and IP.
+    - Personal will be public on its domain: login with TOTP, lockout and DSM firewall rules by country and IP. A VPN or Tailscale is an extra layer on top.
     - Turn on DSM auto-block and two-factor sign-in for DSM itself.
 11. **Scraping politeness and robots** stay as they are. Monoframe may want to be indexed, so the "disallow all" `robots.txt` and the `noindex` header become a per-suite setting.
 12. **Logs:** write to stdout as well as to files, so Container Manager shows them. The tray log paths stay the local fallback.
 
-### 11.3 Order of work (rule from now on: no new hard-coded hosts)
+### 11.3 Public internet: treat 127.0.0.1 as the production server
+
+The NAS will be reachable from the internet through the registered domains. From now on, the local setup is a **simulated public server**. Code as if every request comes from a stranger, even on `127.0.0.1`:
+
+- No route may trust loopback for auth. The `none-loopback` mode is for development only. CI and the NAS run `login`, and a local run with `AUTH_MODE=login` must work the same as the NAS.
+- **All data stays on the server.** The database, catalog, workbook and research files never reach the browser in bulk. Pages ask for a computed answer, not the raw rows.
+- Every response is built for one view and one user, and nothing is shipped "in case".
+- Personal is public too, so it needs login with two-factor (TOTP), per-account lockout, and a session timeout. Reaching it through a VPN or Tailscale stays an option on top, not a substitute.
+
+### 11.4 Show as little as possible: anti-scraping, bots, AI agents and DOM extraction
+
+**The honest limit:** whatever a page displays, a logged-in user (or their browser agent) can read. You can therefore protect neither what the user sees nor what an authorised user scrapes slowly. What you can do is:
+- make sure nothing beyond the visible view reaches the browser,
+- make sure nothing at all reaches anyone who is not logged in,
+- make bulk extraction slow, visible and costly.
+
+**Currently exposed (findings):**
+- **The browser imports the maths from `/formulas/...`** (MAP.md, "Browser apps import maths from /formulas"). Anyone can read the algorithms, weights and fences in plain source. This is the single biggest exposure of your own work.
+- `/api/items?limit=20000` with `SELECT *` hands out the whole item table in one request.
+- `/data/icons/...`, `/shared/...` and the app folders are static and readable without a login.
+- The source is readable and full of comments: there are no source maps, but none are needed, because the shipped files *are* the source.
+- `README.md` and `.md` files are served (`.md` has a MIME type in `server.mjs`).
+- `/__build`, `/api/coverage`, `/api/scan-plan` and the log endpoints reveal the inner structure.
+
+**Rules (server-side first):**
+1. **Compute on the server, send the result.**
+   - Move the formula calls behind `/api/...` endpoints that return only the numbers shown on the page.
+   - The browser keeps only drawing code and small UI maths (sort, filter).
+   - `/formulas/` is not served publicly. It may stay importable on the server and in tests.
+2. **Use view DTOs only.**
+   - Each endpoint has a fixed output shape with only the fields the view draws, with rounding done on the server.
+   - No ids that are not needed. Hide internal ids (`meowdb_id`, `game_id`, `scan_id`), or swap them for opaque per-session handles where a link needs one.
+3. **Auth before anything.**
+   - Every `/api/*` and every app page except the login page and Monoframe's public pages requires a session.
+   - Static assets for logged-in apps are served behind the session too: CSS, JS and icons.
+4. **Page and cap.**
+   - Use small pages, a hard cap per request and a per-account daily quota.
+   - Searches need a minimum query length, and wildcard or blank queries return nothing.
+5. **Make extraction expensive and visible.**
+   - Rate limits per account as well as per IP, with the existing guard strikes.
+   - Log unusual walks: sequential ids, many distinct items per minute, or a full alphabet sweep. Return 429, then block.
+   - Optionally use signed, expiring query tokens on list endpoints, so harvested URLs cannot be replayed.
+6. **Keep the DOM lean.**
+   - Render only the visible rows (paging or virtual table, §9).
+   - No hidden or `display:none` data: no full data in `data-*` attributes, no JSON blobs in `<script type="application/json">`, and no comments in HTML.
+   - Tooltips and details are fetched when they open, not embedded up front.
+7. **Ship lean assets.**
+   - Build step for public deploys: minify JS and CSS, strip comments, and remove `console.debug`.
+   - No source maps in production, and no `README.md` or `.md` served publicly.
+   - Directory listings are off.
+   - Generic error messages; stack traces stay in the server logs only.
+8. **Turn bots and AI agents away at the edge.**
+   - Keep `robots.txt` disallowing all, `X-Robots-Tag: noindex` and refusal of empty user agents.
+   - Add a deny-list of known AI and SEO crawler user agents in `security.json`: GPTBot, ClaudeBot, CCBot, Google-Extended, PerplexityBot, Bytespider, AhrefsBot, SemrushBot, and the like.
+   - Behind the domain, use Cloudflare (free plan) in front of the NAS, or the DSM firewall with geo-blocking, plus bot-fight mode or Turnstile on the login page. Never serve the login page without its own rate limit.
+   - The user agent is easy to fake, so the real protection is points 1–5.
+9. **Use strict headers on every response.**
+   - Today's CSP plus `frame-ancestors 'none'`, `Referrer-Policy: no-referrer`, `X-Content-Type-Options: nosniff`, `Cross-Origin-Opener-Policy: same-origin`, `Cross-Origin-Resource-Policy: same-site`, and a `Permissions-Policy` that turns everything off.
+   - `Cache-Control: no-store` on API answers.
+   - Hide the `Server` and `X-Powered-By` headers.
+10. **Monoframe is the exception.** It is public by design, so it uses static pages with no API data, and indexing is a per-suite setting.
+
+**What not to rely on:** obfuscation, blocking the right-click menu or DevTools, CSS tricks that hide text, or "encrypted" data that the browser decrypts. All of these are cosmetic. They cost speed and accessibility and stop no one.
+
+### 11.5 Speed and efficiency on the NAS
+- A Synology CPU is slow next to a desktop, so do the heavy work once, not per request:
+  - Precompute the rollups (`market_snapshots`, scroll tables) after each scan, in a background job.
+  - Serve the views from them, with an in-memory cache keyed by item and version.
+- Only small answers go over the wire: gzip or brotli at the proxy, `ETag` and `304` for repeat calls, and long cache times with hashed file names for static assets.
+- Keep SQLite on the NAS's local volume (an SSD cache if present). Use one writer, WAL, and `PRAGMA optimize` on a schedule.
+- The extension uploads in batches (one POST per scan page, not per listing) and stays compressed and capped.
+
+### 11.6 Order of work (rule from now on: no new hard-coded hosts, no bulk data to the browser)
 1. Add `PUBLIC_ORIGIN` and the env config to `shared/node`, and serve `apps.json` from it.
 2. Replace the 76 hard-coded URLs with relative URLs or config values. Add a check to `test-all.mjs` that counts `127.0.0.1:87` in code (not READMEs) as a new ratchet.
 3. Build the auth layer, `none-loopback` first, then `login`, with the start-up refusal.
 4. Add the hub URL option and optional host permission to the extension, and the hub URL setting to BWatcher and the trays.
 5. Add a Dockerfile and compose file per suite, plus a test run on the NAS behind the reverse proxy on a staging subdomain.
-6. Point the DNS at the NAS, issue the certificates, and expose the suites in the order Monoframe → MSClassic → Personal (VPN).
+6. Move the browser-side formula calls behind server endpoints with view DTOs, stop serving `/formulas/` and `.md` files, and put the app assets behind the session.
+7. Add the public build step (minify, no comments, no source maps), the strict header set and the crawler deny-list.
+8. Point the DNS at the NAS (or Cloudflare in front of it), issue the certificates, and expose the suites in the order Monoframe → MSClassic → Personal (login + TOTP, optional VPN).
+
+## 12. Identity: login, profiles and access per suite
+
+### 12.1 Decisions
+
+| Suite | Access | Identity | Who sees what |
+| --- | --- | --- | --- |
+| Monoframe | public, no login | none | everyone sees the same public pages |
+| MSClassic | no login screen | **profile**, bound to the device; a passkey can be added later | shared market data is open to all visitors; per-person data (NX Portfolio, Sin Builder builds, prefs) is visible only to its own profile |
+| Personal | **login screen** before any page, asset or API | owner account, passkey first | only you |
+
+**A username alone is not safe.** A profile chosen by typing a name ("orin") is not private: anyone who types the same name sees that data, and names are easy to guess or enumerate. So in MSClassic the visible **name is only a label**. Access comes from a secret the visitor never types: a random profile key held in an `HttpOnly` cookie. That still feels like "no login", but it is not guessable and it cannot be sniffed. A passkey can be added later to use the same profile on another device or to get it back.
+
+### 12.2 Personal suite: login (state of the art, late 2026)
+1. **Passkeys (WebAuthn / FIDO2) as the main sign-in.**
+   - Use Windows Hello, Touch ID, a phone or a security key.
+   - Passkeys cannot be phished, because they are bound to the domain; they cannot be replayed or sniffed, because each sign-in signs a fresh challenge; and no password is stored that could leak.
+   - Register at least two passkeys (PC and phone), plus one hardware key as a backup.
+2. **Fallback: password + TOTP.**
+   - Only if a passkey is not available. Password at least 12 characters, checked against the Have I Been Pwned k-anonymity range API on the server, and no composition rules (NIST SP 800-63B rev 4).
+   - Hash with Argon2id (`m=19 MiB, t=2, p=1` or stronger), or scrypt from `node:crypto` if you want to avoid a dependency.
+   - TOTP (RFC 6238) is required, with a ±1 step window, and a code cannot be used twice.
+   - Ten one-time recovery codes, stored hashed.
+3. **No sign-up page.** There is one owner. Accounts are created from the server console (`node scripts/user-add.mjs`). The login page never tells you whether a user exists, and always takes the same time and gives the same message.
+4. **Sessions.**
+   - A random 256-bit id, stored only as its SHA-256 on the server (table `sessions`: hash, user, created, last_seen, ip_prefix, ua_hash).
+   - Cookie `__Host-sid`: `Secure; HttpOnly; SameSite=Strict; Path=/`, with no `Domain` attribute, so it is locked to `personal.<tld>`.
+   - Idle timeout 30 min, absolute limit 12 h. A new id is issued at login and at privilege change.
+   - Signing out removes the session on the server.
+   - A "Sessions" page lists the devices and can revoke each one.
+5. **CSRF.**
+   - `SameSite=Strict`, plus `Origin` and `Sec-Fetch-Site` checks on every write, plus a synchroniser token (a per-session secret sent in an `X-CSRF` header).
+   - The login form carries its own pre-session token.
+6. **Brute force and macros.**
+   - Limits per IP *and* per account: 5 wrong tries → exponential delay (1 s, 2 s, 4 s … up to 15 min), and 20 a day → lock until unlocked by email or the console.
+   - A Cloudflare Turnstile (privacy-friendly, no image puzzles) appears after 3 failures or on a suspicious client.
+   - Keystroke timing is not used.
+   - Every login, failure, lock and new device is written to an audit log, with a notification (email or Synology push) on each new device.
+7. **Transport.**
+   - HTTPS only, TLS 1.3 (1.2 minimum), with HSTS `max-age=63072000; includeSubDomains; preload`.
+   - Enable OCSP stapling at the proxy.
+   - Never put a secret in a URL or a log.
+8. **Everything is behind the session.** Unauthenticated requests get only `/login`, its CSS and JS, and `/robots.txt`. Everything else returns 401, or a redirect to `/login` with no detail. That covers the apps, assets, icons, `apps.json` and `/api/*`.
+9. **Data at rest.**
+   - The Personal userdata sits on an encrypted Synology shared folder (AES-256).
+   - Backups are encrypted (Hyper Backup client-side encryption).
+   - Secrets (session pepper, TOTP keys) live in a file outside the web root with a user-only ACL, or in an env var on the container, never in git.
+
+### 12.3 MSClassic suite: profiles without a login screen
+1. **First visit.**
+   - The server creates a profile: a random 128-bit `profile_id`, plus a random 256-bit key stored only as a hash.
+   - The browser gets the cookie `__Host-msc-profile` (`Secure; HttpOnly; SameSite=Lax`, 400 days, the browser maximum).
+   - The visitor picks a display name. It is a label only, it does not have to be unique, and it is never used to look anything up.
+2. **Optional "Protect this profile" adds a passkey.** You then get the same profile on a phone or a new PC, it survives cleared cookies, and later it can be required for NX Portfolio and Sin Builder.
+3. **Optional "Move to another device"** without a passkey: a one-time pairing code, 8 characters, valid for 5 minutes and usable once, that works only while the first device is signed in. Show it as a QR code.
+4. **Who sees what.**
+   - Shared market data (prices, items, Wiki) is open to everyone, read-only, paged and rate-limited (§11.4).
+   - Per-profile data is keyed by `profile_id` in every table and filtered on the server in every query (`WHERE profile_id = ?`), never on the client: NX inventory, Sin builds, prefs, watch lists and buff settings.
+   - Tests prove that profile A cannot read profile B (an IDOR test for each route).
+5. **No profile picker or profile list** on the page. A list of names would hand out targets.
+6. **Writes need the profile cookie plus the CSRF header.** Anonymous visitors can read shared data but cannot write anything.
+7. **Abuse limits.**
+   - Creating profiles is rate-limited per IP: 3 per hour.
+   - Profiles left unused for 180 days are pruned.
+   - Each profile has a storage quota.
+8. **The extension acts for one profile.** Shared market uploads use a separate **ingest token** (owner only, revocable), so visitors cannot write market data.
+
+### 12.4 "Hacker, sniffer and macro proof": what each threat meets
+
+| Threat | Countered by |
+| --- | --- |
+| Sniffing on Wi-Fi or ISP | TLS 1.3 + HSTS preload; `Secure` cookies; no secrets in URLs |
+| Phishing look-alike site | passkeys are bound to the domain; `__Host-` cookies |
+| Stolen password database | passkeys store no secret; passwords hashed with Argon2id plus a pepper; HIBP check |
+| Credential stuffing, brute force, login macros | per-IP and per-account backoff, lockout, Turnstile after failures, the same answer for unknown users |
+| Session theft (XSS) | `HttpOnly`; strict CSP with no inline scripts; lit-html escaping; raw HTML writes driven to 0 |
+| CSRF | `SameSite`, Origin and Sec-Fetch-Site checks, CSRF header |
+| Clickjacking | `frame-ancestors 'none'` |
+| IDOR (reading another profile) | `profile_id` comes from the session only, never from the request; IDOR tests per route |
+| Guessing or listing profiles | random 128/256-bit keys; no name lookup; no profile list |
+| Scraping and bulk extraction | §11.4 |
+| Replay of a captured request | session-bound CSRF token; short session; passkey challenges used once |
+| Server compromise | non-root container, read-only code, secrets outside git, encrypted data and backups, audit log |
+
+**What nothing fully stops:** a compromised PC or browser of yours, or a malicious extension running in your own session. Keep the OS and browser updated and keep few extensions installed.
+
+### 12.5 Build plan (shared, so all three suites use one implementation)
+- **`shared/node/auth/` with one module per concern:**
+  - `sessions.mjs` (create, verify, rotate, revoke)
+  - `csrf.mjs`
+  - `passkey.mjs` (WebAuthn registration and assertion; verify with `node:crypto` and a small CBOR/COSE parser, or vendor `@simplewebauthn/server` pinned by hash)
+  - `password.mjs` (Argon2id or scrypt, HIBP range check)
+  - `totp.mjs`
+  - `limits.mjs` (built on the guard's token bucket)
+  - `profiles.mjs` (anonymous profiles)
+
+  Each module gets a `*.test.mjs`.
+- **Tables** (in each suite's DB, created through a versioned migration): `users`, `passkeys`, `sessions`, `profiles`, `profile_keys`, `auth_events`. Every per-user table gets `profile_id` or `user_id`.
+- **Shared views** in `shared/js/` with lit-html: `login.mjs` (passkey button, password + TOTP fallback, generic errors), `profile-menu.mjs` (name, protect with a passkey, pair a device, sign out), `sessions.mjs` (device list). These go in `UI-DATABASE.md`.
+- **Config:** `AUTH_MODE` = `none` (Monoframe), `profile` (MSClassic), `login` (Personal). A server refuses to start if `AUTH_MODE` is `none` on a suite that holds personal data.
+- **Order:**
+  1. Sessions, CSRF and limits.
+  2. MSClassic profiles, moving the current single-user data into a first profile that belongs to you.
+  3. The Personal login with passkey plus TOTP fallback.
+  4. Optional passkeys on MSClassic profiles.
+  5. A penetration checklist (OWASP ASVS 5.0 level 2) before the domains go live.
+- **Not done yet:** this is a design. No code is written, because the lit-migration session is still editing the apps.
+
+## 13. Item identity and field-scoped data access
+
+### 13.1 One item, one id: every source resolves to it
+**Today:** `items.id` is the cozy.markets id. `game_id` and `meowdb_id` are extra columns. `item_stats` joins by `name_key` and `worn` by `game_id`, so data from meowdb or ClassicRank lands by name or game id, and an item can split (§6.3).
+
+**Target:**
+- **Canonical key: `item_id` = the MapleStory game item id** (for example `1472030`). meowdb, ClassicRank, kerning.gg, maplestory.io and the game itself all use it, and it never changes.
+- cozy.markets and meso.watch ids become **source ids** mapped to it.
+- Items that have no game id yet (rare) get a temporary negative id until they are resolved.
+
+**Tables:**
+- `items(item_id PK, name, name_key, category, sub, level, job, gender, …)`: one row per item, with name and parameters.
+- `item_sources(source, source_id, item_id, name_seen, first_seen, last_seen, PRIMARY KEY(source, source_id))`: every site's id → `item_id`. It replaces `external_ids`, `items.meowdb_id` and `items.game_id`.
+- `item_aliases(name_key, item_id)`: old names and spellings → `item_id`, used only when a source gives no id.
+- Every data table (`item_stats`, `item_facts`, `listings`, `sales`, `price_points`, `sold_points`, `daily_prices`, `market_snapshots`, `worn`, `cards`) has `item_id NOT NULL REFERENCES items(item_id)`. The name is never a join key.
+
+**Ingest rule (one function, `lib/resolve.mjs` → `resolveItem({ source, sourceId, gameId, name })`), in this order:**
+1. game id given → use it;
+2. `(source, sourceId)` known in `item_sources` → its item;
+3. exact `name_key` in `item_aliases` → its item, flagged `matched_by='name'`;
+4. none of these → put the payload in the **unresolved queue** (`ingest_unresolved`), shown on the Data page. It is never guessed and never creates a duplicate item.
+
+Every row written records `source`, `source_id`, `captured_at` and `matched_by`, so each value can be traced back to the item id, its name and the page it came from. The extension sends the ids it sees (game id from meowdb and ClassicRank, cozy id from cozy.markets); it sends names only as a fallback.
+
+**Checks:**
+- A test feeds one fixture capture per source (meowdb card, meowdb price history, meso.watch, cozy listing page, ClassicRank, kerning) and asserts that each lands on the expected `item_id`.
+- A nightly `doctor` query reports orphans, a `name_key` that maps to two items, and the size of the unresolved queue.
+
+### 13.2 Apps ask only for what they need
+**One read API per item, with named field groups:**
+
+```
+GET /api/item/:item_id?fields=core,stats            → { item_id, name, core:{…}, stats:{…} }
+GET /api/item/:item_id/listings?limit=20&cursor=…   → only live listings, paged
+GET /api/item/:item_id/history?series=daily&from=…  → one series, date-bounded
+GET /api/items?q=…&fields=core&limit=50             → list view, core only
+```
+
+**Field groups** are fixed sets that the server defines in `lib/fields.mjs`:
+
+| Group | Holds |
+| --- | --- |
+| `core` | item_id, name, category, level, icon |
+| `reqs` | level, job, gender, stat requirements |
+| `stats` | base stats and clean ranges |
+| `scrolls` | usable scrolls |
+| `market` | price now, cap, potential, sold and listed counts |
+| `wear` | worn count, gender share |
+| `listings` | separate route |
+| `history` | separate route |
+
+Each group maps to named columns, never to `SELECT *`.
+- `item_id` and `name` are always included, so every answer can be traced back to its item.
+- Unknown field names give a `400`. No `fields` gives `core` only.
+- Every list route has a default limit, a hard cap and a cursor. Without a session, the caps are smaller (§11.4, §12.3).
+
+**The check (new ratchets in `test-all.mjs`):**
+1. **`selectStar` ratchet:** counts `SELECT *` in `routes-*.mjs` and `lib/`. The target is 0, and the count may only go down.
+2. **Response-shape test:** for each route in a registry (`lib/fields.mjs`), call it with fixture data and assert that the response keys are a subset of the declared fields. Any extra key fails, so nothing leaks by accident.
+3. **Over-fetch check per app:** a test reads each app's `hub.mjs` calls and fails when an app asks for a group it never draws. Each app lists its groups in one place, and the test greps that the drawing code uses them.
+4. **Size budget:** each route has a maximum response size (bytes) on a fixture DB, checked in `doctor.mjs`.
+
+This makes every answer small, which helps on three fronts:
+- **Speed:** less JSON, less DB work, better caching (`ETag` per item and group).
+- **Exposure:** a scraper or sniffer gets one group of one item per call, not the table.
+- **Detection:** bulk walks stand out in the logs (§11.4).
+
+### 13.3 Rate limits: the rules exist, but you are not limited locally
+- The guard already exempts the host (loopback) and limits everyone else. Keep that, but make it a **named config switch** in `security.json` instead of a hidden rule: `"exemptLoopback": true`.
+- That switch takes effect **only** when the server is bound to `127.0.0.1` and `trustProxy` is empty. Behind the NAS reverse proxy every request looks local, so the switch must be ignored there. The server logs a warning at start-up if it is set in that case.
+- **On the NAS:** the same rules for everyone, per IP and per account or profile, with your own account on a higher tier (`owner`) instead of unlimited.
+- Rules for each kind of route (`page`, `api`, `writeApi`, `login`, `ingest`) live in `security.json`, with tests in `guard.test.mjs`, so they are checked even while you are never limited locally.
+
+## 14. Repeat offenders: warn, time out, then block for good
+
+### 14.1 What can be blocked
+- **MAC address: not possible over the internet.** A MAC address never leaves the local network segment. The NAS sees only the router's MAC for every visitor from outside. MAC blocks work only on your own LAN, through the DSM firewall or the router.
+- **What does identify a repeat offender:**
+  - **IP address** and its range: IPv4 /24, IPv6 /64, which is one home or one server.
+  - **ASN or network owner:** a hosting or cloud network (AWS, GCP, Azure, Hetzner, OVH, DigitalOcean …), where most scrapers and AI agents run.
+  - **TLS / HTTP fingerprint** (JA4 / JA4H, provided by Cloudflare). It stays the same when a bot rotates IPs or fakes its user agent.
+  - **User agent and header pattern:** known bot names, missing `Accept-Language` or `Sec-Fetch-*` headers, headless browser markers.
+  - **Device cookie, profile or account:** a blocked profile or account stays blocked from any IP.
+  - **Behaviour signature:** sequential ids, a full sweep, no asset loads, too regular timing.
+
+### 14.2 The ladder (per offender key: IP, range, fingerprint, profile)
+**Strikes** come from:
+- a 429;
+- a blocked or honeypot path;
+- a bot user agent;
+- a failed login;
+- an unknown `fields` value;
+- a sweep pattern;
+- a request for `/formulas/`, `.md`, `.git`, `.env`, `wp-admin` and similar probe paths.
+
+An **offense** is a burst of strikes: 5 strikes within 1 minute, or one certain sign (below). Every offense shows a pop-up, and each pop-up is stricter than the one before.
+
+**Round 1 (first cycle):**
+
+| Offense | Action | Pop-up tone |
+| --- | --- | --- |
+| 1st | **warning** only, the request still answers | friendly: "Whoa, slow down. This is a free hobby project on a home network. Please browse like a human." |
+| 2nd | time-out **5 min** | firm: "Second warning. You are paused for 5 minutes. Automated scraping, bots and AI agents are not welcome here." |
+| 3rd | time-out **10 min** | stricter: "Third offense: 10 minute pause. Keep this up and you will be blocked." |
+| 4th | time-out **30 min** | severe: "Fourth offense: 30 minutes. One more and you are blocked for a day." |
+| 5th | block **24 h** | final: "Blocked for 24 hours. We build and host this for free, in our own time, on our own network. Please respect that." |
+
+**Coming back for more (the cycle repeats within 30 days):**
+
+| When | Action |
+| --- | --- |
+| 5th offense again (2nd cycle) | block **24 h** |
+| 3rd cycle | block **7 days** |
+| 4th cycle | **permanent block** of all keys: IP, fingerprint (JA4), profile or account, device cookie, and the range or ASN on hosting networks |
+
+**Certain signs** skip straight to a 24 h block on the first hit, and to a permanent block on the second:
+- a honeypot hit;
+- a known AI or SEO crawler;
+- login brute force;
+- a probe path (`.env`, `.git`, `wp-admin`, `/formulas/`).
+
+**3 or more permanently blocked IPs with the same fingerprint** → block the whole range or ASN, on hosting networks only.
+
+**Decay:** the offense count resets after 30 clean days, so a one-off burst never ends in a permanent block.
+
+### 14.2a The pop-ups
+- **Where they appear:** on the visitor's own screen, in their browser. A website cannot open a window on someone's desktop outside the browser, and should not: browsers block that.
+  - Inside an app: a shared modal (`shared/js/dialog.mjs` variant `notice-block`, listed in `UI-DATABASE.md`) that covers the page and cannot be dismissed while the time-out runs. It shows the message and a live countdown.
+  - A blocked page load gets a small static **block page** from the server: the same message, the countdown or "permanently blocked", and no app data, scripts or links.
+- **How they are triggered:**
+  - Every `429` or `403` from the guard carries `{ notice: { level: 1-5 | "day" | "week" | "permanent", until, message } }`.
+  - The shared hub client (`shared/js/hub.mjs`) opens the modal for any answer that holds a `notice`, so every app gets it without its own code.
+- **For bots and agents that never render a page:** the same text goes in the JSON body and in a `Retry-After` header, so scripts and AI agents read it in their output.
+- **The text is fixed in `security.json` → `"notices"`,** one per level, and can be edited without code. It never says which rule fired, so nobody can tune a bot against it.
+- **Accessibility:** `role="alertdialog"`, focus moves to it, and it works with a keyboard and in both themes.
+
+### 14.2b Why not permanent blocks on home ISPs?
+- **IPs are shared and change.** Home and mobile providers hand out dynamic IPs, and many use **CGNAT**, where hundreds of households share one public IP.
+  - A permanent block on such an IP blocks the neighbours and the next customer who gets that address, and it can even block **you**, on 4G or at a friend's place.
+  - The offender gets a new IP by restarting the router, so the block stops no one.
+- **Hosting networks are different.** Their IPs belong to servers, and a real person almost never browses from AWS or Hetzner. That is where bots run, so blocking there is safe and effective.
+- **So the permanent part on home networks goes on keys that follow the offender, not the address:** the fingerprint (JA4), the device cookie, the profile or account, and the behaviour signature. A home IP gets the time-outs, up to 7 days, and the permanent block lands on the person's setup instead.
+- If you still want permanent home-IP blocks, add them as a switch in `security.json` (`"permanentHomeIp": false`), off by default.
+
+**Honeypots, which are certain signs:**
+- links hidden from people but present for crawlers (`/catalog-all`, `/api/export`), listed as `Disallow` in `robots.txt`; a polite bot never visits them, and a scraper does;
+- fake fields in the login form.
+
+Anything that touches a honeypot is a bot and is blocked at once.
+
+### 14.3 Where the blocks live (in order, so blocked traffic never reaches Node)
+1. **Cloudflare (free) in front of the domains.** WAF custom rules: block the deny-listed user agents, hosting ASNs on the Personal and MSClassic write routes, and JA4 fingerprints from the block list. Bot Fight Mode and "Block AI bots" are on. Turnstile protects login and profile creation. The hub pushes permanent blocks to a Cloudflare IP list through its API (token in the server env).
+2. **DSM firewall + Auto Block:** "never expire" for repeat offenders, plus geo-blocking for countries you never use (for Personal especially).
+3. **The app guard (`shared/node/guard.mjs`):**
+   - Strikes and the ladder live in a `blocks` table: `key_type` (ip, range, asn, ja4, profile, account), `key`, `level`, `until`, `reason`, `evidence_json`, `first_seen`, `last_seen`.
+   - Blocks are checked first in `shield()`, against a set held in memory, so a blocked request costs microseconds.
+   - The settings live in `security.json` under `"ladder"`.
+
+### 14.4 Safety rails, so you never block yourself or real people
+- **Allow-list first:** your home IP or range, your devices' profile ids, the owner account, and loopback during development (§13.3). An allow-listed key is never blocked, only logged.
+- **Home ISPs and mobile networks (CGNAT)** share IPs, so they get IP blocks of up to 7 days only (§14.2b). The permanent block goes on fingerprints, device cookies, profiles and hosting ranges.
+- **Rollout of the layers:** the app guard comes first. It works today, locally, with no other parts. Cloudflare comes next, when the domains go live, and receives the permanent list through its API. The DSM firewall comes last, for geo-blocking and the never-expire list. All three read the same `blocks` table, so a block is decided once and enforced everywhere.
+- **Every block keeps its evidence:** time, path, strike reasons and fingerprint. The Data page gets a "Blocks" view to review and lift a block, and so does the console (`node scripts/block.mjs list|lift <key>`).
+- **The block answer is plain:** `403` "Access blocked", with no detail on why or how long, and nothing the bot can tune against.
+- A daily summary (count and top reasons) goes to the log, and to a notification when a new range block is added.
+
+### 14.5 Tests
+- `guard.test.mjs` steps a fake client through the whole ladder, checks decay, checks that allow-listed keys are never blocked, and checks that a range block happens only on a hosting ASN.
+- A test confirms that the honeypot paths are in `robots.txt` and that no app links to them.
 
 ### Review notes (external review, 2026-12-12)
 - I agree with all of its points, with three adjustments:

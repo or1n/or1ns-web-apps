@@ -23,4 +23,23 @@
 - Never hard-code `127.0.0.1`, `localhost` or a port in code. Use relative URLs in pages, and config or env (`PUBLIC_ORIGIN`, `HOST`, `PORT`, `DATA_DIR`) in servers, the extension, BWatcher and the trays.
 - Keep each suite on its own origin: MSClassic, Personal and Monoframe share no cookies or storage.
 - Every new write route needs auth through the shared auth layer, never loopback alone.
+- The NAS will be public through the domains. Treat `127.0.0.1` as that public server: never trust loopback, and run with `AUTH_MODE=login` when testing.
+- All data and maths stay on the server. Endpoints return view DTOs with only the fields drawn, paged and capped. Put no bulk data, hidden data, `data-*` dumps or JSON blobs in the DOM, and do not import `/formulas/` in the browser.
 - Details: `docs/STACK-AUDIT.md` §11.
+
+## Items and data access (details: `docs/STACK-AUDIT.md` §13)
+- Every item row is keyed by `item_id` (the game id). Every ingest goes through `resolveItem()`, and unmatched data goes to the unresolved queue, never to a guess.
+- Apps ask for field groups (`?fields=core,stats`) and paged lists only. No `SELECT *`. Responses contain only the declared fields.
+- Loopback is never rate-limited during development, but the rules stay in `security.json` with tests.
+
+## Blocking (details: `docs/STACK-AUDIT.md` §14)
+- Each offense shows a pop-up through the shared hub client. The ladder is: warning, 5 min, 10 min, 30 min, 24 h; then 24 h, 7 days, and finally a permanent block on IP, fingerprint, profile or account, and on the range for hosting networks only.
+- The allow-list (owner, home, loopback during development) always wins. Every block keeps its evidence and can be lifted.
+
+## Identity (details: `docs/STACK-AUDIT.md` §12)
+- Each suite has one access mode:
+  - Monoframe: `AUTH_MODE=none`, public.
+  - MSClassic: `profile`. A random profile key in an `HttpOnly` cookie; the display name is only a label and never a key. A passkey is optional.
+  - Personal: `login`. Passkey first, password with Argon2id + TOTP as the fallback, and everything behind the session.
+- Per-person data is always filtered on the server by the `profile_id` or `user_id` from the session, never by an id sent in the request. Every route gets an IDOR test.
+- Use only the shared auth code in `shared/node/auth/`. Never write ad-hoc login, session or token code in an app.
