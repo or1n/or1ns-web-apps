@@ -39,7 +39,7 @@ const dataRoot = process.env.MSC_DATA_ROOT || join(ROOT, "..", "userdata");   //
 const local = process.env.LOCALAPPDATA || join(homedir(), ".local", "share");
 for (const [suite, app] of [["MSClassicSuite", "hub-user"], ["MSClassicSuite", "nx-portfolio"], ["PersonalSuite", "planner"], ["PersonalSuite", "resume"], ["PersonalSuite", "invoices"], ["PersonalSuite", "reiskas"]]) add("user data", `${suite}/${app}`, existsSync(join(dataRoot, suite, app)), "in the user data folder");
 try { const sec = JSON.parse(readFileSync(join(ROOT, "shared", "security.json"), "utf8")); add("security", "shared/security.json", sec.enabled !== false, sec.enabled === false ? "guard is OFF" : "guard on"); } catch { add("security", "shared/security.json", false, "missing or unreadable"); }
-add("trays", "WinUI tray installed", existsSync(join(local, "Programs", "MSClassicTray", "MSClassicTray.exe")), "run apps/tray-winui/publish.ps1");
+add("trays", "WinUI tray installed", existsSync(join(local, "Programs", "MSClassicTray", "MSClassicTray.exe")), "run shared/tray/publish.ps1");
 
 // report
 const pad = (s, n) => String(s).padEnd(n);

@@ -23,7 +23,7 @@ Run `node scripts/doctor.mjs` first (add `--fast` to skip tests). It lists every
 | tables, steppers, badges, charts, tree table | `shared/design/*.css`, `shared/js/{bento,chart,inputs,tree-table}.mjs` | `shared/UI-DATABASE.md` lists options |
 | security, rate limits, robots | `shared/node/guard.mjs`, `shared/security.json` | `guard.test.mjs` |
 | which apps exist and their suite | `shared/apps.json` | menu in any app |
-| trays | `msclassic/apps/tray/winui` (installed) and `msclassic/apps/tray` (old PowerShell) | `publish.ps1`, logs in `%LOCALAPPDATA%\<Suite>Tray\logs` |
+| trays | `shared/tray` (C# program) with settings in `msclassic/apps/tray` and `personal/tray` | `publish.ps1`, logs in `%LOCALAPPDATA%\<Suite>Tray\logs` |
 
 ## Apps and ports
 msclassic: hub 8770 (`/sin-builder/`, `/scroll-lab/`, `/compass/`, `/hub/`), Potion Market 8765, NX Portfolio 8770/nx-portfolio/ (own server 8766). personal: Planner 8780, Resume 8771, Invoices 8772, Reiskas 8773.
