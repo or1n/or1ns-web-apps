@@ -2,7 +2,7 @@
 // Copies the browser libraries the apps use from node_modules into shared/vendor, so the apps load them from the hub
 // (no build step, no CDN, works offline, allowed by the strict script policy).
 // Update a library:  npm i -D lit-html@latest  then  node scripts/vendor-update.mjs  then release shared.
-import { cpSync, mkdirSync, readFileSync, writeFileSync, rmSync } from "node:fs";
+import { cpSync, mkdirSync, readFileSync, writeFileSync, rmSync, existsSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -16,7 +16,11 @@ for (const [lib, files] of Object.entries(LIBS)) {
   const from = join(ROOT, "node_modules", lib), to = join(ROOT, "shared", "vendor", lib);
   const version = JSON.parse(readFileSync(join(from, "package.json"), "utf8")).version;
   rmSync(to, { recursive: true, force: true });
-  for (const f of files) { mkdirSync(join(to, f, ".."), { recursive: true }); cpSync(join(from, f), join(to, f)); }
+  for (const f of files) {
+    mkdirSync(join(to, f, ".."), { recursive: true }); cpSync(join(from, f), join(to, f));
+    const types = f.replace(/\.js$/, ".d.ts");   // the type file next to it, so the type check reads types instead of minified code
+    if (types !== f && existsSync(join(from, types))) cpSync(join(from, types), join(to, types));
+  }
   writeFileSync(join(to, "VERSION"), version + "\n");
   notes.push(`${lib} ${version}: ${files.length} files`);
 }
