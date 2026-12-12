@@ -301,6 +301,68 @@ Dense tools (market scanner, portfolio, labs, trackers) need the following. Each
 16. **Add health and observability.** Add one `/api/health` per server (version, DB size, last write, queue length) and have the tray show it. `doctor.mjs` already covers half of this.
 17. **Rename for findability**, or add aliases in `MAP.md`: `sin-funding` ↔ Sin Builder, `market-compass` ↔ Market, `cash-portfolio` ↔ NX Portfolio.
 
+## 11. Hosting target: Synology NAS, one domain per suite
+
+**Today:** everything runs on `127.0.0.1`, and loopback is the only security boundary.
+
+**Target:** the Synology NAS serves each suite under its own registered domain:
+
+| Suite | Domain (placeholder) | Apps | Audience |
+| --- | --- | --- | --- |
+| MSClassic | `msclassic.<tld>` | hub, Wiki, Sin Builder, Scroll Lab, Market, Potions, NX, Buff Watch | you, maybe friends later |
+| Personal | `personal.<tld>` | Planner, Resume, Invoices, Reiskas | you only (private data) |
+| Monoframe | `monoframe.<tld>` | Monoframe | public or you |
+
+Every rule below holds locally too, so the code that runs on `127.0.0.1` today is the code that runs on the NAS later.
+
+### 11.1 What breaks when the apps leave loopback
+- **76 hard-coded `127.0.0.1:87xx` URLs in 40 files.** The largest groups are in `shared/apps.json` (13), `msclassic/apps/tray/config.json` (6), `cash-portfolio/js/app.js` (7), `shared/js/suite-bar.mjs` (4) and `sin-funding/js/app/main.mjs` (4). The rest are spread across the extension (manifest, `background.js`, `content.js`, `ids.js`, `g2g.js`), BWatcher (`HubClient.cs`, `AlertOverlay.cs`, `MainViewModel.cs`), the CSP in `shared/node/http.mjs` and `guard.mjs`, and the READMEs.
+- **"The host is never rate-limited" depends on loopback.** Behind a reverse proxy, every request arrives from the proxy, so either everyone is exempt or nobody is. `security.json` → `trustProxy` must list the proxy, and the guard must read `X-Forwarded-For` only from it.
+- **No login.** On a domain, the write token from §10.1 is not enough. The Personal suite (invoices, CV, planner) needs real authentication before it is reachable from the internet.
+- **`allowedOrigin` and the CSP** list `127.0.0.1` origins, so they would refuse the real domains.
+- **Cross-suite shared settings** (`central-store.mjs`, "suite keys shared") rely on one origin per machine. With three domains, each suite gets its own storage and cookies, which is good isolation, but anything meant to be shared across suites needs an explicit API.
+- **Ports in URLs** (8765, 8766, 8770, 8780, 8790) are replaced by one HTTPS origin per suite. The paths (`/compass/`, `/potions/`) stay, which is another reason to fold Potions and NX into the hub (§10.9).
+- **The extension** has `host_permissions` for `127.0.0.1:8770` only. It sends scraped data straight from your browser. That stays the same, but the target becomes the MSClassic domain over HTTPS.
+- **The trays** start the servers on Windows. On the NAS, Container Manager does that job instead, and the trays become optional for local development.
+
+### 11.2 Design so that one codebase runs on both
+1. **One config per suite, set through the environment:**
+   - `PUBLIC_ORIGIN` (`http://127.0.0.1:8770` locally, `https://msclassic.<tld>` on the NAS)
+   - `HOST` (`127.0.0.1` locally, `0.0.0.0` inside a container)
+   - `PORT`, `DATA_DIR`, `USERDATA_DIR`, `TRUST_PROXY`, `AUTH_MODE` (`none-loopback` | `token` | `login`)
+
+   Servers read only this config; no file hard-codes a host.
+2. **Relative URLs in browser code.** Pages call `/api/...` on their own origin. Links between suites come from `apps.json`, which stores the origin per suite, filled from the config at start-up and served as `/apps.json`.
+3. **Build CSP and `allowedOrigin` from `PUBLIC_ORIGIN`.** The lists are generated from the config, not written out by hand.
+4. **Give the extension a configurable hub.** A hub URL set in the extension options (default `http://127.0.0.1:8770`) and kept in `chrome.storage.sync`. The manifest adds `https://msclassic.<tld>/*`, or uses `optional_host_permissions` so the domain can be granted later without a new release.
+5. **Give BWatcher and the trays a hub URL setting** in `config.json`, never a constant in code.
+6. **Make auth a layer in `shared/node/`:**
+   - `none-loopback` locally (today's behaviour, refused if the server is not bound to loopback).
+   - `login` on the NAS: a session cookie with `Secure`, `HttpOnly`, `SameSite=Lax` and a cookie scoped to one suite's domain, password hashes with scrypt or argon2, and lockout through the existing guard strikes.
+   - The extension uses a long random API token per device, which can be revoked.
+   - A server that is bound to a non-loopback address with `AUTH_MODE=none-loopback` must refuse to start.
+7. **TLS and the proxy live at the edge:**
+   - The DSM reverse proxy, or Traefik or Caddy in Container Manager, terminates HTTPS with Let's Encrypt.
+   - Add HSTS, and redirect HTTP to HTTPS.
+   - The apps stay plain HTTP inside the NAS network only.
+8. **Container layout:** one container per suite, each running `node:22-alpine` as a non-root user with a read-only code mount. The NAS shares mount as `/data` (DB, catalog) and `/userdata` (`<Suite>/<app>`). There are no npm runtime dependencies, so the images stay small.
+9. **Backups:** Hyper Backup of `/data` and `/userdata`, plus the `VACUUM INTO` copies from §10.5. SQLite WAL needs the DB on a local NAS volume, not an SMB share opened from Windows. Never let the Windows PC and the NAS write the same `msclassic.db`.
+10. **Exposure per suite:**
+    - Monoframe can be public.
+    - MSClassic should sit behind a login, with public read-only pages only if you want them.
+    - Personal is best not exposed to the internet at all: reach it through Tailscale or the Synology VPN, or at least a login plus DSM firewall rules by country and IP.
+    - Turn on DSM auto-block and two-factor sign-in for DSM itself.
+11. **Scraping politeness and robots** stay as they are. Monoframe may want to be indexed, so the "disallow all" `robots.txt` and the `noindex` header become a per-suite setting.
+12. **Logs:** write to stdout as well as to files, so Container Manager shows them. The tray log paths stay the local fallback.
+
+### 11.3 Order of work (rule from now on: no new hard-coded hosts)
+1. Add `PUBLIC_ORIGIN` and the env config to `shared/node`, and serve `apps.json` from it.
+2. Replace the 76 hard-coded URLs with relative URLs or config values. Add a check to `test-all.mjs` that counts `127.0.0.1:87` in code (not READMEs) as a new ratchet.
+3. Build the auth layer, `none-loopback` first, then `login`, with the start-up refusal.
+4. Add the hub URL option and optional host permission to the extension, and the hub URL setting to BWatcher and the trays.
+5. Add a Dockerfile and compose file per suite, plus a test run on the NAS behind the reverse proxy on a staging subdomain.
+6. Point the DNS at the NAS, issue the certificates, and expose the suites in the order Monoframe → MSClassic → Personal (VPN).
+
 ### Review notes (external review, 2026-12-12)
 - I agree with all of its points, with three adjustments:
   - `0600` becomes a Windows user-only ACL.

@@ -18,3 +18,9 @@
 - Commit through `node scripts/release.mjs <folder> "message" [files...]`. It runs the tests, type check, lint and secret scan, bumps the version, tags and pushes. Commit only the files you changed, and never rewrite history.
 - Add no AI attribution anywhere.
 - Ratchets (`scripts/check-baseline.json`) may only go down.
+
+## Hosting (future: Synology NAS, one domain per suite)
+- Never hard-code `127.0.0.1`, `localhost` or a port in code. Use relative URLs in pages, and config or env (`PUBLIC_ORIGIN`, `HOST`, `PORT`, `DATA_DIR`) in servers, the extension, BWatcher and the trays.
+- Keep each suite on its own origin: MSClassic, Personal and Monoframe share no cookies or storage.
+- Every new write route needs auth through the shared auth layer, never loopback alone.
+- Details: `docs/STACK-AUDIT.md` §11.
