@@ -45,6 +45,7 @@ if (!skipCheck) {
   try { execFileSync(process.execPath, [join(import.meta.dirname, "secret-scan.mjs")], { stdio: "inherit" }); }
   catch { console.error("release stopped: a secret was found (move it to an environment variable)"); process.exit(1); }
 }
+process.env.RELEASE_CHECKED = "1";   // the pre-commit hook (.githooks) then skips the full check it would repeat
 const git = (...a) => execFileSync("git", ["-C", dir, ...a], { encoding: "utf8" }).trim();
 
 const vf = join(dir, "VERSION");
