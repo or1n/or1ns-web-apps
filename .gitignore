@@ -24,3 +24,14 @@ Thumbs.db
 # Old standalone data folder, superseded by apps/hub/data (safe to delete)
 /msclassic/data/
 /monoframe/
+
+# Secrets never go into git: keep them in environment variables on the server.
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa*
+secrets.json

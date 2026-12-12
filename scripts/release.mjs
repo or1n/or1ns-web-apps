@@ -40,6 +40,10 @@ const dir = resolve(dirArg);
 if (!skipCheck) {
   try { execFileSync(process.execPath, [join(import.meta.dirname, "test-all.mjs")], { stdio: "inherit" }); }
   catch { console.error("release stopped: the check failed (fix it, or pass --skip-check for an emergency)"); process.exit(1); }
+} else {
+  // even an emergency release never ships a key or token
+  try { execFileSync(process.execPath, [join(import.meta.dirname, "secret-scan.mjs")], { stdio: "inherit" }); }
+  catch { console.error("release stopped: a secret was found (move it to an environment variable)"); process.exit(1); }
 }
 const git = (...a) => execFileSync("git", ["-C", dir, ...a], { encoding: "utf8" }).trim();
 

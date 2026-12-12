@@ -74,6 +74,14 @@ if (run("html")) {
   ratchet("rawHtmlWrites", n);
 }
 
+// keys, tokens and private keys must never reach git (scripts/secret-scan.mjs)
+if (run("secrets")) {
+  const { scanTree } = await import("./secret-scan.mjs");
+  const found = scanTree(ROOT);
+  if (found.length) { failed = true; say(`secrets: ${found.length} found — move them to environment variables:\n${found.slice(0, 20).map((f) => `  ${f.file}:${f.line} ${f.rule}`).join("\n")}`); }
+  else say("secrets: none");
+}
+
 writeFileSync(BASE, JSON.stringify(base, null, 2) + "\n");
 writeFileSync(LOG, log);
 say(`${failed ? "FAILED" : "ok"} — full output: ${relative(process.cwd(), LOG)}`);
