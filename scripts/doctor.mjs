@@ -29,7 +29,7 @@ const get = async (url) => { try { const r = await fetch(url, { signal: AbortSig
 const SERVERS = [["hub", 8770, "/health"], ["potions (in hub)", 8770, "/potions/"], ["nx (in hub)", 8770, "/nx-portfolio/"], ["personal suite", 8780, "/__health"], ["monoframe", 8790, "/__health"]];
 for (const [n, port, p] of SERVERS) { const r = await get(`http://127.0.0.1:${port}${p}`); add("servers", `${n} :${port}`, r.status > 0 && r.status < 500, r.status ? "" : "not running (start it from its tray)"); }
 const HUB = "http://127.0.0.1:8770";
-for (const [p, check] of [["/api/inflation", (j) => j && j.best && j.forecast], ["/api/market-calibration", (j) => j && j.priors], ["/api/scan-plan?scope=scrolls", (j) => j && j.total > 0], ["/api/crate-queue", (j) => j && j.crates?.length], ["/api/storage", (j) => j && j.local], ["/robots.txt", null]]) {
+for (const [p, check] of /** @type {[string, ((j: any) => unknown) | null][]} */ ([["/api/inflation", (j) => j && j.best && j.forecast], ["/api/market-calibration", (j) => j && j.priors], ["/api/scan-plan?scope=scrolls", (j) => j && j.total > 0], ["/api/crate-queue", (j) => j && j.crates?.length], ["/api/storage", (j) => j && j.local], ["/robots.txt", null]])) {
   const r = p === "/robots.txt" ? { ok: (await fetch(HUB + p).then((x) => x.text(), () => "")).includes("Disallow"), json: 1 } : await get(HUB + p);
   add("hub endpoints", p, !!(r.ok && (!check || check(r.json))), r.ok ? "" : "no answer");
 }

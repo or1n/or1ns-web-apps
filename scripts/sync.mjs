@@ -18,7 +18,6 @@ for (const p of [...paths, "."]) {
   let repoBad = 0; const before = bad;
   const leak = changed.filter((f) => PRIVATE.test(f)); if (leak.length) { console.error(`✖ ${p}: private-looking files, not committed: ${leak.join(", ")}`); bad++; continue; }
   for (const f of changed.filter((f) => /[.](mjs|js)$/.test(f) && existsSync(join(cwd, f)))) { const r = spawnSync("node", ["--check", f], { cwd, encoding: "utf8" }); if (r.status) { console.error(`✖ ${p}/${f}: ${r.stderr.split("\n")[0]}`); bad++; } }
-  const tests = ["tests", "node"].map((d) => join(cwd, d)).filter(existsSync);
   const pkg = existsSync(join(cwd, "package.json")) && /"test"/.test(readFileSync(join(cwd, "package.json"), "utf8"));
   if (pkg) { const r = spawnSync("npm", ["test", "--silent"], { cwd, encoding: "utf8", shell: true }); if (r.status) { console.error(`✖ ${p}: tests failed\n${(r.stdout + r.stderr).split("\n").slice(-8).join("\n")}`); bad++; } }
   repoBad = bad - before; if (repoBad) continue;
