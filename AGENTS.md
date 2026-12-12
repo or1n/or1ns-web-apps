@@ -17,7 +17,13 @@
 ## Changes
 - Commit through `node scripts/release.mjs <folder> "message" [files...]`. It runs the tests, type check, lint and secret scan, bumps the version, tags and pushes. Commit only the files you changed, and never rewrite history.
 - Add no AI attribution anywhere.
-- Ratchets (`scripts/check-baseline.json`) may only go down.
+- Run release.mjs from `web-apps`, with file paths relative to it (for example `shared/js/view.mjs`).
+- Ratchets (`scripts/check-baseline.json`): type errors, lint warnings and raw HTML writes are all 0 and must stay 0. Fix the cause; never use @ts-ignore, eslint-disable or config changes to hide one.
+
+## Pages
+- One port per suite: MSClassic 8770, Personal 8780, Monoframe 8790. No per-app ports; every app is a path on its suite hub.
+- Draw only with lit-html through `shared/js/view.mjs`. Trusted Types is enforced (policy `lit-html` only), so innerHTML and friends throw.
+- Keep pages fast: big tables through `tableView` (draws in chunks), `loading="lazy"` on item images, same-origin relative API calls (gzip + ETag come from the shared server), and no `cache: "no-store"` fetches.
 
 ## Hosting (future: Synology NAS, one domain per suite)
 - Never hard-code `127.0.0.1`, `localhost` or a port in code. Use relative URLs in pages, and config or env (`PUBLIC_ORIGIN`, `HOST`, `PORT`, `DATA_DIR`) in servers, the extension, BWatcher and the trays.

@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const LIBS = {
   "lit-html": ["lit-html.js", "directive.js", "directive-helpers.js", "async-directive.js",
-    "directives/repeat.js", "directives/class-map.js", "directives/style-map.js", "directives/live.js", "directives/ref.js", "LICENSE"],   // unsafe-html is left out on purpose: no raw HTML,
+    "directives/repeat.js", "directives/class-map.js", "directives/style-map.js", "directives/live.js", "directives/ref.js", "directives/async-append.js", "directives/async-replace.js", "directives/private-async-helpers.js", "LICENSE"],   // unsafe-html is left out on purpose: no raw HTML,
 };
 const notes = [];
 for (const [lib, files] of Object.entries(LIBS)) {
