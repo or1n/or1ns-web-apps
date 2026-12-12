@@ -1,15 +1,45 @@
 {
-  "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
-  "files": { "includes": ["shared/**", "msclassic/apps/**", "personal/**", "scripts/**", "!**/node_modules", "!**/data", "!**/bin", "!**/obj", "!**/dist", "!**/vendor"] },
-  "formatter": { "enabled": false },
-  "linter": {
-    "enabled": true,
-    "rules": {
-      "recommended": false,
-      "correctness": { "noUndeclaredVariables": "error", "noUnusedVariables": "warn", "noUnreachable": "error", "noConstAssign": "error", "noInvalidUseBeforeDeclaration": "error", "noSelfAssign": "error", "noSwitchDeclarations": "warn" },
-      "suspicious": { "noDoubleEquals": "warn", "noDuplicateObjectKeys": "error", "noDuplicateCase": "error", "noRedeclare": "error", "noFallthroughSwitchClause": "warn", "noGlobalIsNan": "warn", "noSelfCompare": "error", "noDebugger": "error" },
-      "security": { "noGlobalEval": "error" }
-    }
-  },
-  "javascript": { "globals": ["chrome"] }
+	"$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
+	"files": {
+		"includes": [
+			"shared/**",
+			"msclassic/apps/**",
+			"personal/**",
+			"scripts/**",
+			"!**/node_modules",
+			"!**/data",
+			"!**/bin",
+			"!**/obj",
+			"!**/dist",
+			"!**/vendor"
+		]
+	},
+	"formatter": { "enabled": false },
+	"linter": {
+		"enabled": true,
+		"rules": {
+			"preset": "none",
+			"correctness": {
+				"noUndeclaredVariables": "error",
+				"noUnusedVariables": "warn",
+				"noUnreachable": "error",
+				"noConstAssign": "error",
+				"noInvalidUseBeforeDeclaration": "error",
+				"noSelfAssign": "error",
+				"noSwitchDeclarations": "warn"
+			},
+			"suspicious": {
+				"noDoubleEquals": "warn",
+				"noDuplicateObjectKeys": "error",
+				"noDuplicateCase": "error",
+				"noRedeclare": "error",
+				"noFallthroughSwitchClause": "warn",
+				"noGlobalIsNan": "warn",
+				"noSelfCompare": "error",
+				"noDebugger": "error"
+			},
+			"security": { "noGlobalEval": "error" }
+		}
+	},
+	"javascript": { "globals": ["chrome"] }
 }
