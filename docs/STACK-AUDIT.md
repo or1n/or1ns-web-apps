@@ -8,8 +8,8 @@ authoritative count.
 **Short verdict.** The core follows good practice: one SQLite file with versioned migrations and bound parameters, one guard
 (rate limits, robots, noindex, bot refusal), one CSP, loopback binding, a secret scan, and one shared UI layer. It is **not
 "best practice everywhere" yet**. The largest gaps are: the hub has no authentication, and it accepts writes from third-party
-origins; there is a stale second copy of the database; several API routes return whole rows (`SELECT *`); and the
-baseline still carries 181 type errors and 50 lint warnings.
+origins; there is a stale second copy of the database; and several API routes return whole rows (`SELECT *`).
+(Update 2026-12-12: type errors, lint warnings and raw HTML writes are all 0 now, and Trusted Types is enforced.)
 
 ---
 
@@ -24,8 +24,8 @@ baseline still carries 181 type errors and 50 lint warnings.
 | Sin Builder | `msclassic/apps/sin-funding` | `sin-funding` | msclassic | 8770 `/sin-builder/` | ESM, partly lit-html |
 | Scroll Lab | `msclassic/apps/scroll-lab` | `scroll-lab` | msclassic | 8770 `/scroll-lab/` | ESM + lit-html |
 | Market (Compass) | `msclassic/apps/market-compass` | `market-compass` | msclassic | 8770 `/compass/` | ESM + lit-html |
-| Potion Market | `msclassic/apps/potions` | root | msclassic | 8765 (also `/potions/` on 8770) | ESM, own `server.mjs` |
-| NX Portfolio | `msclassic/apps/cash-portfolio` | root | msclassic | 8766 (also `/nx-portfolio/`) | ESM, own `server.mjs` |
+| Potion Market | `msclassic/apps/potions` | root | msclassic | 8770 `/potions/` only (8765 retired) | ESM, `server.mjs` mounted by the hub |
+| NX Portfolio | `msclassic/apps/cash-portfolio` | root | msclassic | 8770 `/nx-portfolio/` only (8766 retired) | ESM, `server.mjs` mounted by the hub |
 | Chrome extension | `msclassic/apps/chrome-extensions/msclassic-market` | root | msclassic | – | MV3 plain JS (`content.js` 2130 lines, `background.js` 173) |
 | BWatcher (buff overlay) | `msclassic/apps/overlay/BWatcher` | root | msclassic | – | C# WPF (.NET), MVVM (`ViewModels/`, `Services/`) |
 | Tray program | `shared/tray` + `msclassic/apps/tray`, `personal/tray`, `monoframe/tray` (configs) | root | per suite | – | C# WPF (`TrayHost.cs`, `ServerRunner.cs`, `NativeMenu.cs`) |
@@ -51,15 +51,15 @@ Legend: ✅ done · ◐ partial · ✗ not started · – not applicable.
 | Scroll Lab | ✅ | ✅ | ✅ via hub | ✅ via hub |
 | Market (Compass) | ✅ | ✅ | ✅ via hub | ✅ via hub |
 | Sin Builder | ✅ | ✅ | ✅ via hub | ✅ via hub |
-| NX Portfolio | ✅ | ◐ (mirror on 8770, own server 8766 too) | ◐ own log | ✅ |
-| Potion Market | ✅ | ◐ (`/potions/` on 8770, own server 8765) | ◐ own log | ✅ |
+| NX Portfolio | ✅ | ✅ (`/nx-portfolio/` on 8770 only) | ◐ own log | ✅ |
+| Potion Market | ✅ | ✅ (`/potions/` on 8770 only) | ◐ own log | ✅ |
 | Planner, Resume, Invoices, Reiskas | ✅ (0 raw writes) | – (personal suite, 8780) | ◐ tray log per server | ✅ |
 | Monoframe | ? not scanned | – (8790) | ◐ | ✗ not found |
 | App Inventory | ✅ | – | ◐ | ✅ |
 | Extension | – (no page UI except an in-page panel) | – | ✅ (`/api/ext-log`) | – |
 | Trays, BWatcher | – | – | ✅ `%LOCALAPPDATA%\<Suite>Tray\logs` | – |
 
-The ratchet (`scripts/check-baseline.json`) now stands at **0 raw HTML writes** (lit-migration finished 2026-12-12), 181 type errors and 50 lint warnings; these may only go down. The raw-HTML scan covers `shared`, `msclassic`, `personal`, `work` and `dev`; `monoframe` is not scanned yet.
+The ratchet (`scripts/check-baseline.json`) now stands at **0 raw HTML writes** (lit-migration finished 2026-12-12), 0 type errors and 0 lint warnings (fixed 2026-12-12); any new one fails the check. The raw-HTML scan covers `shared`, `msclassic`, `personal`, `work` and `dev`; `monoframe` is not scanned yet.
 
 ## 3. Best-practice check
 
@@ -101,7 +101,7 @@ The ratchet (`scripts/check-baseline.json`) now stands at **0 raw HTML writes** 
 | Hub apps | No bundler and no framework runtime; lit-html is about 7 kB gzip. Pages share one CSS bundle and the browser caches it across apps on the same origin (8770). The live-reload build token (`/__build`) costs one small request per poll |
 | Heavy endpoints | `/api/items?limit=20000` with `SELECT *` sends every column for thousands of items. It is the largest payload and is not paged. The DB is 134 MB; the indexes cover item+time and item+price lookups |
 | Extension | `content.js` (2130 lines) is injected at `document_start` on 7 sites and on all of `127.0.0.1/*` and `localhost/*`, so it is parsed on every local app page |
-| Separate servers (8765, 8766, 8780, 8790) | Each one is its own cache origin, so the shared CSS and JS download again per port |
+| Separate servers (8780, 8790; 8765 and 8766 retired 2026-12-12) | Each one is its own cache origin, so the shared CSS and JS download again per port |
 | Trays, BWatcher | Native WPF; small footprint |
 
 ## 5. Token cost to change, push, audit and debug
@@ -203,7 +203,7 @@ flowchart LR
 flowchart LR
   APP[any app page] -->|localStorage| CSJS[shared/js/central-store.mjs]
   CSJS -->|/api/prefs| HUB[Hub] --> UD[(userdata/MSClassicSuite/hub-user)]
-  TRAY[Tray per suite] -->|starts, restarts| SRV[app servers 8765 8766 8770 8780 8790]
+  TRAY[Tray per suite] -->|starts, restarts| SRV[suite servers 8770 8780 8790]
   SRV --> LOGS[%LOCALAPPDATA%/SuiteTray/logs]
   BW[BWatcher WPF] -->|buff state| HUB
 ```
@@ -282,16 +282,16 @@ Dense tools (market scanner, portfolio, labs, trackers) need the following. Each
    - Mark every summary (`items.lowest`, `items.listings`, `market_snapshots`) as a derived cache that can be rebuilt by one function.
    - Add a "source of truth" column to §6.3 for each metric.
 8. **Pick one source per count.** Derive the listed and sold counts from the rollup, and let all apps read only that.
-9. **Use one origin.** Serve Potions and NX only through the hub and retire 8765 and 8766. Consider putting the personal suite behind one server as well.
+9. **Use one origin.** Done for MSClassic (2026-12-12): Potions and NX are served only through the hub; 8765 and 8766 are retired. Consider putting the personal suite behind one server as well.
 10. **Split large files.**
     - Split `content.js` per site, and inject each part only on its own site and only at `127.0.0.1:8770`.
     - Split `routes-data.mjs` and `routes-market.mjs` into short-line modules.
 11. **Finish lit-html and the ratchet.**
-    - Raw HTML writes are 0 (done). Add `monoframe` to the scan.
+    - Raw HTML writes are 0 (done), and `monoframe` is in the scan (done).
     - Then move dynamic styles to classes and custom properties and remove `style-src 'unsafe-inline'`.
-    - Bring the 181 type errors and 50 lint warnings to 0.
+    - Type errors and lint warnings are 0 (done 2026-12-12).
 12. **UX for data-heavy views (§9).**
-    - Add a shared paged or virtual table, shared empty and error states, a stale-data badge on every price view, and a keyboard shortcut sheet.
+    - Add a shared paged or virtual table (partly done: `tableView` draws big tables in chunks), shared empty and error states, a stale-data badge on every price view, and a keyboard shortcut sheet.
     - Add an a11y and contrast check to `test-all.mjs`.
 13. **Set performance budgets.** Set a maximum JSON size per endpoint and a maximum time to first paint per page, and check both in `doctor.mjs` so regressions fail the check.
 14. **Put every suite in git.** Track `personal/`, `work/` and `dev/` with `.gitignore` rules that keep user data and invoices out, and run `secret-scan.mjs` on all of them.
@@ -413,7 +413,7 @@ The NAS will be reachable from the internet through the registered domains. From
    - The user agent is easy to fake, so the real protection is points 1–5.
 9. **Use strict headers on every response.**
    - Today's CSP plus `frame-ancestors 'none'`, `Referrer-Policy: no-referrer`, `X-Content-Type-Options: nosniff`, `Cross-Origin-Opener-Policy: same-origin`, `Cross-Origin-Resource-Policy: same-site`, and a `Permissions-Policy` that turns everything off.
-   - `Cache-Control: no-store` on API answers.
+   - API answers: `private, no-cache` with an `ETag` (304 when unchanged) and gzip, done 2026-12-12; Trusted Types (`require-trusted-types-for 'script'`, policy `lit-html` only) is enforced.
    - Hide the `Server` and `X-Powered-By` headers.
 10. **Monoframe is the exception.** It is public by design, so it uses static pages with no API data, and indexing is a per-suite setting.
 
