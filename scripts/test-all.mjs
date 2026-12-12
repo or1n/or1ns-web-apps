@@ -1,0 +1,68 @@
+#!/usr/bin/env node
+// Every check in one command (npm run check / npm test):
+//   1. all *.test.mjs files in every app and in shared (node:test)
+//   2. type check (tsc, JSDoc + checkJs). Existing type errors are counted in scripts/check-baseline.json;
+//      the check fails when the count goes UP, so new mistakes are caught while old ones are fixed bit by bit.
+//      Lower counts are written back, so the bar only moves one way.
+//   3. Biome lint: errors fail, warnings are counted against the baseline like type errors.
+// Output goes to data/logs/check-<time>.log; the screen shows the summary.
+import { execFileSync, spawnSync } from "node:child_process";
+import { readdirSync, statSync, readFileSync, writeFileSync, mkdirSync } from "node:fs";
+import { join, relative } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const ROOT = fileURLToPath(new URL("..", import.meta.url));
+const SKIP = new Set(["node_modules", "data", "bin", "obj", "dist", "vendor", ".git"]);
+const only = process.argv.slice(2);            // "tests", "types" or "lint" to run one part
+const run = (part) => !only.length || only.includes(part);
+const BASE = join(ROOT, "scripts", "check-baseline.json");
+const base = (() => { try { return JSON.parse(readFileSync(BASE, "utf8")); } catch { return {}; } })();
+mkdirSync(join(ROOT, "data", "logs"), { recursive: true });
+const LOG = join(ROOT, "data", "logs", `check-${new Date().toISOString().replace(/[:.]/g, "-")}.log`);
+let log = "", failed = false;
+const say = (s) => { console.log(s); log += s + "\n"; };
+
+function tests(dir, out = []) {
+  for (const n of readdirSync(dir)) {
+    if (SKIP.has(n)) continue;
+    const p = join(dir, n);
+    if (statSync(p).isDirectory()) tests(p, out); else if (n.endsWith(".test.mjs")) out.push(p);
+  }
+  return out;
+}
+const bin = (n) => join(ROOT, "node_modules", ".bin", process.platform === "win32" ? `${n}.cmd` : n);
+
+if (run("tests")) {
+  const files = tests(ROOT);
+  const r = spawnSync(process.execPath, ["--test", ...files], { cwd: ROOT, encoding: "utf8" });
+  log += r.stdout + r.stderr;
+  const pass = /ℹ pass (\d+)/.exec(r.stdout)?.[1], fail = /ℹ fail (\d+)/.exec(r.stdout)?.[1];
+  say(`tests: ${files.length} files, ${pass ?? "?"} passed, ${fail ?? "?"} failed`);
+  if (r.status !== 0) { failed = true; say((r.stdout.match(/^.*(not ok|Error|assert).*$/gm) || []).slice(0, 20).join("\n")); }
+}
+
+function ratchet(name, count) {
+  const was = base[name];
+  if (was == null || count < was) { base[name] = count; say(`${name}: ${count}${was == null ? " (first count)" : ` (down from ${was})`}`); }
+  else if (count > was) { failed = true; say(`${name}: ${count}, up from ${was} — fix the new ones (see the log)`); }
+  else say(`${name}: ${count} (unchanged)`);
+}
+
+if (run("types")) {
+  const r = spawnSync(bin("tsc"), ["-p", "jsconfig.json"], { cwd: ROOT, encoding: "utf8", shell: process.platform === "win32" });
+  log += r.stdout + r.stderr;
+  ratchet("typeErrors", (r.stdout.match(/error TS\d+/g) || []).length);
+}
+
+if (run("lint")) {
+  const r = spawnSync(bin("biome"), ["lint", "--max-diagnostics=500", "shared", "msclassic/apps", "scripts"], { cwd: ROOT, encoding: "utf8", shell: process.platform === "win32" });
+  const out = r.stdout + r.stderr; log += out;
+  const errors = Number(/Found (\d+) errors?/.exec(out)?.[1] || 0), warnings = Number(/Found (\d+) warnings?/.exec(out)?.[1] || 0);
+  if (errors) { failed = true; say(`lint: ${errors} errors (must be 0)`); }
+  ratchet("lintWarnings", warnings);
+}
+
+writeFileSync(BASE, JSON.stringify(base, null, 2) + "\n");
+writeFileSync(LOG, log);
+say(`${failed ? "FAILED" : "ok"} — full output: ${relative(process.cwd(), LOG)}`);
+process.exit(failed ? 1 : 0);
