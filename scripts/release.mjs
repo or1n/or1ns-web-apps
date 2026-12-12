@@ -44,7 +44,9 @@ if (!skipCheck) {
 const git = (...a) => execFileSync("git", ["-C", dir, ...a], { encoding: "utf8" }).trim();
 
 const vf = join(dir, "VERSION");
-const old = existsSync(vf) ? readFileSync(vf, "utf8").trim() : "0.0.0";
+const mf0 = join(dir, "manifest.json");
+const manifestVersion = existsSync(mf0) ? JSON.parse(readFileSync(mf0, "utf8")).version : null;   // an extension without VERSION starts from its manifest
+const old = existsSync(vf) ? readFileSync(vf, "utf8").trim() : manifestVersion || "0.0.0";
 const v = nextVersion(old, level);
 writeFileSync(vf, v + "\n");
 const touched = [vf];
