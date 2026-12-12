@@ -722,3 +722,31 @@ Anything that touches a honeypot is a bot and is blocked at once.
   - Instant client-side filtering and server paging pull against each other. Resolve this with a compact list endpoint (id, name, price fields only) that is filtered on the client, while full rows are fetched per item.
   - Closing shells is kept, but only after the log is written (see `AGENTS.md`).
 - Added beyond the review: backups and restore tests, log redaction, the `Sec-Fetch-Site` rule, a quarantine for rejected payloads, performance budgets, health endpoints, and supply-chain hashing.
+
+---
+
+## 15. Appendix: the apps at a glance
+
+Each repo's own README has the details (how to run, data, tests, security). Workspace security policy: [`SECURITY.md`](../SECURITY.md).
+
+| App | Repo folder | Address | What it does | Data | Tests |
+|---|---|---|---|---|---|
+| MSClassic hub + Wiki | `msclassic/apps/hub` | 8770 `/hub/` | Collects market data, serves every MSClassic page and the read API | SQLite `hub/data/msclassic.db` | `formulas/*.test.mjs`, route tests |
+| Sin Builder | `msclassic/apps/sin-funding` | 8770 `/sin-builder/` | Thief build, damage and funding planner | hub API, user prefs | via `test-all` |
+| Scroll Lab | `msclassic/apps/scroll-lab` | 8770 `/scroll-lab/` | Scroll odds and costs per item | hub API, `data/knowledge/*.json` | via `test-all` |
+| Market | `msclassic/apps/market-compass` | 8770 `/compass/` | Inflation, crate forecast, what to do with each item | hub API (read-only) | `hub/formulas/inflation.test.mjs` |
+| Potion Market | `msclassic/apps/potions` | 8770 `/potions/` | Potion prices and the thief potion planner | hub API | via `test-all` |
+| NX Portfolio | `msclassic/apps/cash-portfolio` | 8770 `/nx-portfolio/` | Cash Shop items in meso and real money, price history | user data folder, hub API | via `test-all` |
+| Buff Watch | in the hub | 8770 `/hub/timers.html` | Buff timers with skill build | user prefs | via `test-all` |
+| MSClassic tray | `msclassic/apps/tray` | – | Starts and watches the 8770 server | – | – |
+| Chrome extension | `msclassic/apps/chrome-extensions/msclassic-market` | – | Reads market pages you open and sends them to the hub | sends to the hub only | – |
+| Game data | `msclassic/data` | – | Knowledge files with sources | JSON | – |
+| Planner | `personal/planner` | 8780 `/planner/` | Tasks, lists and calendar (ICS export) | user data folder | `test-all` |
+| Resume Builder | `work/cv` | 8780 `/resume/` | CV in one or more pages | user data folder | `test-all` |
+| Invoices and Quotes | `work/invoices` | 8780 `/invoices/` | Invoices and quotes | user data folder | `test-all` |
+| Splitter | `personal/splitter` | 8780 `/splitter/` | Trip and event costs split fairly | user data folder | `tests/calc.test.mjs` |
+| Personal tray | `personal/tray` | 8780 | One server for the Personal apps | – | `suite-server.test.mjs` |
+| Monoframe | `monoframe` | 8790 | Public portfolio site | static | `test-all` |
+| Shared UI | `shared` | every suite | Design, lit-html views, server helpers, guard, trays | – | `*.test.mjs` |
+| App Inventory | `dev/app-inventory` | own launcher | Installed programs, sizes and updates (Windows) | local | – |
+| Graph Capture | `tools/graph-capture` | Chrome extension | Saves a chart per name from a chosen site | local downloads | – |
