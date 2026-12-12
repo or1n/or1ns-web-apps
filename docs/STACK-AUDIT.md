@@ -232,19 +232,78 @@ work-files/userdata/<Suite>/<app>                 user data (in/out: app servers
 %LOCALAPPDATA%/<Suite>Tray/logs                   server logs per tray
 ```
 
-## 9. Improvements, ranked by impact
+## 9. UI/UX for data-heavy views
 
-1. **Give the hub a write token.** Write routes would need a per-install token held by the extension and the hub pages, and loopback writes without it would be refused. This closes writes from third-party pages and from other extensions.
-2. **Narrow `allowedOrigin`.** Allow only this extension's own id (not every `chrome-extension://`) and only the suite ports. Drop `henesys.gg`, which has no matching host permission. Send site captures only through the extension worker.
-3. **Delete or archive `msclassic/data/msclassic.db`** and the stale folders next to it, so only one database exists.
-4. **Shape outputs.** Replace `SELECT *` in `routes-api.mjs` and `lib/db.mjs` with named columns per consumer, or add a `fields=` allow-list, and page `/api/items`.
-5. **Validate inputs with one small schema per write route**, including the forwarded meowdb and meso.watch JSON.
-6. **Key stats by item id.** Move `item_stats` and `worn` to `item_id`, keeping name_key and game_id as lookups, so one item cannot split.
-7. **Pick one source per count.** Derive listed and sold counts from `market_snapshots` and treat `items.lowest` and `items.listings` as cache columns, documented as such.
-8. **Finish the lit-html migration** (Sin Builder, NX, Potions, App Inventory) and drive raw writes to 0, then remove `style-src 'unsafe-inline'`.
-9. **Fold Potions and NX into the hub only.** Retire servers 8765 and 8766 (one cache origin, one code path).
-10. **Split `content.js`** into one module per site and inject only on the matching site. This removes the `127.0.0.1/*` and `localhost/*` injection beyond the hub port.
-11. **Split `routes-data.mjs` and `routes-market.mjs`** into smaller files with short lines, to cut audit and debug tokens.
-12. **Burn down the ratchet:** 181 type errors and 50 lint warnings.
-13. **Rename for findability**, or add aliases in `MAP.md`: `sin-funding` ↔ Sin Builder, `market-compass` ↔ Market, `cash-portfolio` ↔ NX Portfolio.
-14. Put `personal/`, `work/` and `dev/` under version control. They have no history and no secret scan today.
+Dense tools (market scanner, portfolio, labs, trackers) need the following. Each item should be a shared part in `UI-DATABASE.md`, not something each app builds for itself.
+
+| Need | State | Gap |
+| --- | --- | --- |
+| Fast first paint, progressive loading | ◐ `skeleton.mjs`, `loading.mjs` exist | not used on every page |
+| Large tables: paging or virtual scroll | ✗ | `sort-table` renders every row; with the 20,000-item call this is the slowest path |
+| Instant client filter and sort | ✅ `table-math.mjs` | works only on the rows already fetched |
+| Loading, empty and error states | ◐ | no shared empty or error part; each app writes its own text |
+| Non-blocking feedback | ✅ toasts, `feedback.mjs` | – |
+| Stale-data indicator (last scan and sync time) | ◐ `source-bar.mjs` | not on every price view |
+| Keyboard navigation and shortcuts | ◐ | focus order not checked; no shortcut list |
+| Contrast and focus rings | ◐ tokens have both themes | no automated contrast or a11y check in `test-all.mjs` |
+| Saved preferences | ✅ `central-store.mjs` → `/api/prefs` | – |
+
+## 10. Improvements, ranked by impact
+
+### Now: security and data integrity
+1. **Give the hub a write token.**
+   - Generate a random token per install and store it in AppData with a user-only ACL. On Windows that means `icacls`; `chmod 0600` has no effect there.
+   - Require an `X-Hub-Token` header on every POST, PUT, PATCH and DELETE, and refuse writes without it even from `127.0.0.1`.
+   - The extension gets the token once and keeps it in `chrome.storage.session`, because MV3 workers do not keep memory. Hub pages get it from a same-origin bootstrap.
+   - A custom header also forces a CORS preflight, which closes simple cross-site form POSTs.
+2. **Narrow the hub's attack surface.**
+   - Allow only this extension's own id (not every `chrome-extension://`) and only the suite ports. Drop `henesys.gg`, which has no matching host permission.
+   - Refuse writes whose `Sec-Fetch-Site` is not `same-origin` or `none`, unless they come from the extension.
+   - Give `background.js` an allow-list of path and method pairs instead of passing any `/api/*`.
+3. **Keep one database.**
+   - Archive `msclassic/data/msclassic.db` and its stale folders.
+   - Set the DB path in one config.
+   - Make the hub fail loudly at start-up if a second `msclassic.db` exists under `web-apps/`.
+4. **Validate input and shape output.**
+   - Give every write route a small schema with type, range, enum and maximum size, including the forwarded meowdb and meso.watch JSON.
+   - Put rejected payloads in a quarantine file instead of the DB.
+   - Replace `SELECT *` with named columns per consumer, or a `fields=` allow-list.
+   - Page every list: a default limit, a hard cap and a cursor.
+5. **Back up and test restores.**
+   - Take a scheduled `VACUUM INTO` copy of the 134 MB DB with rotation in `data/backups/`.
+   - Add a test that restores the newest copy and runs `PRAGMA integrity_check`.
+   - Prune or roll up old `listings`, `price_points` and `captures` rows on a fixed retention.
+6. **Redact logs.** `/api/ext-log` and server logs take page data. Strip tokens, cookies and query strings before writing, and cap the size per line and per file.
+
+### Next: data model, architecture and UX
+7. **Use canonical ids and record lineage.**
+   - Key `item_stats` and `worn` by `item_id`, keeping `name_key` and `game_id` as indexed alias lookups.
+   - Keep raw observations (`listings`, `sales`, `daily_prices`) as append-only logs.
+   - Mark every summary (`items.lowest`, `items.listings`, `market_snapshots`) as a derived cache that can be rebuilt by one function.
+   - Add a "source of truth" column to §6.3 for each metric.
+8. **Pick one source per count.** Derive the listed and sold counts from the rollup, and let all apps read only that.
+9. **Use one origin.** Serve Potions and NX only through the hub and retire 8765 and 8766. Consider putting the personal suite behind one server as well.
+10. **Split large files.**
+    - Split `content.js` per site, and inject each part only on its own site and only at `127.0.0.1:8770`.
+    - Split `routes-data.mjs` and `routes-market.mjs` into short-line modules.
+11. **Finish lit-html and the ratchet.**
+    - Bring raw HTML writes to 0.
+    - Then move dynamic styles to classes and custom properties and remove `style-src 'unsafe-inline'`.
+    - Bring the 181 type errors and 50 lint warnings to 0.
+12. **UX for data-heavy views (§9).**
+    - Add a shared paged or virtual table, shared empty and error states, a stale-data badge on every price view, and a keyboard shortcut sheet.
+    - Add an a11y and contrast check to `test-all.mjs`.
+13. **Set performance budgets.** Set a maximum JSON size per endpoint and a maximum time to first paint per page, and check both in `doctor.mjs` so regressions fail the check.
+14. **Put every suite in git.** Track `personal/`, `work/` and `dev/` with `.gitignore` rules that keep user data and invoices out, and run `secret-scan.mjs` on all of them.
+
+### Later: hygiene
+15. **Check the supply chain.** Pin the vendored lit-html by hash and check it in `vendor-update.mjs`. Sign or hash the tray and BWatcher builds that `publish.ps1` produces.
+16. **Add health and observability.** Add one `/api/health` per server (version, DB size, last write, queue length) and have the tray show it. `doctor.mjs` already covers half of this.
+17. **Rename for findability**, or add aliases in `MAP.md`: `sin-funding` ↔ Sin Builder, `market-compass` ↔ Market, `cash-portfolio` ↔ NX Portfolio.
+
+### Review notes (external review, 2026-12-12)
+- I agree with all of its points, with three adjustments:
+  - `0600` becomes a Windows user-only ACL.
+  - Instant client-side filtering and server paging pull against each other. Resolve this with a compact list endpoint (id, name, price fields only) that is filtered on the client, while full rows are fetched per item.
+  - Closing shells is kept, but only after the log is written (see `AGENTS.md`).
+- Added beyond the review: backups and restore tests, log redaction, the `Sec-Fetch-Site` rule, a quarantine for rejected payloads, performance budgets, health endpoints, and supply-chain hashing.
