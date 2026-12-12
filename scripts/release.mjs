@@ -1,0 +1,60 @@
+#!/usr/bin/env node
+// One step for every change: raise the version, refresh the cache tags, commit and push.
+//
+//   node scripts/release.mjs <app folder> "what changed" [--minor|--major] [--no-push] [files...]
+//
+// - VERSION in that folder goes up (patch by default).
+// - Every local "?v=…" in its HTML files becomes ?v=<new version>, so browsers fetch the new code.
+// - A Chrome extension folder (manifest.json with manifest_version) gets the same version in its manifest.
+// - Commits only the files you name, or, with none named, the tracked files that changed (never untracked files), plus VERSION.
+// - Pushes unless --no-push. History is never rewritten.
+import { readFileSync, writeFileSync, existsSync, readdirSync, statSync } from "node:fs";
+import { join, resolve, relative } from "node:path";
+import { execFileSync } from "node:child_process";
+
+export function nextVersion(v, kind = "patch") {
+  const [a, b, c] = String(v || "0.0.0").trim().split(".").map((n) => parseInt(n, 10) || 0);
+  return kind === "major" ? `${a + 1}.0.0` : kind === "minor" ? `${a}.${b + 1}.0` : `${a}.${b}.${c + 1}`;
+}
+/** Local script and style tags only: "x.mjs?v=3" becomes "x.mjs?v=1.2.4"; links to other sites are left alone. */
+export function retag(html, v) {
+  return html.replace(/((?:src|href)=["'](?!https?:|\/\/)[^"'?]+)\?v=[\w.-]+/g, `$1?v=${v}`);
+}
+
+
+import { pathToFileURL } from "node:url";
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main();
+
+function main() {
+const args = process.argv.slice(2);
+const flag = (f) => { const i = args.indexOf(f); if (i < 0) return false; args.splice(i, 1); return true; };
+const level = flag("--major") ? "major" : flag("--minor") ? "minor" : "patch";
+const push = !flag("--no-push");
+const [dirArg, message, ...files] = args;
+if (!dirArg || !message) { console.error('usage: node scripts/release.mjs <folder> "message" [--minor|--major] [--no-push] [files...]'); process.exit(2); }
+
+const dir = resolve(dirArg);
+const git = (...a) => execFileSync("git", ["-C", dir, ...a], { encoding: "utf8" }).trim();
+
+const vf = join(dir, "VERSION");
+const old = existsSync(vf) ? readFileSync(vf, "utf8").trim() : "0.0.0";
+const v = nextVersion(old, level);
+writeFileSync(vf, v + "\n");
+const touched = [vf];
+
+for (const f of readdirSync(dir)) {
+  const p = join(dir, f);
+  if (f.endsWith(".html") && statSync(p).isFile()) { const s = readFileSync(p, "utf8"), t = retag(s, v); if (t !== s) { writeFileSync(p, t); touched.push(p); } }
+}
+const mf = join(dir, "manifest.json");
+if (existsSync(mf)) {
+  const m = JSON.parse(readFileSync(mf, "utf8"));
+  if (m.manifest_version) { m.version = v; writeFileSync(mf, JSON.stringify(m, null, 2) + "\n"); touched.push(mf); }
+}
+
+if (files.length) git("add", "--", ...files.map((f) => resolve(f)), ...touched);   // named files are relative to where you run it
+else { git("add", "-u", "--", dir); git("add", "--", ...touched); }
+git("commit", "-q", "-m", message);
+console.log(`${relative(process.cwd(), dir) || "."}: ${old} -> ${v}  ${git("log", "--oneline", "-1")}`);
+if (push) { try { execFileSync("git", ["-C", dir, "push", "-q"], { stdio: "inherit" }); } catch { console.error("push failed: commit is kept locally"); process.exitCode = 1; } }
+}
