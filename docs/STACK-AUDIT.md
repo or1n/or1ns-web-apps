@@ -5,6 +5,8 @@ Method: read-only. Grep and excerpts of the source, the database schema (`hub/li
 baseline. No code was changed. Figures marked "approx." come from a quick grep; `node scripts/test-all.mjs` is the
 authoritative count.
 
+**Status, end of 2026-12-12:** since the audit was written, these were done: raw HTML writes, type errors and lint warnings are all 0 and the check fails on any new one; Trusted Types is enforced; one port per suite (8770, 8780, 8790; every per-app port retired); API answers are gzip-compressed with ETag/304; big tables draw in chunks. Reiskas is now called Splitter. Everything else below is still a proposal for review.
+
 **Short verdict.** The core follows good practice: one SQLite file with versioned migrations and bound parameters, one guard
 (rate limits, robots, noindex, bot refusal), one CSP, loopback binding, a secret scan, and one shared UI layer. It is **not
 "best practice everywhere" yet**. The largest gaps are: the hub has no authentication, and it accepts writes from third-party
