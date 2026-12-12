@@ -30,8 +30,8 @@ origins; there is a stale second copy of the database; and several API routes re
 | BWatcher (buff overlay) | `msclassic/apps/overlay/BWatcher` | root | msclassic | – | C# WPF (.NET), MVVM (`ViewModels/`, `Services/`) |
 | Tray program | `shared/tray` + `msclassic/apps/tray`, `personal/tray`, `monoframe/tray` (configs) | root | per suite | – | C# WPF (`TrayHost.cs`, `ServerRunner.cs`, `NativeMenu.cs`) |
 | Planner | `personal/planner` | not in git | personal | 8780 | ESM, own server, PWA manifest |
-| Resume, Invoices | `work/cv`, `work/invoices` | not in git | personal | 8780 (8771, 8772) | ESM |
-| Reiskas | `personal/reiskas` | not in git | personal | 8780 (8773) | ESM |
+| Resume, Invoices | `work/cv`, `work/invoices` | not in git | personal | 8780 `/resume/`, `/invoices/` | ESM |
+| Splitter | `personal/splitter` | not in git | personal | 8780 `/splitter/` | ESM |
 | Monoframe | `monoframe/` | root | monoframe | 8790 | ESM, own `server.mjs` |
 | App Inventory | `dev/app-inventory` | not in git | dev | own | ESM + PowerShell collector |
 
@@ -53,7 +53,7 @@ Legend: ✅ done · ◐ partial · ✗ not started · – not applicable.
 | Sin Builder | ✅ | ✅ | ✅ via hub | ✅ via hub |
 | NX Portfolio | ✅ | ✅ (`/nx-portfolio/` on 8770 only) | ◐ own log | ✅ |
 | Potion Market | ✅ | ✅ (`/potions/` on 8770 only) | ◐ own log | ✅ |
-| Planner, Resume, Invoices, Reiskas | ✅ (0 raw writes) | – (personal suite, 8780) | ◐ tray log per server | ✅ |
+| Planner, Resume, Invoices, Splitter | ✅ (0 raw writes) | – (personal suite, 8780) | ◐ tray log per server | ✅ |
 | Monoframe | ? not scanned | – (8790) | ◐ | ✗ not found |
 | App Inventory | ✅ | – | ◐ | ✅ |
 | Extension | – (no page UI except an in-page panel) | – | ✅ (`/api/ext-log`) | – |
@@ -124,7 +124,7 @@ Rough estimates for an LLM agent. **L** = low (under 10k tokens), **M** = medium
 ### 6.1 Databases
 - **Live:** `msclassic/apps/hub/data/msclassic.db` (134 MB, WAL, updated today).
 - **Duplicate:** `msclassic/data/msclassic.db` (18.7 MB, last written 2026-12-04), with its own `catalog/`, `cozy-markets/` and `meso-watch/`. This is a stale copy of the hub data folder and a second source of truth that agents and tools can open by mistake.
-- User data: `work-files/userdata/<Suite>/<app>` (`MSClassicSuite/hub-user`, `nx-portfolio`; `PersonalSuite/planner|invoices|reiskas|resume`; `Monoframe`). `_archive/` holds three older copies.
+- User data: `work-files/userdata/<Suite>/<app>` (`MSClassicSuite/hub-user`, `nx-portfolio`; `PersonalSuite/planner|invoices|splitter|resume`; `Monoframe`). `_archive/` holds three older copies.
 
 ### 6.2 Tables (live DB)
 
@@ -224,7 +224,7 @@ web-apps/
 │  ├─ apps/{sin-funding,scroll-lab,market-compass,potions,cash-portfolio}   (in: /api, /formulas → out: pages)
 │  ├─ apps/tray        config.json, state.json, logs/
 │  └─ data/            STALE copy of hub data incl. msclassic.db (2026-12-04)
-├─ personal/ {planner, reiskas, tray}            (not in git)
+├─ personal/ {planner, splitter, tray}            (not in git)
 ├─ work/ {cv, invoices}                          (not in git)
 ├─ monoframe/                                     (8790)
 └─ dev/app-inventory                              (not in git)
@@ -310,7 +310,7 @@ Dense tools (market scanner, portfolio, labs, trackers) need the following. Each
 | Suite | Domain (placeholder) | Apps | Audience |
 | --- | --- | --- | --- |
 | MSClassic | `msclassic.<tld>` | hub, Wiki, Sin Builder, Scroll Lab, Market, Potions, NX, Buff Watch | you, maybe friends later |
-| Personal | `personal.<tld>` | Planner, Resume, Invoices, Reiskas | you only (private data) |
+| Personal | `personal.<tld>` | Planner, Resume, Invoices, Splitter | you only (private data) |
 | Monoframe | `monoframe.<tld>` | Monoframe | public or you |
 
 Every rule below holds locally too, so the code that runs on `127.0.0.1` today is the code that runs on the NAS later.
