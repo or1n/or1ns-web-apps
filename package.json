@@ -1,0 +1,18 @@
+{
+  "name": "or1n-web-apps",
+  "private": true,
+  "type": "module",
+  "description": "Developer tools only (type checking, lint, tests). The apps themselves have no dependencies.",
+  "scripts": {
+    "check": "node scripts/test-all.mjs",
+    "types": "tsc -p jsconfig.json",
+    "lint": "biome lint shared msclassic/apps scripts",
+    "format": "biome format --write",
+    "test": "node scripts/test-all.mjs"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.10",
+    "@types/node": "^22.20.8",
+    "typescript": "^5.9.3"
+  }
+}

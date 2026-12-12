@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // One step for every change: raise the version, refresh the cache tags, commit and push.
 //
-//   node scripts/release.mjs <app folder> "what changed" [--minor|--major] [--no-push] [files...]
+//   node scripts/release.mjs <app folder> "what changed" [--minor|--major] [--no-push] [--skip-check] [files...]
+// - Runs every test, the type check and lint first; a failure stops the release.
 //
 // - VERSION in that folder goes up (patch by default).
 // - Every local "?v=…" in its HTML files becomes ?v=<new version>, so browsers fetch the new code.
@@ -30,10 +31,16 @@ const args = process.argv.slice(2);
 const flag = (f) => { const i = args.indexOf(f); if (i < 0) return false; args.splice(i, 1); return true; };
 const level = flag("--major") ? "major" : flag("--minor") ? "minor" : "patch";
 const push = !flag("--no-push");
+const skipCheck = flag("--skip-check");
 const [dirArg, message, ...files] = args;
 if (!dirArg || !message) { console.error('usage: node scripts/release.mjs <folder> "message" [--minor|--major] [--no-push] [files...]'); process.exit(2); }
 
 const dir = resolve(dirArg);
+// every release is checked first: tests, types and lint (scripts/test-all.mjs). A failure stops the release.
+if (!skipCheck) {
+  try { execFileSync(process.execPath, [join(import.meta.dirname, "test-all.mjs")], { stdio: "inherit" }); }
+  catch { console.error("release stopped: the check failed (fix it, or pass --skip-check for an emergency)"); process.exit(1); }
+}
 const git = (...a) => execFileSync("git", ["-C", dir, ...a], { encoding: "utf8" }).trim();
 
 const vf = join(dir, "VERSION");
