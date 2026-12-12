@@ -10,7 +10,7 @@
 // - Commits only the files you name, or, with none named, the tracked files that changed (never untracked files), plus VERSION.
 // - Pushes unless --no-push. History is never rewritten.
 import { readFileSync, writeFileSync, existsSync, readdirSync, statSync } from "node:fs";
-import { join, resolve, relative } from "node:path";
+import { join, resolve, relative, dirname } from "node:path";
 import { execFileSync } from "node:child_process";
 
 export function nextVersion(v, kind = "patch") {
@@ -47,6 +47,12 @@ if (!skipCheck) {
 }
 process.env.RELEASE_CHECKED = "1";   // the pre-commit hook (.githooks) then skips the full check it would repeat
 const git = (...a) => execFileSync("git", ["-C", dir, ...a], { encoding: "utf8" }).trim();
+// every named file must belong to this folder's repo; checked before anything is changed
+{
+  const top = resolve(git("rev-parse", "--show-toplevel")).toLowerCase();
+  const outside = files.filter((f) => { try { return resolve(execFileSync("git", ["-C", dirname(resolve(f)), "rev-parse", "--show-toplevel"], { encoding: "utf8" }).trim()).toLowerCase() !== top; } catch { return true; } });
+  if (outside.length) { console.error(`release stopped: not in the repo of ${dirArg}: ${outside.join(", ")} (release those from their own folder)`); process.exit(1); }
+}
 
 const vf = join(dir, "VERSION");
 const mf0 = join(dir, "manifest.json");
