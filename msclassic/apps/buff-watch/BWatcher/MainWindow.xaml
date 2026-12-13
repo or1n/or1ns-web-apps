@@ -153,7 +153,7 @@
                 <!-- app -->
                 <Expander Header="App settings" IsExpanded="True" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
                     <StackPanel Spacing="8">
-                        <HyperlinkButton NavigateUri="https://github.com/or1n/or1ns-web-hub/issues/new?labels=bug&amp;title=BWatcher%3A%20" ToolTipService.ToolTip="Opens a new GitHub issue">
+                        <HyperlinkButton NavigateUri="https://github.com/or1n/or1ns-web-apps/issues/new?labels=bug&amp;title=BWatcher%3A%20" ToolTipService.ToolTip="Opens a new GitHub issue">
                             <StackPanel Orientation="Horizontal" Spacing="8"><FontIcon Glyph="&#xEBE8;" FontSize="14" /><TextBlock Text="Report bug" /></StackPanel>
                         </HyperlinkButton>
                         <ToggleSwitch Header="MapleStory cursor" IsOn="{x:Bind Vm.MapleCursorOn, Mode=TwoWay}" />
