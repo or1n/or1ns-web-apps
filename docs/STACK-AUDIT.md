@@ -73,7 +73,7 @@ proves it), `done_unverified` (code exists, nothing proves it yet), `proposed` (
 
 | ID | Control | Status | Evidence |
 | --- | --- | --- | --- |
-| SEC-01 | Bind to loopback | verified | hub `HOST = "127.0.0.1"`; suite servers bind 127.0.0.1 (`shared/node/suite-server.mjs`) |
+| SEC-01 | Bind to loopback | verified | hub and suites bind `host` from `shared/apps.json` (127.0.0.1) via `shared/node/suites.mjs` |
 | SEC-02 | Content Security Policy | verified | `shared/node/guard.mjs` `csp` (`default-src 'self'`, `script-src 'self'`); extension manifest `script-src 'self'; object-src 'none'` |
 | SEC-03 | Trusted Types | verified | `require-trusted-types-for 'script'` with only the `lit-html` policy; `check.mjs` ratchet `rawHtmlWrites` = 0 |
 | SEC-04 | No inline styles in the CSP | proposed | `style-src 'unsafe-inline'` is still allowed (roadmap B7) |
@@ -87,13 +87,13 @@ proves it), `done_unverified` (code exists, nothing proves it yet), `proposed` (
 | SEC-12 | Serve only page files | verified | `servable()` allow-list in `shared/node/http.mjs`, used by the hub, Potions, Monoframe and the shared file server; live probe: `/data/msclassic.db`, `*.md` and `server.mjs` give 404/403 (A7) |
 | SEC-13 | Development tools local only | verified | `/__build`, `/api/coverage`, `/api/coverage-of`, `/api/scan-plan` answer only on this PC or with `MSC_DEV=1` (A7) |
 | SEC-14 | Errors leak nothing | verified | every 4xx/5xx is RFC 9457 `problem+json` with `request_id` and no stack or path (`shared/node/http.mjs` `problem()`, test `http.test.mjs`, A9) |
-| SEC-15 | Write origin check | done_unverified | `writeRefusal` blocks cross-site writes, **but** `allowedOrigin` (`hub/server.mjs`) still accepts the extension's sites, any `chrome-extension://` and any `127.0.0.1:<port>` (narrowed in B2) |
+| SEC-15 | Write origin check | verified | `writeRefusal` blocks cross-site writes; hub `allowedOrigin` takes the extension's sites, the three suite origins only (not any local port) and extensions (pinned by `MSC_EXTENSION_IDS` when set); a foreign local origin's POST gets 403 (checked 2026-12-13) |
 | SEC-16 | Authentication | proposed | the hub has no token; loopback binding is the only barrier. Needed before the NAS move (B1 `AUTH_MODE`, B2 ingest token) |
-| SEC-17 | Extension message proxy | proposed | `background.js` relays any `/api/*` path and method from its content scripts; captures are forwarded unvalidated (B2, B6) |
+| SEC-17 | Extension message proxy | done_unverified | `background.js` relays only this extension's messages, known GET/POST/DELETE paths, bodies up to 8 MB; per-path body schemas and the ingest token still open (B2) |
 | SEC-18 | Input validation | done_unverified | bodies go through `shared/node/schema.mjs` with size limits; not every route has a schema yet |
 | SEC-19 | Output DTOs | proposed | 18 `SELECT *` left (ratchet `selectStar`, may only go down); replaced by field groups in B3 |
 | SEC-20 | HTML injection | verified | lit-html escapes by default; ratchet `rawHtmlWrites` = 0 in every folder |
-| SEC-21 | Hard-coded hosts | proposed | 45 loopback URLs left (ratchet `hostUrls`, may only go down); removed in B1 |
+| SEC-21 | Hard-coded hosts | verified | ratchet `hostUrls` 0; every address comes from `shared/apps.json` (B1) |
 
 ### 3.2 Back end
 
@@ -106,6 +106,7 @@ proves it), `done_unverified` (code exists, nothing proves it yet), `proposed` (
 | BE-05 | Transactional migrations | verified | `PRAGMA user_version`, each step in a transaction (`lib/db.mjs` `openDb`) |
 | BE-06 | Maths is pure and tested | verified | `formulas/**/*.test.mjs` in `check.mjs` |
 | BE-07 | One server per suite | verified | 8770 MSClassic (Potions and NX mounted, 8765/8766 retired), 8780 Personal, 8790 Monoframe |
+| BE-11 | Logs, health and doctor | done_unverified | JSON log lines with service, version, request_id, route, status, duration, redacted; hub `/health` and `/ready`; `doctor.mjs --json` with ids and `unknown` (B4) |
 | BE-08 | Small route files | proposed | `routes-data.mjs` 526 lines, `routes-market.mjs` 500, with long lines mixing SQL and logic |
 | BE-09 | Backups proven by a restore test | proposed | roadmap B5 |
 | BE-10 | Health and readiness | done_unverified | `/health` answers `{ ok }` without paths; `/ready` and the doctor JSON come in B4 |

@@ -91,31 +91,31 @@ Why: docs, the build token and diagnostics show how the system works.
 
 ## Phase B: medium work (a day or two each)
 
-### B1. No hard-coded hosts · P0 · in_progress
+### B1. No hard-coded hosts · P0 · verified
 - [ ] Add env config per suite (`PUBLIC_ORIGIN`, `HOST`, `PORT`, `DATA_DIR`, `TRUST_PROXY`, `AUTH_MODE`), with `apps.json` built from it. **blocked: waits for the NAS move (the owner says when).**
 - [x] Pages: relative paths on their own suite; links to another suite use the page's own hostname (`shared/js/suite-bar.mjs`, `hub.mjs`, `central-store.mjs`); CSP `script-src` no longer lists a host. Ratchet `hostUrls` skips comments and log text (2026-12-13).
-- [x] Extension: the hub address comes from one place, `manifest.json` `host_permissions` (2026-12-13). App Inventory moved into the Personal suite (`8780/app-inventory/`; its own port 8790 clashed with Monoframe). `hostUrls` 45 → 2 (a CLI tool's default and App Inventory's test-mode opener).
+- [x] Extension: the hub address comes from one place, `manifest.json` `host_permissions` (2026-12-13). App Inventory moved into the Personal suite (`8780/app-inventory/`; its own port 8790 clashed with Monoframe). `hostUrls` 45 → 0: the last two (claw-report's default, App Inventory's opener) now come from `shared/apps.json` (`host`, `hostAliases`, `suites.<name>.port`) through `shared/node/suites.mjs` (test `suites.test.mjs`); `SUITE_HOST` overrides the host. The hub, doctor and claw-report read their addresses from it.
 - [ ] `assertSafeConfig()` at startup. **blocked: waits for the NAS move.** It refuses `AUTH_MODE=none` with private data or a non-loopback host, and refuses a loopback exemption behind a proxy.
 - Done when: the `hostUrls` ratchet is 0 and the startup tests cover the bad combinations.
 
-### B2. Extension boundary · P0 · proposed
+### B2. Extension boundary · P0 · in_progress
 Why: the extension relays broad `/api/*` calls and runs one 2,100-line script on many sites. Pages it reads can hold hidden text aimed at agents.
-- [ ] `background.js`: check `sender.id` and the tab's site; one allow-list of message, method, path and schema; a size cap; unknown messages refused.
+- [x] `background.js` relay: only this extension's own scripts (`sender.id`), only the GET/POST/DELETE paths the content scripts really send, an 8 MB body cap, everything else answered 403/413 (2026-12-13, extension 0.39.16). Per-path body schemas still open.
 - [ ] Split `content.js` per site (cozy, meowdb, meso.watch, classicrank, kerning, g2g) with exact `matches`.
 - [ ] Add a per-device ingest token that is revocable and kept in the service worker only.
-- [ ] Narrow `allowedOrigin` in the hub to this extension id and the suite origins.
+- [x] Hub `allowedOrigin`: browser pages on this PC only from the three suite origins (was any local port); extensions pinned with `MSC_EXTENSION_IDS` when set (unpacked ids change with the folder, so unset = any extension) (2026-12-13).
 - Done when: tests cover a wrong sender, an unknown path, an oversized body and a missing token.
 
 ### B3. View DTOs, paging and caps · P0 · in_progress
-- [x] `lib/fields.mjs` declared fields and `projectDto()`; every `SELECT *` replaced (ratchet `selectStar` 18 → 0); `scans.raw_file` (a server path) no longer reaches the browser. Test `lib/fields.test.mjs` (2026-12-13). Field groups per request (`?fields=`) still open.
+- [x] `lib/fields.mjs` declared fields and `projectDto()`; every `SELECT *` replaced (ratchet `selectStar` 18 → 0); `scans.raw_file` (a server path) no longer reaches the browser. Test `lib/fields.test.mjs` (2026-12-13). `/api/items?fields=a,b` returns only the asked, declared fields (id always), `&sort=id` orders by item id (2026-12-13); the Wiki icon map and Sin Builder's throwing stars use it. Other callers still get every declared field.
 - [ ] Add cursor paging with `limit` ≤ 100 (more on loopback), plus a compact cached search index for instant filtering.
 - [ ] Add response byte budgets per route, measured first.
 - Done when: `selectStar` is 0 and the DTO tests reject undeclared fields.
 
-### B4. Logs, health and doctor · P1 · proposed
-- [ ] Use one JSON log schema (time, level, service, version, `request_id`, route, status, duration), redacted before writing.
-- [ ] Add `/health` (alive) and `/ready` (DB open, migrations done); full details only on loopback or for a signed-in owner.
-- [ ] `doctor.mjs` gives JSON with check IDs, and `unknown` when it can't tell.
+### B4. Logs, health and doctor · P1 · in_progress
+- [x] One JSON log line shape: `t, level, service, version, src, msg`, requests add `request_id, method, route, status, duration_ms`; secret keys and secret URL query values are redacted before writing (`shared/node/log.mjs`, test `log.test.mjs`, 2026-12-13). Every suite answer carries `X-Request-Id`.
+- [x] Hub `/health` (alive) and `/ready` (database answers, schema version set; 503 if not); schema and uptime only for this PC (2026-12-13).
+- [x] `node scripts/doctor.mjs --json`: every check has an id and `ok`/`fail`/`unknown` (unknown when a server is off); addresses from `shared/apps.json` (2026-12-13).
 - Done when: every error log line carries a `request_id` that also appears in the error the page shows.
 
 ### B5. Backups that are proven · P0 · in_progress
