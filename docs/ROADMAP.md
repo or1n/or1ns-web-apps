@@ -94,7 +94,7 @@ Why: docs, the build token and diagnostics show how the system works.
 ### B1. No hard-coded hosts · P0 · in_progress
 - [ ] Add env config per suite (`PUBLIC_ORIGIN`, `HOST`, `PORT`, `DATA_DIR`, `TRUST_PROXY`, `AUTH_MODE`), with `apps.json` built from it. **blocked: waits for the NAS move (the owner says when).**
 - [x] Pages: relative paths on their own suite; links to another suite use the page's own hostname (`shared/js/suite-bar.mjs`, `hub.mjs`, `central-store.mjs`); CSP `script-src` no longer lists a host. Ratchet `hostUrls` skips comments and log text (2026-12-13).
-- [ ] Extension (`background.js`, `content.js`): hub address from config. Done with B2.
+- [x] Extension: the hub address comes from one place, `manifest.json` `host_permissions` (2026-12-13). App Inventory moved into the Personal suite (`8780/app-inventory/`; its own port 8790 clashed with Monoframe). `hostUrls` 45 → 2 (a CLI tool's default and App Inventory's test-mode opener).
 - [ ] `assertSafeConfig()` at startup. **blocked: waits for the NAS move.** It refuses `AUTH_MODE=none` with private data or a non-loopback host, and refuses a loopback exemption behind a proxy.
 - Done when: the `hostUrls` ratchet is 0 and the startup tests cover the bad combinations.
 
@@ -106,8 +106,8 @@ Why: the extension relays broad `/api/*` calls and runs one 2,100-line script on
 - [ ] Narrow `allowedOrigin` in the hub to this extension id and the suite origins.
 - Done when: tests cover a wrong sender, an unknown path, an oversized body and a missing token.
 
-### B3. View DTOs, paging and caps · P0 · proposed
-- [ ] Add `lib/fields.mjs` field groups (`?fields=core,market`) and `projectDto()`; remove the 16 `SELECT *`.
+### B3. View DTOs, paging and caps · P0 · in_progress
+- [x] `lib/fields.mjs` declared fields and `projectDto()`; every `SELECT *` replaced (ratchet `selectStar` 18 → 0); `scans.raw_file` (a server path) no longer reaches the browser. Test `lib/fields.test.mjs` (2026-12-13). Field groups per request (`?fields=`) still open.
 - [ ] Add cursor paging with `limit` ≤ 100 (more on loopback), plus a compact cached search index for instant filtering.
 - [ ] Add response byte budgets per route, measured first.
 - Done when: `selectStar` is 0 and the DTO tests reject undeclared fields.
@@ -118,10 +118,10 @@ Why: the extension relays broad `/api/*` calls and runs one 2,100-line script on
 - [ ] `doctor.mjs` gives JSON with check IDs, and `unknown` when it can't tell.
 - Done when: every error log line carries a `request_id` that also appears in the error the page shows.
 
-### B5. Backups that are proven · P0 · proposed
-- [ ] Take `VACUUM INTO` snapshots on a schedule, with retention.
-- [ ] Add `scripts/test-restore.mjs`: restore the latest backup to a temporary file, then run `integrity_check`, `foreign_key_check` and row counts, and record the time taken.
-- [ ] Off-device encrypted copy (NAS Hyper Backup, later Litestream if wanted).
+### B5. Backups that are proven · P0 · in_progress
+- [x] `VACUUM INTO` snapshot 2 minutes after the hub starts, then daily; the newest 7 kept, hand-made backups never touched (`lib/backup.mjs`, test `lib/backup.test.mjs`).
+- [x] `hub/scripts/test-restore.mjs`: first pass 2026-12-13, 24 tables, 651,463 rows, integrity ok, 0 foreign-key problems, 1.1 s (`data/logs/restore-check.json`). Was: Add `scripts/test-restore.mjs`: restore the latest backup to a temporary file, then run `integrity_check`, `foreign_key_check` and row counts, and record the time taken.
+- [ ] Off-device encrypted copy (NAS Hyper Backup, later Litestream if wanted). **blocked: waits for the NAS move.**
 - Done when: a recorded restore pass less than 7 days old exists.
 
 ### B6. Inert captures · P1 · proposed
@@ -141,8 +141,8 @@ Why: the extension relays broad `/api/*` calls and runs one 2,100-line script on
 - [ ] Move the browser `/formulas/` imports to hub endpoints that return results only, then stop serving `/formulas/`.
 - Done when: `/formulas/*` returns 404 and the pages work.
 
-### B10. Write transactions and event-loop measurement · P1 · proposed
-- [ ] Add a `withImmediateTx(db, fn)` helper (`BEGIN IMMEDIATE`, with savepoints when nested) for every multi-statement write.
+### B10. Write transactions and event-loop measurement · P1 · in_progress
+- [x] Every write uses `txBegin`/`txCommit`/`txRollback` or `withImmediateTx` (`lib/sql.mjs`, test `lib/sql-tx.test.mjs`, 2026-12-13). Was: Add a `withImmediateTx(db, fn)` helper (`BEGIN IMMEDIATE`, with savepoints when nested) for every multi-statement write.
 - [ ] Log event-loop delay p99 and the slowest queries.
 - Done when: the ingest uses the helper and a baseline for event-loop delay is recorded.
 
@@ -199,6 +199,59 @@ Done when: tests show a home or mobile IP is never blocked permanently.
 The applicability matrix with evidence, then a pen test or review of the public boundaries. Go live in this order: Monoframe → MSClassic → Personal.
 
 ---
+
+## Phase D: MSClassic features (still open from the 4 Dec plan)
+
+Taken from `docs/archive/msclassic-roadmap-2026-12-04.md` on 2026-12-13. Done since then and left out: repo layout and data roots,
+pre-commit secret check, CREDITS/LICENSE/READMEs, shared UI repo, personal apps on the shared shell, lint and type checks,
+security headers and rate limits, Scroll Lab item page and routes, equip-db job. Tags: **[Chrome]** needs your browser on a site,
+**[You]** only you can do it.
+
+### D1. Finish what runs now · P1 · proposed
+- [ ] Extension shows "updating, retry in a minute" with a one-click reload when a job kind is unknown.
+- [ ] Every scan stores the notable stats (W.ATK, LUK, DEX, STR, crit rate and damage, W.DEF, accuracy, avoid, slots) with the item's range.
+- [ ] Multi-stat filter builder (stat, operator, value; AND/OR), saved filters, sort by price per stat point; one shared part for the extension panel and Sin Builder.
+- [ ] Extension panel toggle "save what I browse".
+
+### D2. Gear Scanner · P1 · proposed
+- [ ] Scan a whole category once, then filter offline (level cap, listing age, job, price cap).
+- [ ] Results: icon, stats with ranges, cheapest listing, price per stat point, links.
+- [ ] Cheap-item alerts per stat rule (extension badge and app notice).
+
+### D3. Sin Workbench · P2 · proposed
+- [ ] "Get data for my build": prices for exactly the chosen items, scrolls and star sets.
+- [ ] Saved characters and comparing two builds.
+
+### D4. NX Ledger · P1 · proposed
+- [ ] Daily snapshot of all Cash items (usual price only), one row per item per day; portfolio value over time.
+- [ ] [Chrome] Find how far cozy.markets price history goes by reading the page's own Price history call (never guess endpoints: a guess got 403).
+- [ ] "Get past data" backfill that skips stored days; catalogue of all NX items.
+
+### D5. Scroll Lab maths · P1 · proposed
+- [ ] [Chrome] Listings split by condition: clean, below/at/above average, pre-scrolled; sold prices over time.
+- [ ] Expected-value engine and route solver over (slots, gain); resale value of partial items; Monte Carlo test of the solver.
+- [ ] Merching view: buy, scroll plan, sell at median with profit, risk, capital and time to sell; "price gap" finder.
+- [ ] Rebuild the workbook's Claw routes and Self-vs-buy tables.
+
+### D6. Knowledge base and wiki · P2 · proposed
+- [ ] Item page per item, opened from every app (icon, stats, requirements, NPC price, shops, drops, crafting, price history, sources).
+- [ ] [Chrome] Equipment database levels 0-60 merged by game id with a source on every field.
+- [ ] Formulas, classes, skills, shops, citizenship and crafting as data; a wiki page on how our own back end works.
+
+### D7. Site captures · P2 · proposed (all [Chrome] or [You]; read-only where the site forbids automation)
+- [ ] henesys.gg: scroll simulator data, crafting recipes, damage/accuracy formulas, NPC shops and item pages.
+- [ ] cozy.markets sold data and history ranges; meso.watch sale prices by stat tier (you browse).
+- [ ] meowdb.com parsers per page type with fixtures (permission given, credited).
+- [ ] msclassicfashion.com and henesys.store layouts for the equip preview and saved profiles; kerning.gg megaphone prices.
+
+### D8. Extension jobs · P2 · proposed
+- [ ] "+ Items on this page" and "Scan all pages" through the list API; equip-db job options (subs, jobs, max level, resume, only missing).
+- [ ] New job kinds: nx-snapshot, nx-history, scroll-data; a capture viewer page in the hub (with B6 inert captures).
+- [ ] Hub job queue with retries, progress bar and ETA, stop button.
+
+### D9. Shared UI · P2 · proposed
+- [ ] Bento layout cells, "on this page" jump list, item picker with live preview, item page part (with B8 data states).
+- [ ] Hair and face names; maplestory.io sprites only where ids match.
 
 ## Release gate (before anything is public)
 Fail when any of these is true:
