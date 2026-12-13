@@ -266,3 +266,19 @@ Fail when any of these is true:
 - `AUTH_MODE=none` is set on a private suite;
 - a container runs as root;
 - the build can't be tied to a commit.
+
+## Phase E: game data, HUD and Maple look (added 2026-12-13)
+
+Details and checklists: [OVERLAY-TRACKERS.md](../msclassic/docs/OVERLAY-TRACKERS.md) §5 and §6. Preset: 1366x768 and 3840x2160 full screen, UI Size Default Ratio.
+
+### E1. HUD templates from game sprites · P1 · proposed
+### E2. hud-reader: level, job, name, HP/MP/EXP, mesos, quick slots · P1 · proposed
+### E3. Inventory reader: tabs, icons, counts, A/C tradeable marks · P1 · proposed
+### E4. Trackers 4.1 to 4.7 (EXP/h, HP/MP alerts, mesos, potions, cooldowns, buffs, NX) · P1 · proposed
+### E5. Maple-look UI kit in shared (frames, tabs, buttons, digits, gauges, cursors, colours) for web, C# and overlays · P2 · proposed
+### E6. Game icons and sprites in every app, credited to Nexon · P2 · proposed
+### E7. Housekeeping · P3 · proposed
+- Shared tray to .NET 10 (BWatcher already is).
+- tools/graph-capture: give it a repo or archive it.
+- One branch name (main) for planner, resume and invoices.
+- 16 items with ambiguous male/female names have no game id.
