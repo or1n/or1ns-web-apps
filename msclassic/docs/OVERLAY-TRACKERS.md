@@ -278,3 +278,37 @@ Either way, the hub needs new routes (`/api/trackers/{exp,vitals,stock,cooldowns
 - **Which HUD (classic StatusBar or StatusBar3) Classic uses, the exact digit spacing, and the gauge rounding rule:** these must be confirmed on one screenshot.
 - **The meso amount:** visible only while the inventory window (or storage or trade) is open.
 - **Skill levels:** not shown on the HUD. They are inferred from the observed buff duration (section 1, improvement 4) or read from the skill window (`Skill.img entry/posLevel` (40,19), font text).
+
+## 5. Confirmed layout (user screenshots, 2026-12-13)
+
+Preset: **1366 x 768 (Full Screen)** and **3840 x 2160 (Full Screen)**, UI Size **Default Ratio**. Both look identical (scaled). Other resolutions and UI sizes come later.
+
+The bottom bar is the classic StatusBar layout. Left to right:
+
+- **LV. badge**: orange digit tiles (e.g. `49`).
+- **Job and name**: two lines, job on top (`Assassin`), IGN below (`Skid`).
+- **HP / MP / EXP**: label, then `[current/max]` in green. EXP shows `amount [xx.xx%]`. Each has a gauge below, red, blue and yellow.
+- **Quick menu buttons**, left to right: Mailbox (Maple Home Delivery), Equipment Inventory, Item Inventory, Character Stat, Skill Inventory, Key Bindings, and the arrow that shows or hides the quick slots.
+- **Three big buttons**: CASH SHOP, MENU and SHORT CUT.
+  - MENU opens upward: Change Channel, Key Bindings, Game Option, Report, Logout, Exit Game.
+  - SHORT CUT opens upward: Character Info, Item, Equipment, Char.Stats, Skills, Party, Guild, Quest, Crafting, Maple Chat, Maple Social, Mailbox.
+- **Quick slots** sit above the right of the bar: a 4 x 3 grid with key letters top-left and item counts bottom-left (e.g. `82`, `43`, `600`). They can show item stock and cooldowns.
+
+Item Inventory window:
+
+- Tabs: Equip, Use, Set Up, Etc, Cash, Deco. The active tab is pink.
+- 5 columns. The count is shown bottom-left in outlined digits (e.g. `698`, `100`).
+- Mesos bar at the bottom: a coin icon, a white field with the right-aligned amount with commas, and the `MESOS` label.
+- Deco tab = wearable cash items. Marks bottom-right: **A** (purple, "acquired/worn" = not tradeable) and **C** (red). Both are in the game files.
+
+Relative anchors: find the LV badge or the CASH SHOP button by template, then every other element is at a fixed offset. Find the inventory by its title bar, then the tabs, grid and mesos bar are at fixed offsets.
+
+## 6. To do (all from game sprites, no injection)
+
+- [ ] Template set from `data/sprites/hud`: LV digits, status digits, gauge ends, tab on/off, A/C marks, coin, MESOS label, quick menu icons, big buttons, menu rows.
+- [ ] `hud-reader.mjs`: anchor search, then read LV, job, IGN, HP/MP/EXP (digits plus gauge fill), mesos and quick-slot counts.
+- [ ] Inventory reader: active tab, slot icons matched to `data/icons/game`, counts, and A/C state, written to the hub item records.
+- [ ] Trackers 4.1 to 4.7 on top of the reader, in the hub timers page and BWatcher alerts.
+- [ ] Maple-look UI kit in `shared`: game window frames, tabs, buttons, digit fonts, gauges, cursors and colours from the sprites, for web apps, C# trays and overlays.
+- [ ] Use game icons and sprites in every app (items, skills, buffs, mobs, maps), credited to Nexon.
+- [ ] Later: other resolutions and UI sizes.
