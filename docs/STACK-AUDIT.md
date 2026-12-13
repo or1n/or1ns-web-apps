@@ -32,10 +32,10 @@ origins; there is a stale second copy of the database; and several API routes re
 | BWatcher (buff overlay) | `msclassic/apps/overlay/BWatcher` | root | msclassic | – | C# WPF (.NET), MVVM (`ViewModels/`, `Services/`) |
 | Tray program | `shared/tray` + `msclassic/apps/tray`, `personal/tray`, `monoframe/tray` (configs) | root | per suite | – | C# WPF (`TrayHost.cs`, `ServerRunner.cs`, `NativeMenu.cs`) |
 | Planner | `personal/planner` | not in git | personal | 8780 | ESM, own server, PWA manifest |
-| Resume, Invoices | `work/cv`, `work/invoices` | not in git | personal | 8780 `/resume/`, `/invoices/` | ESM |
+| Resume, Invoices | `personal/resume`, `personal/invoices` | own repos | personal | 8780 `/resume/`, `/invoices/` | ESM |
 | Splitter | `personal/splitter` | not in git | personal | 8780 `/splitter/` | ESM |
 | Monoframe | `monoframe/` | root | monoframe | 8790 | ESM, own `server.mjs` |
-| App Inventory | `dev/app-inventory` | not in git | dev | own | ESM + PowerShell collector |
+| App Inventory | `personal/app-inventory` | own repo | personal | 8780 `/app-inventory/` | ESM + PowerShell collector |
 
 **Naming.** Folders and files are kebab-case; modules are `.mjs` with tests next to them (`x.mjs` / `x.test.mjs`);
 routes are named `routes-<area>.mjs`; each app has `VERSION`, `README.md` and `Start <App>.cmd`. Exceptions: `sin-funding`
@@ -251,10 +251,8 @@ web-apps/
 │  ├─ apps/{sin-funding,scroll-lab,market-compass,potions,cash-portfolio}   (in: /api, /formulas → out: pages)
 │  ├─ apps/tray        config.json, state.json, logs/
 │  └─ data/            STALE copy of hub data incl. msclassic.db (2026-12-04)
-├─ personal/ {planner, splitter, tray}            (not in git)
-├─ work/ {cv, invoices}                          (not in git)
-├─ monoframe/                                     (8790)
-└─ dev/app-inventory                              (not in git)
+├─ personal/ {planner, resume, invoices, splitter, app-inventory, tray}   (8780, each its own repo)
+└─ monoframe/                                     (8790)
 work-files/userdata/<Suite>/<app>                 user data (in/out: app servers via shared/node/userdir.mjs)
 %LOCALAPPDATA%/<Suite>Tray/logs                   server logs per tray
 ```
@@ -767,11 +765,11 @@ Each repo's own README has the details (how to run, data, tests, security). Work
 | Chrome extension | `msclassic/apps/chrome-extensions/msclassic-market` | – | Reads market pages you open and sends them to the hub | sends to the hub only | – |
 | Game data | `msclassic/data` | – | Knowledge files with sources | JSON | – |
 | Planner | `personal/planner` | 8780 `/planner/` | Tasks, lists and calendar (ICS export) | user data folder | `test-all` |
-| Resume Builder | `work/cv` | 8780 `/resume/` | CV in one or more pages | user data folder | `test-all` |
-| Invoices and Quotes | `work/invoices` | 8780 `/invoices/` | Invoices and quotes | user data folder | `test-all` |
+| Resume Builder | `personal/resume` | 8780 `/resume/` | CV in one or more pages | user data folder | `test-all` |
+| Invoices and Quotes | `personal/invoices` | 8780 `/invoices/` | Invoices and quotes | user data folder | `test-all` |
 | Splitter | `personal/splitter` | 8780 `/splitter/` | Trip and event costs split fairly | user data folder | `tests/calc.test.mjs` |
 | Personal tray | `personal/tray` | 8780 | One server for the Personal apps | – | `suite-server.test.mjs` |
 | Monoframe | `monoframe` | 8790 | Public portfolio site | static | `test-all` |
 | Shared UI | `shared` | every suite | Design, lit-html views, server helpers, guard, trays | – | `*.test.mjs` |
-| App Inventory | `dev/app-inventory` | own launcher | Installed programs, sizes and updates (Windows) | local | – |
+| App Inventory | `personal/app-inventory` | 8780 `/app-inventory/` | Installed programs, sizes and updates (Windows) | local | – |
 | Graph Capture | `tools/graph-capture` | Chrome extension | Saves a chart per name from a chosen site | local downloads | – |

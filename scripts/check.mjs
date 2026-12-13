@@ -68,7 +68,7 @@ if (run("lint")) {
 if (run("html")) {
   const files = [];
   const walk = (d) => { for (const n of readdirSync(d)) { if (SKIP.has(n)) continue; const p = join(d, n); if (statSync(p).isDirectory()) walk(p); else if (/\.(m?js)$/.test(n) && !n.endsWith(".test.mjs")) files.push(p); } };
-  for (const d of ["shared", "msclassic", "personal", "work", "dev", "monoframe"]) { try { walk(join(ROOT, d)); } catch { /* not here */ } }
+  for (const d of ["shared", "msclassic", "personal", "monoframe"]) { try { walk(join(ROOT, d)); } catch { /* not here */ } }
   let n = 0;
   for (const f of files) n += (readFileSync(f, "utf8").match(/\.(inner|outer)HTML\s*\+?=(?!=)|insertAdjacentHTML\(|document\.write\(/g) || []).length;
   ratchet("rawHtmlWrites", n);
