@@ -1,6 +1,6 @@
 # Stack audit: web-apps, trays, hub, extension
 
-Date: 2026-12-12. Scope: every repo under `web-apps/`, the trays, BWatcher, the Chrome extension and the shared UI.
+Date: 2026-12-12, folder names updated 2026-12-13. Scope: every repo under `web-apps/`, the trays, BWatcher, the Chrome extension and the shared UI.
 Method: read-only. Grep and excerpts of the source, the database schema (`hub/lib/db.mjs`), the guard and the check
 baseline. No code was changed. Figures marked "approx." come from a quick grep; `node scripts/check.mjs` is the
 authoritative count. Work that follows from this audit is tracked in [ROADMAP.md](ROADMAP.md).
@@ -23,13 +23,13 @@ origins; there is a stale second copy of the database; and several API routes re
 | Shared UI and server kit | `shared/` | `shared` | all | – | CSS (tokens, layers), ESM `js/*.mjs`, `node/*.mjs`, vendored lit-html (`vendor/`) |
 | MSClassic Hub | `msclassic/apps/hub` | `hub` | msclassic | 8770 | Node 26 `node:http`, `node:sqlite` (Database), pure-ESM formulas with `*.test.mjs` |
 | Wiki / Data pages | `hub/web` | `hub` | msclassic | 8770 `/hub/` | ESM + lit-html via `shared/js/view.mjs` |
-| Sin Builder | `msclassic/apps/sin-funding` | `sin-funding` | msclassic | 8770 `/sin-builder/` | ESM, partly lit-html |
+| Sin Builder | `msclassic/apps/sin-builder` | `sin-funding` | msclassic | 8770 `/sin-builder/` | ESM, partly lit-html |
 | Scroll Lab | `msclassic/apps/scroll-lab` | `scroll-lab` | msclassic | 8770 `/scroll-lab/` | ESM + lit-html |
-| Market (Compass) | `msclassic/apps/market-compass` | `market-compass` | msclassic | 8770 `/compass/` | ESM + lit-html |
-| Potion Market | `msclassic/apps/potions` | root | msclassic | 8770 `/potions/` only (8765 retired) | ESM, `server.mjs` mounted by the hub |
-| NX Portfolio | `msclassic/apps/cash-portfolio` | root | msclassic | 8770 `/nx-portfolio/` only (8766 retired) | ESM, `server.mjs` mounted by the hub |
+| Market (Compass) | `msclassic/apps/market` | `market-compass` | msclassic | 8770 `/compass/` | ESM + lit-html |
+| Potion Market | `msclassic/apps/potion-market` | root | msclassic | 8770 `/potions/` only (8765 retired) | ESM, `server.mjs` mounted by the hub |
+| NX Portfolio | `msclassic/apps/nx-portfolio` | root | msclassic | 8770 `/nx-portfolio/` only (8766 retired) | ESM, `server.mjs` mounted by the hub |
 | Chrome extension | `msclassic/apps/chrome-extensions/msclassic-market` | root | msclassic | – | MV3 plain JS (`content.js` 2130 lines, `background.js` 173) |
-| BWatcher (buff overlay) | `msclassic/apps/overlay/BWatcher` | root | msclassic | – | C# WPF (.NET), MVVM (`ViewModels/`, `Services/`) |
+| BWatcher (buff overlay) | `msclassic/apps/buff-watch/BWatcher` | root | msclassic | – | C# WPF (.NET), MVVM (`ViewModels/`, `Services/`) |
 | Tray program | `shared/tray` + `msclassic/apps/tray`, `personal/tray`, `monoframe/tray` (configs) | root | per suite | – | C# WPF (`TrayHost.cs`, `ServerRunner.cs`, `NativeMenu.cs`) |
 | Planner | `personal/planner` | not in git | personal | 8780 | ESM, own server, PWA manifest |
 | Resume, Invoices | `personal/resume`, `personal/invoices` | own repos | personal | 8780 `/resume/`, `/invoices/` | ESM |
@@ -150,7 +150,7 @@ Rough estimates for an LLM agent. **L** = low (under 10k tokens), **M** = medium
 
 ### 6.1 Databases
 - **Live:** `msclassic/apps/hub/data/msclassic.db` (134 MB, WAL, updated today).
-- **Duplicate:** `msclassic/data/msclassic.db` (18.7 MB, last written 2026-12-04), with its own `catalog/`, `cozy-markets/` and `meso-watch/`. This is a stale copy of the hub data folder and a second source of truth that agents and tools can open by mistake.
+- **Duplicate (done 2026-12-13):** the stale `msclassic/data` copy was moved to `web-apps/archive/2026-12-13/msclassic/data` (ignored by git). The hub database is `msclassic/apps/hub/data/msclassic.db` only.
 - User data: `work-files/userdata/<Suite>/<app>` (`MSClassicSuite/hub-user`, `nx-portfolio`; `PersonalSuite/planner|invoices|splitter|resume`; `Monoframe`). `_archive/` holds three older copies.
 
 ### 6.2 Tables (live DB)
@@ -247,8 +247,8 @@ web-apps/
 │  ├─ apps/hub/        server.mjs · routes-*.mjs (in: HTTP/JSON → out: JSON) · lib/ (db → reports) · formulas/ (pure maths)
 │  │  └─ data/         msclassic.db (live) · logs/ · icons/ · catalog/ · knowledge/ · backups/
 │  ├─ apps/chrome-extensions/msclassic-market   (in: site pages → out: POST hub /api/*)
-│  ├─ apps/overlay/BWatcher                      (in: screen/buffs → out: overlay, hub)
-│  ├─ apps/{sin-funding,scroll-lab,market-compass,potions,cash-portfolio}   (in: /api, /formulas → out: pages)
+│  ├─ apps/buff-watch/BWatcher                      (in: screen/buffs → out: overlay, hub)
+│  ├─ apps/{sin-builder,scroll-lab,market,potion-market,nx-portfolio}   (in: /api, /formulas → out: pages)
 │  ├─ apps/tray        config.json, state.json, logs/
 │  └─ data/            STALE copy of hub data incl. msclassic.db (2026-12-04)
 ├─ personal/ {planner, resume, invoices, splitter, app-inventory, tray}   (8780, each its own repo)
@@ -324,7 +324,7 @@ Dense tools (market scanner, portfolio, labs, trackers) need the following. Each
 ### Later: hygiene
 15. **Check the supply chain.** Pin the vendored lit-html by hash and check it in `vendor-update.mjs`. Sign or hash the tray and BWatcher builds that `publish.ps1` produces.
 16. **Add health and observability.** Add one `/api/health` per server (version, DB size, last write, queue length) and have the tray show it. `doctor.mjs` already covers half of this.
-17. **Rename for findability**, or add aliases in `MAP.md`: `sin-funding` ↔ Sin Builder, `market-compass` ↔ Market, `cash-portfolio` ↔ NX Portfolio.
+17. **Rename for findability (done 2026-12-13):** folders are now `sin-builder`, `market`, `potion-market`, `nx-portfolio` and `buff-watch`; only the submodule names in `.gitmodules` keep the old names.
 
 ## 11. Hosting target: Synology NAS, one domain per suite
 
@@ -341,7 +341,7 @@ Dense tools (market scanner, portfolio, labs, trackers) need the following. Each
 Every rule below holds locally too, so the code that runs on `127.0.0.1` today is the code that runs on the NAS later.
 
 ### 11.1 What breaks when the apps leave loopback
-- **76 hard-coded `127.0.0.1:87xx` URLs in 40 files.** The largest groups are in `shared/apps.json` (13), `msclassic/apps/tray/config.json` (6), `cash-portfolio/js/app.js` (7), `shared/js/suite-bar.mjs` (4) and `sin-funding/js/app/main.mjs` (4). The rest are spread across the extension (manifest, `background.js`, `content.js`, `ids.js`, `g2g.js`), BWatcher (`HubClient.cs`, `AlertOverlay.cs`, `MainViewModel.cs`), the CSP in `shared/node/http.mjs` and `guard.mjs`, and the READMEs.
+- **76 hard-coded `127.0.0.1:87xx` URLs in 40 files.** The largest groups are in `shared/apps.json` (13), `msclassic/apps/tray/config.json` (6), `nx-portfolio/js/app.js` (7), `shared/js/suite-bar.mjs` (4) and `sin-builder/js/app/main.mjs` (4). The rest are spread across the extension (manifest, `background.js`, `content.js`, `ids.js`, `g2g.js`), BWatcher (`HubClient.cs`, `AlertOverlay.cs`, `MainViewModel.cs`), the CSP in `shared/node/http.mjs` and `guard.mjs`, and the READMEs.
 - **"The host is never rate-limited" depends on loopback.** Behind a reverse proxy, every request arrives from the proxy, so either everyone is exempt or nobody is. `security.json` → `trustProxy` must list the proxy, and the guard must read `X-Forwarded-For` only from it.
 - **No login.** On a domain, the write token from §10.1 is not enough. The Personal suite (invoices, CV, planner) needs real authentication before it is reachable from the internet.
 - **`allowedOrigin` and the CSP** list `127.0.0.1` origins, so they would refuse the real domains.
@@ -755,15 +755,15 @@ Each repo's own README has the details (how to run, data, tests, security). Work
 | App | Repo folder | Address | What it does | Data | Tests |
 |---|---|---|---|---|---|
 | MSClassic hub + Wiki | `msclassic/apps/hub` | 8770 `/hub/` | Collects market data, serves every MSClassic page and the read API | SQLite `hub/data/msclassic.db` | `formulas/*.test.mjs`, route tests |
-| Sin Builder | `msclassic/apps/sin-funding` | 8770 `/sin-builder/` | Thief build, damage and funding planner | hub API, user prefs | via `test-all` |
+| Sin Builder | `msclassic/apps/sin-builder` | 8770 `/sin-builder/` | Thief build, damage and funding planner | hub API, user prefs | via `test-all` |
 | Scroll Lab | `msclassic/apps/scroll-lab` | 8770 `/scroll-lab/` | Scroll odds and costs per item | hub API, `data/knowledge/*.json` | via `test-all` |
-| Market | `msclassic/apps/market-compass` | 8770 `/compass/` | Inflation, crate forecast, what to do with each item | hub API (read-only) | `hub/formulas/inflation.test.mjs` |
-| Potion Market | `msclassic/apps/potions` | 8770 `/potions/` | Potion prices and the thief potion planner | hub API | via `test-all` |
-| NX Portfolio | `msclassic/apps/cash-portfolio` | 8770 `/nx-portfolio/` | Cash Shop items in meso and real money, price history | user data folder, hub API | via `test-all` |
+| Market | `msclassic/apps/market` | 8770 `/compass/` | Inflation, crate forecast, what to do with each item | hub API (read-only) | `hub/formulas/inflation.test.mjs` |
+| Potion Market | `msclassic/apps/potion-market` | 8770 `/potions/` | Potion prices and the thief potion planner | hub API | via `test-all` |
+| NX Portfolio | `msclassic/apps/nx-portfolio` | 8770 `/nx-portfolio/` | Cash Shop items in meso and real money, price history | user data folder, hub API | via `test-all` |
 | Buff Watch | in the hub | 8770 `/hub/timers.html` | Buff timers with skill build | user prefs | via `test-all` |
 | MSClassic tray | `msclassic/apps/tray` | – | Starts and watches the 8770 server | – | – |
 | Chrome extension | `msclassic/apps/chrome-extensions/msclassic-market` | – | Reads market pages you open and sends them to the hub | sends to the hub only | – |
-| Game data | `msclassic/data` | – | Knowledge files with sources | JSON | – |
+| Game data | `msclassic/apps/hub/data` (game_* tables in msclassic.db, `data/game/`) | – | Client game data, third-party prices and ids | SQLite + JSON | `hub/scripts/db-audit.mjs` |
 | Planner | `personal/planner` | 8780 `/planner/` | Tasks, lists and calendar (ICS export) | user data folder | `test-all` |
 | Resume Builder | `personal/resume` | 8780 `/resume/` | CV in one or more pages | user data folder | `test-all` |
 | Invoices and Quotes | `personal/invoices` | 8780 `/invoices/` | Invoices and quotes | user data folder | `test-all` |
@@ -773,3 +773,11 @@ Each repo's own README has the details (how to run, data, tests, security). Work
 | Shared UI | `shared` | every suite | Design, lit-html views, server helpers, guard, trays | – | `*.test.mjs` |
 | App Inventory | `personal/app-inventory` | 8780 `/app-inventory/` | Installed programs, sizes and updates (Windows) | local | – |
 | Graph Capture | `tools/graph-capture` | Chrome extension | Saves a chart per name from a chosen site | local downloads | – |
+
+## Update 2026-12-13
+
+- Folders renamed (sin-builder, market, potion-market, nx-portfolio, buff-watch); paths above updated.
+- `msclassic/data`, old resume `.bak` files and BWatcher/tray `bin`/`obj` moved to `web-apps/archive/2026-12-13/`.
+- Game data lives in the hub database (`game_items`, `game_maps`, `game_mobs`, `game_npcs`, `game_quests`, `game_scrolls`, `game_skills`); third-party ids link through `items.game_id` and `item_ids`.
+- `hub/scripts/db-audit.mjs` checks every item link (orphans, merges, game-id sites, cards, worn, external ids); `--fix` backs up first and repairs in one transaction. Log: `data/logs/db-audit-*.log`.
+- The shared tray targets .NET 8 while BWatcher targets .NET 10: move the tray to .NET 10.
