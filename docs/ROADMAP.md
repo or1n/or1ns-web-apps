@@ -17,7 +17,7 @@ Checked on 13 Dec 2026:
 
 | Claim | Finding |
 |---|---|
-| Runtime is Node 22 | Wrong: Node **24.12**. Its bundled SQLite is **3.50.4**, inside the range with the WAL-reset bug (fixed in 3.51.3). **Real; step A1.** |
+| Runtime is Node 22 | Wrong: it was Node **24.12** (now 24.24.0, see A1). Its bundled SQLite is **3.50.4**, inside the range with the WAL-reset bug (fixed in 3.51.3). **Real; step A1.** |
 | `personal/`, `work/`, `dev/` are not in git | Wrong: each has its own repo and is in the secret scan and `test-all`. |
 | Monoframe is not in the raw-HTML scan | Wrong: it is scanned (`scripts/test-all.mjs`); the audit text was stale (fixed). |
 | Duplicate `msclassic/data/msclassic.db` | Still there (86 KB, last written 4 Dec). Step A3. |
@@ -32,11 +32,11 @@ Checked on 13 Dec 2026:
 
 ## Phase A: quick wins (hours each, mostly one file)
 
-### A1. SQLite without the WAL-reset bug · P0 · proposed
+### A1. SQLite without the WAL-reset bug · P0 · verified (2026-12-13, hub `lib/db-version.test.mjs`)
 Why: SQLite 3.50.4 can corrupt the database in a rare pattern: WAL mode with two connections writing and checkpointing. The hub opens more than one connection.
-- [ ] Find a Node release that bundles SQLite 3.51.3 or newer (a newer Node 24 patch, or Node 26 LTS). Check its release notes.
-- [ ] Install it, run `test-all`, and start every suite from its tray.
-- [ ] Add a startup check: log `sqlite_version()` and refuse to start below 3.51.3.
+- [x] Node 24.24.0 LTS bundles SQLite 3.54.1 (checked in its `deps/sqlite/sqlite3.h`); installed with nvm and in use.
+- [x] `test-all` passes on it (131 tests); all three suites and trays restarted on it.
+- [x] `openDb()` logs the SQLite version and refuses anything below 3.51.3.
 - Done when: the startup log shows SQLite 3.51.3 or newer, and a test fails on a lower version.
 
 ### A2. Database settings on every connection · P1 · proposed
