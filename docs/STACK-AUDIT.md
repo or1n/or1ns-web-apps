@@ -3,7 +3,7 @@
 Date: 2026-12-12. Scope: every repo under `web-apps/`, the trays, BWatcher, the Chrome extension and the shared UI.
 Method: read-only. Grep and excerpts of the source, the database schema (`hub/lib/db.mjs`), the guard and the check
 baseline. No code was changed. Figures marked "approx." come from a quick grep; `node scripts/test-all.mjs` is the
-authoritative count.
+authoritative count. Work that follows from this audit is tracked in [ROADMAP.md](ROADMAP.md).
 
 **Status, end of 2026-12-12:** since the audit was written, these were done: raw HTML writes, type errors and lint warnings are all 0 and the check fails on any new one; Trusted Types is enforced; one port per suite (8770, 8780, 8790; every per-app port retired); API answers are gzip-compressed with ETag/304; big tables draw in chunks. Reiskas is now called Splitter. Everything else below is still a proposal for review.
 
@@ -19,9 +19,9 @@ origins; there is a stale second copy of the database; and several API routes re
 
 | Part | Path | Git repo | Suite | Port | Languages and libraries |
 | --- | --- | --- | --- | --- | --- |
-| Root tooling | `web-apps/` (`scripts/`, `biome.json`, `jsconfig.json`) | root | all | – | Node 22 ESM; dev only: TypeScript 5.9 (JSDoc check), Biome 2.6, lit-html 3.3 |
+| Root tooling | `web-apps/` (`scripts/`, `biome.json`, `jsconfig.json`) | root | all | – | Node 24 ESM; dev only: TypeScript 5.9 (JSDoc check), Biome 2.6, lit-html 3.3 |
 | Shared UI and server kit | `shared/` | `shared` | all | – | CSS (tokens, layers), ESM `js/*.mjs`, `node/*.mjs`, vendored lit-html (`vendor/`) |
-| MSClassic Hub | `msclassic/apps/hub` | `hub` | msclassic | 8770 | Node 22 `node:http`, `node:sqlite` (DatabaseSync), pure-ESM formulas with `*.test.mjs` |
+| MSClassic Hub | `msclassic/apps/hub` | `hub` | msclassic | 8770 | Node 24 `node:http`, `node:sqlite` (DatabaseSync), pure-ESM formulas with `*.test.mjs` |
 | Wiki / Data pages | `hub/web` | `hub` | msclassic | 8770 `/hub/` | ESM + lit-html via `shared/js/view.mjs` |
 | Sin Builder | `msclassic/apps/sin-funding` | `sin-funding` | msclassic | 8770 `/sin-builder/` | ESM, partly lit-html |
 | Scroll Lab | `msclassic/apps/scroll-lab` | `scroll-lab` | msclassic | 8770 `/scroll-lab/` | ESM + lit-html |
@@ -56,12 +56,12 @@ Legend: ✅ done · ◐ partial · ✗ not started · – not applicable.
 | NX Portfolio | ✅ | ✅ (`/nx-portfolio/` on 8770 only) | ◐ own log | ✅ |
 | Potion Market | ✅ | ✅ (`/potions/` on 8770 only) | ◐ own log | ✅ |
 | Planner, Resume, Invoices, Splitter | ✅ (0 raw writes) | – (personal suite, 8780) | ◐ tray log per server | ✅ |
-| Monoframe | ? not scanned | – (8790) | ◐ | ✗ not found |
+| Monoframe | ✅ (0 raw writes, scanned) | – (8790) | ◐ | ✗ not found |
 | App Inventory | ✅ | – | ◐ | ✅ |
 | Extension | – (no page UI except an in-page panel) | – | ✅ (`/api/ext-log`) | – |
 | Trays, BWatcher | – | – | ✅ `%LOCALAPPDATA%\<Suite>Tray\logs` | – |
 
-The ratchet (`scripts/check-baseline.json`) now stands at **0 raw HTML writes** (lit-migration finished 2026-12-12), 0 type errors and 0 lint warnings (fixed 2026-12-12); any new one fails the check. The raw-HTML scan covers `shared`, `msclassic`, `personal`, `work` and `dev`; `monoframe` is not scanned yet.
+The ratchet (`scripts/check-baseline.json`) now stands at **0 raw HTML writes** (lit-migration finished 2026-12-12), 0 type errors and 0 lint warnings (fixed 2026-12-12); any new one fails the check. The raw-HTML scan covers `shared`, `msclassic`, `personal`, `work`, `dev` and `monoframe`.
 
 ## 3. Best-practice check
 
@@ -82,7 +82,7 @@ The ratchet (`scripts/check-baseline.json`) now stands at **0 raw HTML writes** 
 | Extension message proxy | ◐ | `background.js:92` relays any `/api/*` path and method from its own content scripts. Pages cannot reach it directly, but content scripts forward page-posted data (`content.js:1842`, meowdb and meso.watch captures) unvalidated |
 | DTOs / input validation | ◐ | JSON bodies are read through a shared helper with size limits, but there is no schema per route; most routes check fields inline |
 | DTOs / output shaping | ✗ in places | `routes-api.mjs:32,38,42` and `lib/db.mjs:278,359` return `SELECT *` rows (every column of `items`, `scans`, `jobs`) |
-| HTML injection | ✅ | lit-html escapes by default; 0 raw writes in the scanned folders (`monoframe` not scanned) |
+| HTML injection | ✅ | lit-html escapes by default; 0 raw writes in every scanned folder, Monoframe included |
 
 ### 3.2 Back end
 - ✅ One Node process serves the MSClassic apps; no npm runtime dependencies (`node:http`, `node:sqlite`).
@@ -457,7 +457,7 @@ The NAS will be reachable from the internet through the registered domains. From
    - Passkeys cannot be phished, because they are bound to the domain; they cannot be replayed or sniffed, because each sign-in signs a fresh challenge; and no password is stored that could leak.
    - Register at least two passkeys (PC and phone), plus one hardware key as a backup.
 2. **Fallback: password + TOTP.**
-   - Only if a passkey is not available. Password at least 12 characters, checked against the Have I Been Pwned k-anonymity range API on the server, and no composition rules (NIST SP 800-63B rev 4).
+   - Only if a passkey is not available. Password at least 15 characters (NIST SP 800-63B-4), checked against the Have I Been Pwned k-anonymity range API on the server, and no composition rules (NIST SP 800-63B rev 4).
    - Hash with Argon2id (`m=19 MiB, t=2, p=1` or stronger), or scrypt from `node:crypto` if you want to avoid a dependency.
    - TOTP (RFC 6238) is required, with a ±1 step window, and a code cannot be used twice.
    - Ten one-time recovery codes, stored hashed.
