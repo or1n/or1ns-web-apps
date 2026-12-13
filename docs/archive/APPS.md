@@ -1,3 +1,5 @@
+> **Archived 2026-12-13: history, not current.** Audits skip this file; see `docs/archive/README.md`.
+
 # Web apps: list and status
 
 Shared rule: every app takes UI parts from `shared/UI-DATABASE.md`. Data, maths and each app's own look stay in

@@ -3,6 +3,7 @@
 Read the scoped file for the folder you edit: `shared/AGENTS.md`, `msclassic/AGENTS.md`, `personal/AGENTS.md`, `monoframe/AGENTS.md`.
 Find apps in `MAP.md` (`sin-funding` = Sin Builder, `market-compass` = Market, `cash-portfolio` = NX Portfolio, `potions` = Potion Market,
 `splitter` = Expense Splitter). Open `docs/STACK-AUDIT.md` or `docs/ROADMAP.md` only for the section a task names.
+`docs/archive/` is history: never use it as current facts in an audit or review.
 
 ## Start and finish
 - First: `git status --short` in the repo you touch. Keep other people's edits; never stash, reset or rewrite history.

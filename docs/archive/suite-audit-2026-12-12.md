@@ -1,3 +1,5 @@
+> **Archived 2026-12-13: history, not current.** Audits skip this file; see `docs/archive/README.md`.
+
 # Suite audit: web apps, trays, shared UI and storage (12 Dec 2026)
 
 ## What we are built on

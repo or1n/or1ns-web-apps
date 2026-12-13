@@ -91,10 +91,11 @@ Why: docs, the build token and diagnostics show how the system works.
 
 ## Phase B: medium work (a day or two each)
 
-### B1. No hard-coded hosts · P0 · proposed
-- [ ] Add env config per suite (`PUBLIC_ORIGIN`, `HOST`, `PORT`, `DATA_DIR`, `TRUST_PROXY`, `AUTH_MODE`), with `apps.json` built from it.
-- [ ] Remove the 31 URLs: relative paths in pages, config in the extension, BWatcher and trays.
-- [ ] Add `assertSafeConfig()` at startup. It refuses `AUTH_MODE=none` with private data or a non-loopback host, and refuses a loopback exemption behind a proxy.
+### B1. No hard-coded hosts · P0 · in_progress
+- [ ] Add env config per suite (`PUBLIC_ORIGIN`, `HOST`, `PORT`, `DATA_DIR`, `TRUST_PROXY`, `AUTH_MODE`), with `apps.json` built from it. **blocked: waits for the NAS move (the owner says when).**
+- [x] Pages: relative paths on their own suite; links to another suite use the page's own hostname (`shared/js/suite-bar.mjs`, `hub.mjs`, `central-store.mjs`); CSP `script-src` no longer lists a host. Ratchet `hostUrls` skips comments and log text (2026-12-13).
+- [ ] Extension (`background.js`, `content.js`): hub address from config. Done with B2.
+- [ ] `assertSafeConfig()` at startup. **blocked: waits for the NAS move.** It refuses `AUTH_MODE=none` with private data or a non-loopback host, and refuses a loopback exemption behind a proxy.
 - Done when: the `hostUrls` ratchet is 0 and the startup tests cover the bad combinations.
 
 ### B2. Extension boundary · P0 · proposed

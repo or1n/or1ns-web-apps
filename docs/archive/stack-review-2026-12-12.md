@@ -1,3 +1,5 @@
+> **Archived 2026-12-13: history, not current.** Audits skip this file; see `docs/archive/README.md`.
+
 # Stack review (2026-12-12)
 
 What we run, layer by layer: whether it is the fast, safe choice, and what is still open.

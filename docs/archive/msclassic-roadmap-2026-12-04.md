@@ -1,3 +1,5 @@
+> **Archived 2026-12-13: history, not current.** Audits skip this file; see `docs/archive/README.md`.
+
 # MSClassic roadmap
 
 Estimates are working time for Claude in focused sessions (S = under 1 h, M = 1-3 h, L = 3-8 h, XL = more than a day).

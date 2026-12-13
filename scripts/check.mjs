@@ -77,7 +77,9 @@ if (run("html")) {
   for (const f of files) {
     const s = readFileSync(f, "utf8");
     star += (s.match(/SELECT\s+(\w+\.)?\*/gi) || []).length;
-    hosts += (s.match(/https?:\/\/(127\.0\.0\.1|localhost)(:\d+)?/g) || []).length;
+    // comment lines and log text don't reach a browser, so they don't count
+    const code = s.split("\n").filter((l) => !/^\s*(\/\/|\*|\/\*)/.test(l) && !/console\.(log|warn|error)\(/.test(l)).join("\n");
+    hosts += (code.match(/https?:\/\/(127\.0\.0\.1|localhost)(:\d+)?/g) || []).length;
   }
   ratchet("selectStar", star);
   ratchet("hostUrls", hosts);
