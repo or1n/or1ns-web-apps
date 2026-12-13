@@ -2,7 +2,7 @@
 
 Date: 2026-12-12. Scope: every repo under `web-apps/`, the trays, BWatcher, the Chrome extension and the shared UI.
 Method: read-only. Grep and excerpts of the source, the database schema (`hub/lib/db.mjs`), the guard and the check
-baseline. No code was changed. Figures marked "approx." come from a quick grep; `node scripts/test-all.mjs` is the
+baseline. No code was changed. Figures marked "approx." come from a quick grep; `node scripts/check.mjs` is the
 authoritative count. Work that follows from this audit is tracked in [ROADMAP.md](ROADMAP.md).
 
 **Status, end of 2026-12-12:** since the audit was written, these were done: raw HTML writes, type errors and lint warnings are all 0 and the check fails on any new one; Trusted Types is enforced; one port per suite (8770, 8780, 8790; every per-app port retired); API answers are gzip-compressed with ETag/304; big tables draw in chunks. Reiskas is now called Splitter. Everything else below is still a proposal for review.
@@ -214,7 +214,7 @@ flowchart LR
 
 ```text
 web-apps/
-├─ scripts/            test-all.mjs (in: repo → out: ok/FAIL, ratchet) · release.mjs (checks → version, tag, commit, push)
+├─ scripts/            check.mjs (in: repo → out: ok/FAIL, ratchet) · release.mjs (checks → version, tag, commit, push)
 │                      secret-scan.mjs · doctor.mjs · sync.mjs · check-baseline.json
 ├─ shared/             design/*.css · js/*.mjs (view.mjs = lit-html) · node/{guard,http,userdir,versioned-json}.mjs
 │                      apps.json (in: app list → out: menus) · security.json (in: limits → guard) · tray/ (C#)
@@ -247,7 +247,7 @@ Dense tools (market scanner, portfolio, labs, trackers) need the following. Each
 | Non-blocking feedback | ✅ toasts, `feedback.mjs` | – |
 | Stale-data indicator (last scan and sync time) | ◐ `source-bar.mjs` | not on every price view |
 | Keyboard navigation and shortcuts | ◐ | focus order not checked; no shortcut list |
-| Contrast and focus rings | ◐ tokens have both themes | no automated contrast or a11y check in `test-all.mjs` |
+| Contrast and focus rings | ◐ tokens have both themes | no automated contrast or a11y check in `check.mjs` |
 | Saved preferences | ✅ `central-store.mjs` → `/api/prefs` | – |
 
 ## 10. Improvements, ranked by impact
@@ -294,7 +294,7 @@ Dense tools (market scanner, portfolio, labs, trackers) need the following. Each
     - Type errors and lint warnings are 0 (done 2026-12-12).
 12. **UX for data-heavy views (§9).**
     - Add a shared paged or virtual table (partly done: `tableView` draws big tables in chunks), shared empty and error states, a stale-data badge on every price view, and a keyboard shortcut sheet.
-    - Add an a11y and contrast check to `test-all.mjs`.
+    - Add an a11y and contrast check to `check.mjs`.
 13. **Set performance budgets.** Set a maximum JSON size per endpoint and a maximum time to first paint per page, and check both in `doctor.mjs` so regressions fail the check.
 14. **Put every suite in git.** Track `personal/`, `work/` and `dev/` with `.gitignore` rules that keep user data and invoices out, and run `secret-scan.mjs` on all of them.
 
@@ -431,7 +431,7 @@ The NAS will be reachable from the internet through the registered domains. From
 
 ### 11.6 Order of work (rule from now on: no new hard-coded hosts, no bulk data to the browser)
 1. Add `PUBLIC_ORIGIN` and the env config to `shared/node`, and serve `apps.json` from it.
-2. Replace the 76 hard-coded URLs with relative URLs or config values. Add a check to `test-all.mjs` that counts `127.0.0.1:87` in code (not READMEs) as a new ratchet.
+2. Replace the 76 hard-coded URLs with relative URLs or config values. Add a check to `check.mjs` that counts `127.0.0.1:87` in code (not READMEs) as a new ratchet.
 3. Build the auth layer, `none-loopback` first, then `login`, with the start-up refusal.
 4. Add the hub URL option and optional host permission to the extension, and the hub URL setting to BWatcher and the trays.
 5. Add a Dockerfile and compose file per suite, plus a test run on the NAS behind the reverse proxy on a staging subdomain.
@@ -602,7 +602,7 @@ Each group maps to named columns, never to `SELECT *`.
 - Unknown field names give a `400`. No `fields` gives `core` only.
 - Every list route has a default limit, a hard cap and a cursor. Without a session, the caps are smaller (§11.4, §12.3).
 
-**The check (new ratchets in `test-all.mjs`):**
+**The check (new ratchets in `check.mjs`):**
 1. **`selectStar` ratchet:** counts `SELECT *` in `routes-*.mjs` and `lib/`. The target is 0, and the count may only go down.
 2. **Response-shape test:** for each route in a registry (`lib/fields.mjs`), call it with fixture data and assert that the response keys are a subset of the declared fields. Any extra key fails, so nothing leaks by accident.
 3. **Over-fetch check per app:** a test reads each app's `hub.mjs` calls and fails when an app asks for a group it never draws. Each app lists its groups in one place, and the test greps that the drawing code uses them.

@@ -7,7 +7,7 @@ Find apps in `MAP.md` (`sin-funding` = Sin Builder, `market-compass` = Market, `
 ## Start and finish
 - First: `git status --short` in the repo you touch. Keep other people's edits; never stash, reset or rewrite history.
 - Grep first (`rg -n`), then read line ranges. Cap command and log output (`… 2>&1 | tail -c 4000`); full logs go to `data/logs/`.
-- Done means verified: run `node scripts/test-all.mjs` (tests, types, lint, raw HTML, secrets, ratchets). Report what ran and its result, and say so when something did not run.
+- Done means verified: run `node scripts/check.mjs` (tests, types, lint, raw HTML, secrets, ratchets). Report what ran and its result, and say so when something did not run.
 - Commit every finished change: `node scripts/release.mjs <folder> "msg" --skip-check <paths from web-apps>`. No AI attribution anywhere.
 - Ask the owner first for deploys, migrations on live data, firewall or block-list changes, and deleting data.
 
@@ -27,3 +27,5 @@ extension permissions, concurrency and cross-repo changes. Weighting: tokens 60 
 
 ## Windows interactive scripts
 Show live progress (%, step, time) in a visible window; write the log to `data/logs/` before it closes; close the window and its child processes when done or failed.
+Never write code containing a backslash (`\n`, regex, Windows paths) through the shell (`node -e`, heredocs, sed): the Bash tool here silently strips
+or turns them into real characters. Use a file editor, or write a `.cjs` script to a file and run it.

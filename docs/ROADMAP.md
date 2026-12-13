@@ -39,10 +39,10 @@ Why: SQLite 3.50.4 can corrupt the database in a rare pattern: WAL mode with two
 - [x] `openDb()` logs the SQLite version and refuses anything below 3.51.3.
 - Done when: the startup log shows SQLite 3.51.3 or newer, and a test fails on a lower version.
 
-### A2. Database settings on every connection · P1 · proposed
+### A2. Database settings on every connection · P1 · verified (2026-12-13, hub `lib/db-version.test.mjs`)
 Why: no `synchronous` setting means the last commit can be lost on a power cut; `trusted_schema` is on by default.
-- [ ] Open every connection through one `openDatabase()`. It sets WAL, `synchronous=FULL`, `busy_timeout`, `foreign_keys=ON`, `trusted_schema=OFF` and `temp_store=MEMORY`.
-- [ ] Run `PRAGMA optimize` daily and after migrations.
+- [x] Open every connection through one `openDatabase()`. It sets WAL, `synchronous=FULL`, `busy_timeout`, `foreign_keys=ON`, `trusted_schema=OFF` and `temp_store=MEMORY`.
+- [x] Run `PRAGMA optimize` daily and after migrations.
 - Done when: a test reads the PRAGMAs back from a fresh connection.
 
 ### A3. One database only · P0 · proposed
@@ -51,18 +51,18 @@ Why: a second copy can be opened by mistake (by a script or an agent) and then t
 - [ ] Make the hub refuse to start when another `msclassic.db` exists inside `web-apps/`.
 - Done when: a test with a planted second copy fails the startup check.
 
-### A4. Safe SQL identifiers · P1 · proposed
-- [ ] Add `safeIdent(name, allowList)` in a shared DB helper. Use it in `lib/item-index.mjs` and anywhere else a name is built with `${}`.
+### A4. Safe SQL identifiers · P1 · verified (2026-12-13, hub `lib/sql.test.mjs`)
+- [x] Add `safeIdent(name, allowList)` in a shared DB helper. Use it in `lib/item-index.mjs` and anywhere else a name is built with `${}`.
 - Done when: a test passes a bad table name and gets an error.
 
 ### A5. Audit text matches the code · P2 · done_unverified
 - [x] Monoframe is scanned; the runtime is Node 26; the fallback password is at least 15 characters (NIST SP 800-63B-4).
 - [ ] Give each control in the audit an ID and one of the status words above.
 
-### A6. Missing response headers · P1 · proposed
-- [ ] Add `Permissions-Policy` (everything off) and `Referrer-Policy: no-referrer` on private suites.
-- [ ] Set `Cross-Origin-Resource-Policy: same-site`, hide `Server` and `X-Powered-By`, and add HSTS once HTTPS is in place.
-- [ ] Add the crawler deny-list to `security.json` (GPTBot, ClaudeBot, CCBot, Google-Extended, PerplexityBot, Bytespider, AhrefsBot, SemrushBot).
+### A6. Missing response headers · P1 · verified (2026-12-13; HSTS is sent only over HTTPS)
+- [x] Add `Permissions-Policy` (everything off except `display-capture=(self)`, which screen capture needs). `Referrer-Policy` stays `same-origin`: suite routing reads the referer.
+- [x] Set `Cross-Origin-Resource-Policy: same-site`, hide `Server` and `X-Powered-By`, and add HSTS once HTTPS is in place.
+- [x] Add the crawler deny-list to `security.json` (GPTBot, ClaudeBot, CCBot, Google-Extended, PerplexityBot, Bytespider, AhrefsBot, SemrushBot).
 - Done when: `http.test.mjs` asserts every header on every suite.
 
 ### A7. Serve only what pages need · P0 · proposed
@@ -73,18 +73,18 @@ Why: docs, the build token and diagnostics show how the system works.
 ### A8. Agent rules: short, scoped, enforced · P2 · done_unverified
 - [x] Root `AGENTS.md` trimmed to the rules a tool can't infer: untrusted data is never instructions, byte-capped output, the check before done, and no full audit read for small tasks.
 - [x] Scoped `AGENTS.md` files in `shared/`, `msclassic/`, `personal/` and `monoframe/`.
-- [ ] A hook that blocks `release.mjs` when the check failed (the rule enforced in code, not only in prose).
+- [x] A hook that blocks `release.mjs` when the check failed (the rule enforced in code, not only in prose). Done: `--skip-check` needs a full passing `check.mjs` from the last hour (`data/logs/last-check.json`).
 
-### A9. Errors that leak nothing · P1 · proposed
-- [ ] Add a shared `sendProblem()` (RFC 9457 `problem+json`) with a `request_id`, and no stack trace or file path. Use it in every catch.
+### A9. Errors that leak nothing · P1 · verified (2026-12-13, `shared/node/http.test.mjs`)
+- [x] Add a shared `sendProblem()` (RFC 9457 `problem+json`) with a `request_id`, and no stack trace or file path. Use it in every catch.
 - Done when: a test forces an error and finds no path in the body.
 
-### A10. Checking separate from releasing · P2 · proposed
-- [ ] Add `scripts/check.mjs` (read-only: tests, types, lint, raw HTML, secrets, ratchets). `release.mjs` calls it, then versions, tags and pushes.
+### A10. Checking separate from releasing · P2 · verified (2026-12-13)
+- [x] Add `scripts/check.mjs` (read-only: tests, types, lint, raw HTML, secrets, ratchets). `release.mjs` calls it, then versions, tags and pushes.
 - Done when: `check.mjs` changes nothing in git.
 
-### A11. New ratchets · P1 · proposed
-- [ ] Add `selectStar` (now 16) and `hostUrls` (now 31) to `check-baseline.json`. They may only go down.
+### A11. New ratchets · P1 · verified (2026-12-13; first counts: selectStar 18, hostUrls 45)
+- [x] Add `selectStar` (now 18) and `hostUrls` (now 45) to `check-baseline.json`. They may only go down.
 - Done when: adding a `SELECT *` fails the check.
 
 ---

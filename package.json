@@ -4,11 +4,11 @@
   "type": "module",
   "description": "Developer tools only (type checking, lint, tests). The apps themselves have no dependencies.",
   "scripts": {
-    "check": "node scripts/test-all.mjs",
+    "check": "node scripts/check.mjs",
     "types": "tsc -p jsconfig.json",
     "lint": "biome lint shared msclassic/apps scripts",
     "format": "biome format --write",
-    "test": "node scripts/test-all.mjs"
+    "test": "node scripts/check.mjs"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.11",

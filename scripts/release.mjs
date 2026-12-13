@@ -31,14 +31,16 @@ const args = process.argv.slice(2);
 const flag = (f) => { const i = args.indexOf(f); if (i < 0) return false; args.splice(i, 1); return true; };
 const level = flag("--major") ? "major" : flag("--minor") ? "minor" : "patch";
 const push = !flag("--no-push");
-const skipCheck = flag("--skip-check");
+// --skip-check only skips a re-run: it needs a full, passing check from the last hour (data/logs/last-check.json)
+const recentPass = (() => { try { const s = JSON.parse(readFileSync(join(import.meta.dirname, "..", "data", "logs", "last-check.json"), "utf8")); return s.ok && Date.now() - Date.parse(s.at) < 3600e3; } catch { return false; } })();
+const skipCheck = flag("--skip-check") && (recentPass || (console.warn("no passing check in the last hour: running it now"), false));
 const [dirArg, message, ...files] = args;
 if (!dirArg || !message) { console.error('usage: node scripts/release.mjs <folder> "message" [--minor|--major] [--no-push] [files...]'); process.exit(2); }
 
 const dir = resolve(dirArg);
-// every release is checked first: tests, types and lint (scripts/test-all.mjs). A failure stops the release.
+// every release is checked first: tests, types and lint (scripts/check.mjs). A failure stops the release.
 if (!skipCheck) {
-  try { execFileSync(process.execPath, [join(import.meta.dirname, "test-all.mjs")], { stdio: "inherit" }); }
+  try { execFileSync(process.execPath, [join(import.meta.dirname, "check.mjs")], { stdio: "inherit" }); }
   catch { console.error("release stopped: the check failed (fix it, or pass --skip-check for an emergency)"); process.exit(1); }
 } else {
   // even an emergency release never ships a key or token

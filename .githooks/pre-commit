@@ -5,6 +5,6 @@
 cd "$(git rev-parse --show-toplevel)" || exit 1
 node scripts/secret-scan.mjs > /dev/null 2>&1 || { echo "commit stopped: a secret was found. Run  node scripts/secret-scan.mjs" >&2; exit 1; }
 [ -n "$RELEASE_CHECKED" ] && exit 0
-node scripts/test-all.mjs > /dev/null 2>&1 && exit 0
+node scripts/check.mjs > /dev/null 2>&1 && exit 0
 echo "commit stopped: the check failed. Run  npm run check  to see why." >&2
 exit 1

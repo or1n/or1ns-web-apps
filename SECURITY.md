@@ -23,7 +23,7 @@ Everything runs on one PC and listens on loopback only, one server per suite:
 - **Database**: one SQLite file with versioned migrations and bound parameters only.
 - **Secrets**: none in the code. `scripts/secret-scan.mjs` runs on every release; `.gitignore` and `scripts/sync.mjs` keep
   personal data (profiles, scans, databases, captures, cookies) out of every repo.
-- **Checks on every release** (`node scripts/test-all.mjs`): tests, type check, lint, raw HTML writes and the secret scan.
+- **Checks on every release** (`node scripts/check.mjs`): tests, type check, lint, raw HTML writes and the secret scan.
   Type errors, lint warnings and raw HTML writes are all 0, and any new one fails the release.
 
 ## Known gaps (planned, see `docs/STACK-AUDIT.md`)

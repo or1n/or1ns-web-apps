@@ -1,5 +1,5 @@
 // Finds keys, tokens and private keys in source files before they reach git (like gitleaks, built in).
-// Used by scripts/test-all.mjs (every check) and scripts/release.mjs (every release, also with --skip-check).
+// Used by scripts/check.mjs (every check) and scripts/release.mjs (every release, also with --skip-check).
 //   node scripts/secret-scan.mjs        -> lists findings, exit 1 when there are any
 // A line can be let through on purpose with the comment  secret-scan:allow
 import { readdirSync, statSync, readFileSync } from "node:fs";
