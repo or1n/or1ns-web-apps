@@ -15,10 +15,9 @@ Thumbs.db
 **/data/prefs.json
 **/data/logs/
 
-# The umbrella repo only links the public-method repos below; personal and work apps live in their own repos, later.
-/work/
+# The umbrella repo only links the public-method repos below; every personal app (planner, resume, invoices, splitter,
+# app-inventory, tray) is its own repo under personal/.
 /personal/
-/dev/
 /tools/
 
 # Old standalone data folder, superseded by apps/hub/data (safe to delete)

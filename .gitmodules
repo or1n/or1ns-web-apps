@@ -5,23 +5,23 @@
 	path = msclassic/apps/hub
 	url = https://github.com/or1n/or1ns-web-msclassic-hub.git
 [submodule "msclassic/apps/sin-funding"]
-	path = msclassic/apps/sin-funding
+	path = msclassic/apps/sin-builder
 	url = https://github.com/or1n/or1ns-web-msclassic-sin-builder.git
 [submodule "msclassic/apps/scroll-lab"]
 	path = msclassic/apps/scroll-lab
 	url = https://github.com/or1n/or1ns-web-msclassic-scroll-lab.git
 [submodule "msclassic/apps/cash-portfolio"]
-	path = msclassic/apps/cash-portfolio
+	path = msclassic/apps/nx-portfolio
 	url = https://github.com/or1n/or1ns-web-msclassic-nx-portfolio.git
 [submodule "msclassic/apps/potions"]
-	path = msclassic/apps/potions
+	path = msclassic/apps/potion-market
 	url = https://github.com/or1n/or1ns-web-msclassic-potions.git
 [submodule "msclassic/apps/tray"]
 	path = msclassic/apps/tray
-	url = https://github.com/or1n/or1ns-web-tray-launcher.git
+	url = https://github.com/or1n/or1ns-web-msclassic-tray.git
 [submodule "msclassic/apps/chrome-extensions/msclassic-market"]
 	path = msclassic/apps/chrome-extensions/msclassic-market
 	url = https://github.com/or1n/or1ns-web-msclassic-market-chromium-extension.git
 [submodule "msclassic/apps/market-compass"]
-	path = msclassic/apps/market-compass
+	path = msclassic/apps/market
 	url = https://github.com/or1n/or1ns-web-msclassic-market.git
