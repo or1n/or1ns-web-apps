@@ -15,7 +15,7 @@
 	url = https://github.com/or1n/or1ns-web-msclassic-nx-portfolio.git
 [submodule "msclassic/apps/potion-market"]
 	path = msclassic/apps/potion-market
-	url = https://github.com/or1n/or1ns-web-msclassic-potions.git
+	url = https://github.com/or1n/or1ns-web-msclassic-potion-market.git
 [submodule "msclassic/apps/tray"]
 	path = msclassic/apps/tray
 	url = https://github.com/or1n/or1ns-web-msclassic-tray.git
