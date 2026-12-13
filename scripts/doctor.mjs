@@ -5,6 +5,7 @@ import { join, dirname, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
 import { homedir } from "node:os";
+import { suiteOrigin, suitePort } from "../shared/node/suites.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const fast = process.argv.includes("--fast");
@@ -26,12 +27,13 @@ if (!fast) {
 
 // 3) servers and endpoints
 const get = async (url) => { try { const r = await fetch(url, { signal: AbortSignal.timeout(4000) }); return { ok: r.ok, status: r.status, json: await r.json().catch(() => null) }; } catch (e) { return { ok: false, status: 0, error: e.message }; } };
-const SERVERS = [["hub", 8770, "/health"], ["potions (in hub)", 8770, "/potions/"], ["nx (in hub)", 8770, "/nx-portfolio/"], ["personal suite", 8780, "/__health"], ["monoframe", 8790, "/__health"]];
-for (const [n, port, p] of SERVERS) { const r = await get(`http://127.0.0.1:${port}${p}`); add("servers", `${n} :${port}`, r.status > 0 && r.status < 500, r.status ? "" : "not running (start it from its tray)"); }
-const HUB = "http://127.0.0.1:8770";
+const SERVERS = [["hub", "msclassic", "/health"], ["hub ready", "msclassic", "/ready"], ["potions (in hub)", "msclassic", "/potions/"], ["nx (in hub)", "msclassic", "/nx-portfolio/"], ["personal suite", "personal", "/__health"], ["monoframe", "monoframe", "/__health"]];
+const up = new Set();
+for (const [n, suite, p] of SERVERS) { const r = await get(suiteOrigin(suite) + p); if (r.status) up.add(suite); add("servers", `${n} :${suitePort(suite)}`, r.status ? r.status < 500 && (p !== "/ready" || r.ok) : null, r.status ? "" : "not running (start it from its tray)"); }
+const HUB = suiteOrigin("msclassic");
 for (const [p, check] of /** @type {[string, ((j: any) => unknown) | null][]} */ ([["/api/inflation", (j) => j && j.best && j.forecast], ["/api/market-calibration", (j) => j && j.priors], ["/api/scan-plan?scope=scrolls", (j) => j && j.total > 0], ["/api/crate-queue", (j) => j && j.crates?.length], ["/api/storage", (j) => j && j.local], ["/robots.txt", null]])) {
   const r = p === "/robots.txt" ? { ok: (await fetch(HUB + p).then((x) => x.text(), () => "")).includes("Disallow"), json: 1 } : await get(HUB + p);
-  add("hub endpoints", p, !!(r.ok && (!check || check(r.json))), r.ok ? "" : "no answer");
+  add("hub endpoints", p, up.has("msclassic") ? !!(r.ok && (!check || check(r.json))) : null, !up.has("msclassic") ? "hub not running: cannot tell" : r.ok ? "" : "no answer");
 }
 
 // 4) data and settings
@@ -42,9 +44,16 @@ try { const sec = JSON.parse(readFileSync(join(ROOT, "shared", "security.json"),
 add("trays", "WinUI tray installed", existsSync(join(local, "Programs", "MSClassicTray", "MSClassicTray.exe")), "run shared/tray/publish.ps1");
 
 // report
+// each check gets a stable id (area-name) and a status: ok, fail, or unknown (could not tell, e.g. a server is off)
+const status = (r) => r.ok === null ? "unknown" : r.ok ? "ok" : "fail";
+const idOf = (r) => `${r.area}:${r.name}`.toLowerCase().replace(/[^a-z0-9:./-]+/g, "-");
+const fails = rows.filter((r) => r.ok === false).length;
+if (process.argv.includes("--json")) {
+  console.log(JSON.stringify({ t: new Date().toISOString(), fails, unknown: rows.filter((r) => r.ok === null).length, checks: rows.map((r) => ({ id: idOf(r), area: r.area, name: r.name, status: status(r), note: r.note })) }, null, 2));
+  process.exit(fails ? 1 : 0);
+}
 const pad = (s, n) => String(s).padEnd(n);
 let area = "";
-for (const r of rows) { if (r.area !== area) { area = r.area; console.log("\n" + area.toUpperCase()); } console.log(`  ${r.ok ? "ok  " : "FAIL"} ${pad(r.name, 58)} ${r.note}`); }
-const fails = rows.filter((r) => !r.ok).length;
+for (const r of rows) { if (r.area !== area) { area = r.area; console.log("\n" + area.toUpperCase()); } console.log(`  ${({ ok: "ok  ", fail: "FAIL", unknown: "??  " })[status(r)]} ${pad(r.name, 58)} ${r.note}`); }
 console.log(`\n${fails ? fails + " problem(s). Each FAIL names the file or server: read only that part (see MAP.md)." : "Everything checks out."}`);
 process.exit(fails ? 1 : 0);
