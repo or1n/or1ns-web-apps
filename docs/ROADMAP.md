@@ -55,9 +55,9 @@ Why: a second copy can be opened by mistake (by a script or an agent) and then t
 - [x] Add `safeIdent(name, allowList)` in a shared DB helper. Use it in `lib/item-index.mjs` and anywhere else a name is built with `${}`.
 - Done when: a test passes a bad table name and gets an error.
 
-### A5. Audit text matches the code · P2 · done_unverified
+### A5. Audit text matches the code · P2 · verified (2026-12-13; 36 controls with IDs SEC, BE, FE, PR in STACK-AUDIT §3)
 - [x] Monoframe is scanned; the runtime is Node 26; the fallback password is at least 15 characters (NIST SP 800-63B-4).
-- [ ] Give each control in the audit an ID and one of the status words above.
+- [x] Give each control in the audit an ID and one of the status words above.
 
 ### A6. Missing response headers · P1 · verified (2026-12-13; HSTS is sent only over HTTPS)
 - [x] Add `Permissions-Policy` (everything off except `display-capture=(self)`, which screen capture needs). `Referrer-Policy` stays `same-origin`: suite routing reads the referer.

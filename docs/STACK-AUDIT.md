@@ -19,7 +19,7 @@ origins; there is a stale second copy of the database; and several API routes re
 
 | Part | Path | Git repo | Suite | Port | Languages and libraries |
 | --- | --- | --- | --- | --- | --- |
-| Root tooling | `web-apps/` (`scripts/`, `biome.json`, `jsconfig.json`) | root | all | – | Node 26 ESM; dev only: TypeScript 5.9 (JSDoc check), Biome 2.6, lit-html 3.3 |
+| Root tooling | `web-apps/` (`scripts/`, `biome.json`, `jsconfig.json`) | root | all | – | Node 26 ESM; dev only: TypeScript 7.0 (JSDoc check), Biome 2.6, lit-html 3.3 |
 | Shared UI and server kit | `shared/` | `shared` | all | – | CSS (tokens, layers), ESM `js/*.mjs`, `node/*.mjs`, vendored lit-html (`vendor/`) |
 | MSClassic Hub | `msclassic/apps/hub` | `hub` | msclassic | 8770 | Node 26 `node:http`, `node:sqlite` (Database), pure-ESM formulas with `*.test.mjs` |
 | Wiki / Data pages | `hub/web` | `hub` | msclassic | 8770 `/hub/` | ESM + lit-html via `shared/js/view.mjs` |
@@ -56,7 +56,7 @@ Legend: ✅ done · ◐ partial · ✗ not started · – not applicable.
 | NX Portfolio | ✅ | ✅ (`/nx-portfolio/` on 8770 only) | ◐ own log | ✅ |
 | Potion Market | ✅ | ✅ (`/potions/` on 8770 only) | ◐ own log | ✅ |
 | Planner, Resume, Invoices, Splitter | ✅ (0 raw writes) | – (personal suite, 8780) | ◐ tray log per server | ✅ |
-| Monoframe | ✅ (0 raw writes, scanned) | – (8790) | ◐ | ✗ not found |
+| Monoframe | ✅ (0 raw writes, scanned) | – (8790) | ◐ | ✅ via suite server |
 | App Inventory | ✅ | – | ◐ | ✅ |
 | Extension | – (no page UI except an in-page panel) | – | ✅ (`/api/ext-log`) | – |
 | Trays, BWatcher | – | – | ✅ `%LOCALAPPDATA%\<Suite>Tray\logs` | – |
@@ -65,36 +65,60 @@ The ratchet (`scripts/check-baseline.json`) now stands at **0 raw HTML writes** 
 
 ## 3. Best-practice check
 
+Every control has an ID and one status word, the same words as `docs/ROADMAP.md`: `verified` (a named test, check or live probe
+proves it), `done_unverified` (code exists, nothing proves it yet), `proposed` (not built; the roadmap step is named),
+`accepted_risk`. Quote the ID (for example SEC-07) in commits, issues and reviews. Checked 2026-12-13.
+
 ### 3.1 Security
 
-| Control | State | Evidence |
-| --- | --- | --- |
-| Bind to loopback | ✅ | hub `HOST = "127.0.0.1"` |
-| CSP | ✅ apps · ✅ extension pages | `shared/node/http.mjs:24` (`default-src 'self'`, `script-src 'self'`); manifest `script-src 'self'; object-src 'none'` |
-| CSP weakness | ◐ | `style-src 'unsafe-inline'` is allowed |
-| Parameterised SQL | ✅ | every value is bound with `?`. The `${}` in SQL strings are only placeholder lists, constant fragments, a clamped `LIMIT` (`Math.min(..., 20000)`), `PRAGMA user_version` with an integer, and table names read from `sqlite_master` (`lib/item-index.mjs:59-64`) |
-| Rate limits | ✅ | token bucket in `shared/node/guard.mjs` (`page 80/240 min`, `api 40/90`, `writeApi 10/20`, block after 5 strikes for 30 min); the host (loopback) is never limited |
-| Scraping protection | ✅ | `robots.txt` that disallows everything, `X-Robots-Tag: noindex, nofollow, noarchive…`, empty user agents refused |
-| Outbound politeness (we scrape others) | ✅ | extension asks hub `/api/pace` per host and backs off on 429; table `rate_limits` records every 429 |
-| No leaked secrets | ✅ | `scripts/secret-scan.mjs` (+ test) runs in `release.mjs`/`sync.mjs` |
-| Write origin check | ◐ | `writeRefusal` blocks cross-site writes, **but** `allowedOrigin` (`hub/server.mjs:66`) accepts writes from `cozy.markets`, `meso.watch`, `meowdb.com`, `kerning.gg`, `msclassicfashion.com`, `henesys.gg`, `g2g.com`, **any** `chrome-extension://` and any `127.0.0.1:<port>`. Script on any of those sites (or any installed extension) can write to the hub |
-| Authentication | ✗ | the hub has no token. Loopback binding is the only barrier |
-| Extension message proxy | ◐ | `background.js:92` relays any `/api/*` path and method from its own content scripts. Pages cannot reach it directly, but content scripts forward page-posted data (`content.js:1842`, meowdb and meso.watch captures) unvalidated |
-| DTOs / input validation | ◐ | JSON bodies are read through a shared helper with size limits, but there is no schema per route; most routes check fields inline |
-| DTOs / output shaping | ✗ in places | `routes-api.mjs:32,38,42` and `lib/db.mjs:278,359` return `SELECT *` rows (every column of `items`, `scans`, `jobs`) |
-| HTML injection | ✅ | lit-html escapes by default; 0 raw writes in every scanned folder, Monoframe included |
+| ID | Control | Status | Evidence |
+| --- | --- | --- | --- |
+| SEC-01 | Bind to loopback | verified | hub `HOST = "127.0.0.1"`; suite servers bind 127.0.0.1 (`shared/node/suite-server.mjs`) |
+| SEC-02 | Content Security Policy | verified | `shared/node/guard.mjs` `csp` (`default-src 'self'`, `script-src 'self'`); extension manifest `script-src 'self'; object-src 'none'` |
+| SEC-03 | Trusted Types | verified | `require-trusted-types-for 'script'` with only the `lit-html` policy; `check.mjs` ratchet `rawHtmlWrites` = 0 |
+| SEC-04 | No inline styles in the CSP | proposed | `style-src 'unsafe-inline'` is still allowed (roadmap B7) |
+| SEC-05 | Parameterised SQL values | verified | every value is bound with `?`; remaining `${}` in SQL are placeholder lists, constant fragments and a clamped `LIMIT` |
+| SEC-06 | Safe SQL identifiers | verified | `hub/lib/sql.mjs` `safeIdent()` with an allow-list from the schema; test `lib/sql.test.mjs` (A4) |
+| SEC-07 | Rate limits | done_unverified | token bucket in `shared/node/guard.mjs` (page 80/240 a minute, api 40/90, writeApi 10/20, 5 strikes = 30 min block); loopback is never limited. No test covers the buckets yet |
+| SEC-08 | Scraper and AI-crawler block | verified | `robots.txt` disallows all, `X-Robots-Tag`, empty user agents refused, 41 blocked agents incl. GPTBot, ClaudeBot, CCBot, Google-Extended, PerplexityBot, Bytespider (A6) |
+| SEC-09 | Outbound politeness | done_unverified | extension asks `/api/pace` per host and backs off on 429; table `rate_limits` records each 429 |
+| SEC-10 | No secrets in git | verified | `scripts/secret-scan.mjs` (+ test) in `check.mjs` and in every release, `--skip-check` included |
+| SEC-11 | Response headers | verified | `Permissions-Policy` all off except `display-capture=(self)`, `Referrer-Policy: same-origin`, `CORP: same-site`, `COOP`, `nosniff`, no `Server`/`X-Powered-By`, HSTS over HTTPS only; live probe 2026-12-13 (A6) |
+| SEC-12 | Serve only page files | verified | `servable()` allow-list in `shared/node/http.mjs`, used by the hub, Potions, Monoframe and the shared file server; live probe: `/data/msclassic.db`, `*.md` and `server.mjs` give 404/403 (A7) |
+| SEC-13 | Development tools local only | verified | `/__build`, `/api/coverage`, `/api/coverage-of`, `/api/scan-plan` answer only on this PC or with `MSC_DEV=1` (A7) |
+| SEC-14 | Errors leak nothing | verified | every 4xx/5xx is RFC 9457 `problem+json` with `request_id` and no stack or path (`shared/node/http.mjs` `problem()`, test `http.test.mjs`, A9) |
+| SEC-15 | Write origin check | done_unverified | `writeRefusal` blocks cross-site writes, **but** `allowedOrigin` (`hub/server.mjs`) still accepts the extension's sites, any `chrome-extension://` and any `127.0.0.1:<port>` (narrowed in B2) |
+| SEC-16 | Authentication | proposed | the hub has no token; loopback binding is the only barrier. Needed before the NAS move (B1 `AUTH_MODE`, B2 ingest token) |
+| SEC-17 | Extension message proxy | proposed | `background.js` relays any `/api/*` path and method from its content scripts; captures are forwarded unvalidated (B2, B6) |
+| SEC-18 | Input validation | done_unverified | bodies go through `shared/node/schema.mjs` with size limits; not every route has a schema yet |
+| SEC-19 | Output DTOs | proposed | 18 `SELECT *` left (ratchet `selectStar`, may only go down); replaced by field groups in B3 |
+| SEC-20 | HTML injection | verified | lit-html escapes by default; ratchet `rawHtmlWrites` = 0 in every folder |
+| SEC-21 | Hard-coded hosts | proposed | 45 loopback URLs left (ratchet `hostUrls`, may only go down); removed in B1 |
 
 ### 3.2 Back end
-- ✅ One Node process serves the MSClassic apps; no npm runtime dependencies (`node:http`, `node:sqlite`).
-- ✅ SQLite in WAL mode with `foreign_keys = ON`, `busy_timeout = 5000` and transactional migrations (`PRAGMA user_version`, 12 steps).
-- ✅ Maths is pure and tested (`formulas/**/*.test.mjs`), apart from the HTTP layer.
-- ◐ Route files are large (`routes-data.mjs` 526 lines, `routes-market.mjs` 500) and have long lines that mix SQL and logic. This is hard for type checks and costly to read.
-- ◐ Potions and NX still run their own servers next to the hub mirror, so there are two code paths.
 
-### 3.3 Front end
-- ✅ One design system (`shared/design/ui.css` bundle, tokens, themes) and one shell (`shared/js/shell.mjs`).
-- ✅ `UI-DATABASE.md` is the single register of parts and options.
-- ◐ Not every app has moved onto the shell parts yet (see §2).
+| ID | Control | Status | Evidence |
+| --- | --- | --- | --- |
+| BE-01 | Runtime | verified | Node 26.15.0 (`.nvmrc`, `engines >=26.15.0`); no npm runtime dependencies (`node:http`, `node:sqlite`) |
+| BE-02 | SQLite without the WAL-reset bug | verified | SQLite 3.54.1; the hub refuses anything below 3.51.3 (test `lib/db-version.test.mjs`, A1) |
+| BE-03 | Settings on every connection | verified | `applyPragmas()`: WAL, `synchronous=FULL`, `busy_timeout=5000`, `foreign_keys`, `trusted_schema=OFF`, `temp_store=MEMORY`; `PRAGMA optimize` after migrations and daily (A2) |
+| BE-04 | One database only | verified | the hub refuses to start when a second `msclassic.db` is inside web-apps (test `lib/db-stray.test.mjs`, A3) |
+| BE-05 | Transactional migrations | verified | `PRAGMA user_version`, each step in a transaction (`lib/db.mjs` `openDb`) |
+| BE-06 | Maths is pure and tested | verified | `formulas/**/*.test.mjs` in `check.mjs` |
+| BE-07 | One server per suite | verified | 8770 MSClassic (Potions and NX mounted, 8765/8766 retired), 8780 Personal, 8790 Monoframe |
+| BE-08 | Small route files | proposed | `routes-data.mjs` 526 lines, `routes-market.mjs` 500, with long lines mixing SQL and logic |
+| BE-09 | Backups proven by a restore test | proposed | roadmap B5 |
+| BE-10 | Health and readiness | done_unverified | `/health` answers `{ ok }` without paths; `/ready` and the doctor JSON come in B4 |
+
+### 3.3 Front end and process
+
+| ID | Control | Status | Evidence |
+| --- | --- | --- | --- |
+| FE-01 | One design system and shell | done_unverified | `shared/design/ui.css` bundle, tokens, themes; `shared/js/shell.mjs` |
+| FE-02 | One register of UI parts | done_unverified | `shared/UI-DATABASE.md` |
+| FE-03 | Every app on the shell parts | proposed | not all apps use them yet (see §2) |
+| PR-01 | Checks before every release | verified | `scripts/check.mjs` (tests, types, lint, raw HTML, `selectStar`, `hostUrls`, secrets); `--skip-check` needs a full pass from the last hour (A8, A10) |
+| PR-02 | Ratchets only go down | verified | `scripts/check-baseline.json`: type errors 0, lint warnings 0, raw HTML writes 0, `selectStar` 18, `hostUrls` 45 (A11) |
 
 ## 4. Page speed and efficiency
 
