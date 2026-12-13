@@ -34,3 +34,6 @@ Thumbs.db
 *.pfx
 id_rsa*
 secrets.json
+
+# Archived outdated items (moved, not deleted)
+/archive/

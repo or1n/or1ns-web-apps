@@ -16,24 +16,26 @@ Run `node scripts/doctor.mjs` first (add `--fast` to skip tests). It lists every
 | Sin damage, upgrade ranking, best build | `hub/formulas/sin/{damage,build,optimize}.mjs` | `sin/*.test.mjs` |
 | inflation, crate curve, buy and sell days, plays | `hub/formulas/inflation.mjs`, `hub/lib/market-inflation.mjs` | `inflation.test.mjs`, `/api/inflation` |
 | which items a scan covers, scan queues | `hub/routes-data.mjs` (`/api/scan-plan`, `/api/crate-queue`) | doctor |
-| extension jobs (history, listings, price lists) | `chrome-extensions/msclassic-market/content.js` (`runJob`) | reload the extension, run from Compass > Data to capture |
+| extension jobs (history, listings, price lists) | `chrome-extensions/msclassic-market/jobs.js` (`runJob`; site code in `site-*.js`) | reload the extension, run from Compass > Data to capture |
 | your settings (theme, header, Sin character) | `hub/lib/prefs-file.mjs` | `/api/prefs`, `/api/storage` |
 | blocks you can arrange | `shared/js/bento-layout.mjs` (`autoBento` is called by `shared/js/shell.mjs`) | `bento-layout.test.mjs` |
 | Math and logic panel | content: `hub/formulas/math/*.mjs`; mechanism: `shared/js/math-logic.mjs` | open the panel at the bottom of the app |
 | tables, steppers, badges, charts, tree table | `shared/design/*.css`, `shared/js/{bento,chart,inputs,tree-table}.mjs` | `shared/UI-DATABASE.md` lists options |
 | security, rate limits, robots | `shared/node/guard.mjs`, `shared/security.json` | `guard.test.mjs` |
 | which apps exist and their suite | `shared/apps.json` | menu in any app |
+| item links in the database (third-party ids, merges, orphans) | `hub/lib/db-audit.mjs`, run `node hub/scripts/db-audit.mjs` (`--fix` backs up first) | `db-audit.test.mjs`, log in `data/logs/` |
+| the hub HTTP API | `hub/routes-*.mjs`, overview in `docs/API.md` | `/ready`, doctor |
 | trays | `shared/tray` (C# program) with settings in `msclassic/apps/tray` and `personal/tray` | `publish.ps1`, logs in `%LOCALAPPDATA%\<Suite>Tray\logs` |
 
 ## Apps and ports
-msclassic: hub 8770 (`/sin-builder/`, `/scroll-lab/`, `/compass/`, `/hub/`), Potion Market 8770/potions/, NX Portfolio 8770/nx-portfolio/ (no own ports). personal: suite 8780 (`/planner/`, `/resume/`, `/invoices/`, `/splitter/`; no own ports).
+msclassic (`msclassic/apps`): hub 8770 (`hub`, wiki `/hub/`), `sin-builder` `/sin-builder/`, `scroll-lab` `/scroll-lab/`, `market` `/compass/`, `potion-market` `/potions/`, `nx-portfolio` `/nx-portfolio/` (no own ports); `buff-watch` (BWatcher, C# WPF); `tray`; `chrome-extensions/msclassic-market`. personal: suite 8780 (`/planner/`, `/resume/`, `/invoices/`, `/splitter/`, `/app-inventory/`; no own ports). monoframe: 8790. Archived items: `archive/<date>/` (ignored by git).
 
 ## When something breaks
 1. `node scripts/doctor.mjs --fast`: syntax and servers.
 2. A FAIL on a server: open its log (`%LOCALAPPDATA%\MSClassicTray\logs\<id>.log` or `PersonalTray`).
 3. A wrong number: find the row above, open only that formula file and its test, add a failing case, fix it.
 4. A page that does not load: browser console; every app takes its maths from `/formulas/...` and its look from `/shared/...`.
-5. Save: `node scripts/sync.mjs "what changed"` (syntax, tests, privacy check, commit, push).
+5. Save: `node scripts/check.mjs`, then `node scripts/release.mjs <folder> "what changed" --skip-check <files relative to web-apps>` (version bump, commit, push).
 
 ## Data page and scanning
 Wiki Data page: `hub/web/data.html`, `hub/web/js/data.mjs` (coverage from `/api/coverage`), scan builder `shared/js/scan-builder.mjs` (plans from `/api/scan-plan`, jobs run by the extension).

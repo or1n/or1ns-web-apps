@@ -20,7 +20,7 @@ Checked on 13 Dec 2026:
 | Runtime is Node 22 | Wrong: it was Node **24.12** (now 26.15.0, see A1). Its bundled SQLite is **3.50.4**, inside the range with the WAL-reset bug (fixed in 3.51.3). **Real; step A1.** |
 | `personal/`, `work/`, `dev/` are not in git | Wrong: each has its own repo and is in the secret scan and `test-all`. |
 | Monoframe is not in the raw-HTML scan | Wrong: it is scanned (`scripts/test-all.mjs`); the audit text was stale (fixed). |
-| Duplicate `msclassic/data/msclassic.db` | Still there (86 KB, last written 4 Dec). Step A3. |
+| Duplicate `msclassic/data/msclassic.db` | Done 2026-12-13: moved to `web-apps/archive/2026-12-13/msclassic/data`. |
 | `SELECT *` in routes and libs | 16 left. Steps A11 and B3. |
 | Table names interpolated in `lib/item-index.mjs` | True (they come from `sqlite_master`). Step A4. |
 | Hard-coded `127.0.0.1:87xx` URLs | 31 left. Step B1. |
