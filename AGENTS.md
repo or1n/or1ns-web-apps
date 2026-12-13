@@ -19,7 +19,7 @@ Find apps in `MAP.md` (`sin-funding` = Sin Builder, `market-compass` = Market, `
 - No new hard-coded `127.0.0.1`/`localhost`/ports: relative URLs in pages, env or config in servers.
 - Data and maths stay on the server. No `SELECT *`; return only declared fields, paged and capped.
 - No secrets in code or in `VITE_*`/`PUBLIC_*` vars; check `.gitignore` before committing.
-- Server code uses Node built-ins only (`node:http`, `node:sqlite`, `node:crypto`).
+- Node 26 (`.nvmrc`; newest LTS, upgrade when a new one lands). Server code uses Node built-ins only (`node:http`, `node:sqlite` `Database`, `node:crypto`).
 
 ## Model choice
 Small model for greps and one-file mechanical edits; standard for one-app features; strongest for auth, SQL schema or migrations, the guard or CSP,

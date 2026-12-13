@@ -11,9 +11,12 @@
     "test": "node scripts/test-all.mjs"
   },
   "devDependencies": {
-    "@biomejs/biome": "^2.6.10",
-    "@types/node": "^22.20.8",
+    "@biomejs/biome": "^2.6.11",
+    "@types/node": "^26.6.12",
     "lit-html": "^3.3.3",
-    "typescript": "^5.9.3"
+    "typescript": "^7.0.2"
+  },
+  "engines": {
+    "node": ">=26.15.0"
   }
 }

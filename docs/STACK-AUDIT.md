@@ -19,9 +19,9 @@ origins; there is a stale second copy of the database; and several API routes re
 
 | Part | Path | Git repo | Suite | Port | Languages and libraries |
 | --- | --- | --- | --- | --- | --- |
-| Root tooling | `web-apps/` (`scripts/`, `biome.json`, `jsconfig.json`) | root | all | – | Node 24 ESM; dev only: TypeScript 5.9 (JSDoc check), Biome 2.6, lit-html 3.3 |
+| Root tooling | `web-apps/` (`scripts/`, `biome.json`, `jsconfig.json`) | root | all | – | Node 26 ESM; dev only: TypeScript 5.9 (JSDoc check), Biome 2.6, lit-html 3.3 |
 | Shared UI and server kit | `shared/` | `shared` | all | – | CSS (tokens, layers), ESM `js/*.mjs`, `node/*.mjs`, vendored lit-html (`vendor/`) |
-| MSClassic Hub | `msclassic/apps/hub` | `hub` | msclassic | 8770 | Node 24 `node:http`, `node:sqlite` (DatabaseSync), pure-ESM formulas with `*.test.mjs` |
+| MSClassic Hub | `msclassic/apps/hub` | `hub` | msclassic | 8770 | Node 26 `node:http`, `node:sqlite` (Database), pure-ESM formulas with `*.test.mjs` |
 | Wiki / Data pages | `hub/web` | `hub` | msclassic | 8770 `/hub/` | ESM + lit-html via `shared/js/view.mjs` |
 | Sin Builder | `msclassic/apps/sin-funding` | `sin-funding` | msclassic | 8770 `/sin-builder/` | ESM, partly lit-html |
 | Scroll Lab | `msclassic/apps/scroll-lab` | `scroll-lab` | msclassic | 8770 `/scroll-lab/` | ESM + lit-html |

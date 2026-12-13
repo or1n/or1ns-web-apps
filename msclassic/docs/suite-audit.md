@@ -3,7 +3,7 @@
 ## What we are built on
 - **No framework and no dependencies.**
   - Browser: plain ES modules.
-  - Servers: Node 22 with the built-in `node:sqlite`.
+  - Servers: Node 26 with the built-in `node:sqlite` (SQLite 3.54.1).
   - Trays: C#/WPF (`shared/tray`), plus one PowerShell tray (`msclassic/apps/tray/tray.ps1`).
 - **Good:** nothing to install and nothing to audit for vulnerabilities, and it starts instantly.
 - **Cost:** every app builds HTML from strings. That accounts for 170 `innerHTML` writes and about 350 manual `esc()` calls, and each missed `esc` is a script-injection bug. Some files are large: `content.js` is 171 KB, `scroll-lab/main.mjs` 101 KB and `sin-funding/main.mjs` 89 KB.
