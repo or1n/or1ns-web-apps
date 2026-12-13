@@ -45,10 +45,10 @@ Why: no `synchronous` setting means the last commit can be lost on a power cut; 
 - [x] Run `PRAGMA optimize` daily and after migrations.
 - Done when: a test reads the PRAGMAs back from a fresh connection.
 
-### A3. One database only · P0 · proposed
+### A3. One database only · P0 · verified (2026-12-13; old file in work-files/archive/msclassic-db-old-2026-12-04, hub `lib/db-stray.test.mjs`)
 Why: a second copy can be opened by mistake (by a script or an agent) and then the data diverges.
-- [ ] Check that nothing references `msclassic/data/msclassic.db`. Archive it outside `web-apps/`; ask first, because it is data.
-- [ ] Make the hub refuse to start when another `msclassic.db` exists inside `web-apps/`.
+- [x] Check that nothing references `msclassic/data/msclassic.db`. Archive it outside `web-apps/`; ask first, because it is data.
+- [x] Make the hub refuse to start when another `msclassic.db` exists inside `web-apps/`.
 - Done when: a test with a planted second copy fails the startup check.
 
 ### A4. Safe SQL identifiers · P1 · verified (2026-12-13, hub `lib/sql.test.mjs`)
@@ -65,9 +65,9 @@ Why: a second copy can be opened by mistake (by a script or an agent) and then t
 - [x] Add the crawler deny-list to `security.json` (GPTBot, ClaudeBot, CCBot, Google-Extended, PerplexityBot, Bytespider, AhrefsBot, SemrushBot).
 - Done when: `http.test.mjs` asserts every header on every suite.
 
-### A7. Serve only what pages need · P0 · proposed
+### A7. Serve only what pages need · P0 · verified (2026-12-13; `servable()` in shared/node/http.mjs, live probes: .db, .md and server code give 404/403)
 Why: docs, the build token and diagnostics show how the system works.
-- [ ] Add a static allow-list per suite. Stop serving `*.md`, `/__build`, `/api/coverage` and `/api/scan-plan` outside development mode.
+- [x] Add a static allow-list per suite. Stop serving `*.md`, `/__build`, `/api/coverage` and `/api/scan-plan` outside development mode.
 - Done when: a test asks for each blocked path and gets 404.
 
 ### A8. Agent rules: short, scoped, enforced · P2 · done_unverified
