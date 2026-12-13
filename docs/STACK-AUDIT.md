@@ -575,7 +575,7 @@ The NAS will be reachable from the internet through the registered domains. From
 **Today:** `items.id` is the cozy.markets id. `game_id` and `meowdb_id` are extra columns. `item_stats` joins by `name_key` and `worn` by `game_id`, so data from meowdb or ClassicRank lands by name or game id, and an item can split (§6.3).
 
 **Target:**
-- **Canonical key: `item_id` = the MapleStory game item id** (for example `1472030`). meowdb, ClassicRank, kerning.gg, maplestory.io and the game itself all use it, and it never changes.
+- **Canonical key: `item_id` = the MapleStory game item id** (for example `1472030`). meowdb, ClassicRank, kerning.gg and the game itself all use it, and it never changes.
 - cozy.markets and meso.watch ids become **source ids** mapped to it.
 - Items that have no game id yet (rare) get a temporary negative id until they are resolved.
 
