@@ -66,7 +66,7 @@ public static partial class AlertRender
         fmt.FormatFlags |= StringFormatFlags.MeasureTrailingSpaces;
 
         // widths (advance), centred like the canvas
-        var widths = runs.Select(r => { if (r.Part == "icon") return r.Px * 1.15f; if (r.Part == "keycap") return KeyW(KeyLabel(r.Text)) / 26f * r.Px + r.Px * 0.15f; using var f = new Font(family, r.Px, Style(r), GraphicsUnit.Pixel); return g.MeasureString(r.Text, f, PointF.Empty, fmt).Width; }).ToList();
+        var widths = runs.Select(r => { if (r.Part == "icon") return r.Px * 1.15f; if (r.Part == "keycap") { var cap = KeyCaps.Get(r.Text); if (cap != null) return cap.Width * KeyCaps.ScaleFor(r.Px, cap.Height) + r.Px * 0.15f; return KeyW(KeyLabel(r.Text)) / 26f * r.Px + r.Px * 0.15f; } using var f = new Font(family, r.Px, Style(r), GraphicsUnit.Pixel); return g.MeasureString(r.Text, f, PointF.Empty, fmt).Width; }).ToList();
         float em = baseFont;
         // layout "stack": the buff's picture on its own row, centred, with the rest centred under it
         var idx = Enumerable.Range(0, runs.Count).ToList();
@@ -113,6 +113,15 @@ public static partial class AlertRender
     /// <summary>The game's key-binding key, drawn at its small real size and scaled up with hard pixels (overlay-render.mjs does the same).</summary>
     private static void DrawKeycap(Graphics g, Run r, float x, float cy)
     {
+        var cap = KeyCaps.Get(r.Text);
+        if (cap != null)
+        {
+            // the game's own key picture, enlarged by a whole number with nearest-neighbour: hard pixels, nothing blurred
+            int sc = KeyCaps.ScaleFor(r.Px, cap.Height); var imode = g.InterpolationMode; var pmode = g.PixelOffsetMode;
+            g.InterpolationMode = InterpolationMode.NearestNeighbor; g.PixelOffsetMode = PixelOffsetMode.Half;
+            g.DrawImage(cap, new RectangleF(MathF.Round(x), MathF.Round(cy - cap.Height * sc / 2f), cap.Width * sc, cap.Height * sc));
+            g.InterpolationMode = imode; g.PixelOffsetMode = pmode; return;
+        }
         string label = KeyLabel(r.Text); int kw = KeyW(label), kh = 26;
         using var bmp = new Bitmap(kw, kh, System.Drawing.Imaging.PixelFormat.Format32bppArgb);
         using (var k = Graphics.FromImage(bmp))
