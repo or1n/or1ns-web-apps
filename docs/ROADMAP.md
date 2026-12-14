@@ -343,7 +343,7 @@ Methods: shared part tests next to the part; `shared/UI-DATABASE.md` lists optio
   - [x] Write each part with lit-html through `view.mjs`, with its options.
   - [x] Add tests for each part's states.
   - [x] Document each in `UI-DATABASE.md`.
-- [ ] Use them in Market, NX and Sin Builder.
+- [x] Use them in Market, NX and Sin Builder.
 - Done when: Market, NX and Sin Builder use them.
 
 ### B9. Formulas on the server · P0 · proposed
