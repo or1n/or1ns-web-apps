@@ -80,7 +80,7 @@ No digit sprites for buff time exist in `UI/*.img`. I searched every UI image fo
 - Templates come from a recording of each buff, one look per second, or from the skill/item icon file until a recording exists.
 - The remaining time comes from learned digit glyphs. These are the difference from the fresh icon, in `MINBOX` (bottom-left 50%) and `SECBOX` (centre 64%), learned per icon size and shared across buffs.
 - The page posts its state to `/api/buffwatch/state`.
-- BWatcher (C# WPF) only does three things: it watches the start key (Raw Input plus `GetAsyncKeyState`), it reads the state and alerts from the hub (`HubClient`, `http://127.0.0.1:8770/`), and it draws the alert overlay (`AlertOverlay`, `AlertRender`). BWatcher itself reads nothing from the screen.
+- BWatcher (C# WinUI 3) only does three things: it watches the start key (Raw Input plus `GetAsyncKeyState`), it reads the state and alerts from the hub (`HubClient`, `http://127.0.0.1:8770/`), and it draws the alert overlay (`AlertOverlay`, `AlertRender`). BWatcher itself reads nothing from the screen.
 
 ### Improvements
 

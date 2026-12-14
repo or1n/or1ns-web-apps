@@ -85,7 +85,7 @@ From `AGENTS.md` (root). They apply to every item, so the items do not repeat th
 | `msclassic/apps/hub` | Hub server (port 8770): `server.mjs`, `routes-*.mjs`, `lib/`, `formulas/`, `web/` (wiki pages), `tools/wz/` (game extractors), `scripts/`, `data/`, `TODO.md` |
 | `msclassic/apps/{market,nx-portfolio,potion-market,scroll-lab,sin-builder}` | MSClassic apps (paths `/compass/`, `/nx-portfolio/`, `/potions/`, `/scroll-lab/`, `/sin-builder/`) |
 | `msclassic/apps/chrome-extensions/msclassic-market` | Chrome extension (`manifest.json`, `background.js`, `jobs.js`, `site-*.js`, `panel.js`, ...) |
-| `msclassic/apps/buff-watch/BWatcher` | C# WPF alert overlay (part of the root repo) |
+| `msclassic/apps/buff-watch/BWatcher` | C# WinUI 3 alert overlay (part of the root repo) |
 | `msclassic/apps/tray`, `personal/tray`, `shared/tray` | Tray settings per suite, and the shared C# tray program |
 | `personal/{planner,resume,invoices,splitter,app-inventory}` | Personal suite apps (port 8780) |
 | `monoframe` | Monoframe (port 8790) |
@@ -801,11 +801,11 @@ Files: `manifest.json` (`matches`, `host_permissions`), `panel.js`, `banner.js`,
 - Acceptance: a shot of the panel on every site the extension supports; no logged-in site data visible.
 
 ### F8. Desktop apps and tools: BWatcher, trays, graph-capture · P2 · proposed
-- [ ] buff-watch (BWatcher, C# WPF; root repo, `msclassic/apps/buff-watch/`): settings window, alert overlay (alert render on a plain background), buff list; no game character name in any frame. Add `msclassic/apps/buff-watch/README.md` if missing (README mentions the hub link: `HubClient`, `AlertOverlay`, `AlertRender`).
+- [ ] buff-watch (BWatcher, C# WinUI 3; root repo, `msclassic/apps/buff-watch/`): settings window, alert overlay (alert render on a plain background), buff list; no game character name in any frame. Add `msclassic/apps/buff-watch/README.md` if missing (README mentions the hub link: `HubClient`, `AlertOverlay`, `AlertRender`).
 - [ ] MSClassic tray (`msclassic/apps/tray`, program in `shared/tray`): tray menu (apps, Theme menu: Match Windows / Dark / Light), status and logs entries.
 - [ ] Personal tray (`personal/tray`): same menu views.
 - [ ] tools/graph-capture (only if E7b = Publish): popup, picker step, a finished run's `_index.json`.
-- [ ] README sections: front end (WPF / native menu), back end (what it calls: hub URL, `/api/buffwatch/state`, `/api/overlay/alert`, `ServerRunner` starting the suite servers).
+- [ ] README sections: front end (WinUI 3 / native menu), back end (what it calls: hub URL, `/api/buffwatch/state`, `/api/overlay/alert`, `ServerRunner` starting the suite servers).
 
 ### F9. Personal apps and Monoframe, plus upkeep · P2 · proposed
 - [ ] personal planner, resume, invoices, splitter, app-inventory (repos under `personal/`, each `docs/screenshots/`): main screens and the main function GIF, demo data only (no real clients, amounts, CV details or app lists with private names).

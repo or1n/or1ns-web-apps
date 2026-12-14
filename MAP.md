@@ -28,7 +28,7 @@ Run `node scripts/doctor.mjs` first (add `--fast` to skip tests). It lists every
 | trays | `shared/tray` (C# program) with settings in `msclassic/apps/tray` and `personal/tray` | `publish.ps1`, logs in `%LOCALAPPDATA%\<Suite>Tray\logs` |
 
 ## Apps and ports
-msclassic (`msclassic/apps`): hub 8770 (`hub`, wiki `/hub/`), `sin-builder` `/sin-builder/`, `scroll-lab` `/scroll-lab/`, `market` `/compass/`, `potion-market` `/potions/`, `nx-portfolio` `/nx-portfolio/` (no own ports); `buff-watch` (BWatcher, C# WPF); `tray`; `chrome-extensions/msclassic-market`. personal: suite 8780 (`/planner/`, `/resume/`, `/invoices/`, `/splitter/`, `/app-inventory/`; no own ports). monoframe: 8790. Archived items: `archive/<date>/` (ignored by git).
+msclassic (`msclassic/apps`): hub 8770 (`hub`, wiki `/hub/`), `sin-builder` `/sin-builder/`, `scroll-lab` `/scroll-lab/`, `market` `/compass/`, `potion-market` `/potions/`, `nx-portfolio` `/nx-portfolio/` (no own ports); `buff-watch` (BWatcher, C# WinUI 3); `tray`; `chrome-extensions/msclassic-market`. personal: suite 8780 (`/planner/`, `/resume/`, `/invoices/`, `/splitter/`, `/app-inventory/`; no own ports). monoframe: 8790. Archived items: `archive/<date>/` (ignored by git).
 
 ## When something breaks
 1. `node scripts/doctor.mjs --fast`: syntax and servers.
