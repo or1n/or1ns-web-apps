@@ -78,7 +78,7 @@ From `AGENTS.md` (root). They apply to every item, so the items do not repeat th
 
 ## Sources, data locations and tools
 
-### Folders (all under `C:/Users/orinm/work-files/web-apps`, called `web-apps/` below)
+### Folders (all under `C:/code/web-apps`, called `web-apps/` below)
 
 | Folder | What lives there |
 |---|---|

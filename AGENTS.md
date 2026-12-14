@@ -25,6 +25,8 @@ Find apps in `MAP.md` (`sin-funding` = Sin Builder, `market-compass` = Market, `
 ## Model choice
 Small model for greps and one-file mechanical edits; standard for one-app features; strongest for auth, SQL schema or migrations, the guard or CSP,
 extension permissions, concurrency and cross-repo changes. Weighting: tokens 60 %, quality 30 %, speed 10 %; prefer a fresh session over a long one.
+Token budget is tight: slower is fine, costlier is not. Use haiku/sonnet subagents for bulk reading, grep before reading, read only the needed
+sections, cap command output (head/tail, log to file), and show a progress table (task, subtask, %) after each step.
 
 ## Windows interactive scripts
 Show live progress (%, step, time) in a visible window; write the log to `data/logs/` before it closes; close the window and its child processes when done or failed.
