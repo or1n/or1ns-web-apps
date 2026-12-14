@@ -66,7 +66,7 @@ public static partial class AlertRender
         fmt.FormatFlags |= StringFormatFlags.MeasureTrailingSpaces;
 
         // widths (advance), centred like the canvas
-        var widths = runs.Select(r => { if (r.Part == "icon") return r.Px * 1.15f; if (r.Part == "keycap") { var cap = KeyCaps.Get(r.Text); if (cap != null) return cap.Width * KeyCaps.ScaleFor(r.Px, cap.Height) + r.Px * 0.15f; return KeyW(KeyLabel(r.Text)) / 26f * r.Px + r.Px * 0.15f; } using var f = new Font(family, r.Px, Style(r), GraphicsUnit.Pixel); return g.MeasureString(r.Text, f, PointF.Empty, fmt).Width; }).ToList();
+        var widths = runs.Select(r => { if (r.Part == "icon") return r.Px * 1.15f; if (r.Part == "keycap" && NoKey(r.Text)) return 0f; if (r.Part == "keycap") { var cap = KeyCaps.Get(r.Text); if (cap != null) return cap.Width * KeyCaps.ScaleFor(r.Px, cap.Height) + r.Px * 0.15f; return KeyW(KeyLabel(r.Text)) / 26f * r.Px + r.Px * 0.15f; } using var f = new Font(family, r.Px, Style(r), GraphicsUnit.Pixel); return g.MeasureString(r.Text, f, PointF.Empty, fmt).Width; }).ToList();
         float em = baseFont;
         // layout "stack": the buff's picture on its own row, centred, with the rest centred under it
         var idx = Enumerable.Range(0, runs.Count).ToList();
@@ -90,7 +90,7 @@ public static partial class AlertRender
                     else { using var ph = new SolidBrush(Color.FromArgb(51, 255, 255, 255)); g.FillRectangle(ph, box); }
                     x = sx + widths[k]; cy = cyy; continue;
                 }
-                if (r.Part == "keycap") { DrawKeycap(g, r, x, cy); x = sx + widths[k]; cy = cyy; continue; }
+                if (r.Part == "keycap") { if (!NoKey(r.Text)) DrawKeycap(g, r, x, cy); x = sx + widths[k]; cy = cyy; continue; }
                 if (!family.IsStyleAvailable(st)) st = FontStyle.Regular;
                 float emH = family.GetEmHeight(st), asc = family.GetCellAscent(st);
                 float tp = cy - r.Px / 2 - (asc - emH) / emH * r.Px;
@@ -108,6 +108,8 @@ public static partial class AlertRender
 
     /// <summary>A keyboard key in the game's key-config look: light key face, darker rim, dark letter.</summary>
     private static readonly Dictionary<string, string> KeyNames = new() { ["PageDown"] = "Pdn", ["PageUp"] = "Pup", ["Home"] = "Hm", ["Insert"] = "Ins", ["Delete"] = "Del", ["Control"] = "Ctrl", ["Escape"] = "ESC", ["Backspace"] = "Bksp", ["CapsLock"] = "Lock", ["ScrollLock"] = "Slk", ["Pause"] = "Brk", ["PrintScreen"] = "Psc", [" "] = "Space", ["ArrowUp"] = "^", ["ArrowDown"] = "v", ["ArrowLeft"] = "<", ["ArrowRight"] = ">" };
+    /// <summary>No key known for this alert (the placeholder "your key"): nothing is drawn, rather than a key that says "your".</summary>
+    private static bool NoKey(string t) => string.IsNullOrEmpty(t) || t == "your key";
     public static string KeyLabel(string k) => KeyNames.TryGetValue(k, out var v) ? v : k.Length == 1 ? k.ToUpperInvariant() : k.Length > 4 ? k[..4] : k;
     private static int KeyW(string label) => Math.Max(26, 8 + label.Length * 7);
     /// <summary>The game's key-binding key, drawn at its small real size and scaled up with hard pixels (overlay-render.mjs does the same).</summary>
