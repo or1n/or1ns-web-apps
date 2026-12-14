@@ -29,8 +29,8 @@ origins; there is a stale second copy of the database; and several API routes re
 | Potion Market | `msclassic/apps/potion-market` | root | msclassic | 8770 `/potions/` only (8765 retired) | ESM, `server.mjs` mounted by the hub |
 | NX Portfolio | `msclassic/apps/nx-portfolio` | root | msclassic | 8770 `/nx-portfolio/` only (8766 retired) | ESM, `server.mjs` mounted by the hub |
 | Chrome extension | `msclassic/apps/chrome-extensions/msclassic-market` | root | msclassic | – | MV3 plain JS (`content.js` 2130 lines, `background.js` 173) |
-| BWatcher (buff overlay) | `msclassic/apps/buff-watch/BWatcher` | root | msclassic | – | C# WPF (.NET), MVVM (`ViewModels/`, `Services/`) |
-| Tray program | `shared/tray` + `msclassic/apps/tray`, `personal/tray`, `monoframe/tray` (configs) | root | per suite | – | C# WPF (`TrayHost.cs`, `ServerRunner.cs`, `NativeMenu.cs`) |
+| BWatcher (buff overlay) | `msclassic/apps/buff-watch/BWatcher` | root | msclassic | – | C# WinUI 3 (.NET), MVVM (`ViewModels/`, `Services/`) |
+| Tray program | `shared/tray` + `msclassic/apps/tray`, `personal/tray`, `monoframe/tray` (configs) | root | per suite | – | C# WinUI 3 (`TrayHost.cs`, `ServerRunner.cs`, `NativeMenu.cs`) |
 | Planner | `personal/planner` | not in git | personal | 8780 | ESM, own server, PWA manifest |
 | Resume, Invoices | `personal/resume`, `personal/invoices` | own repos | personal | 8780 `/resume/`, `/invoices/` | ESM |
 | Splitter | `personal/splitter` | not in git | personal | 8780 `/splitter/` | ESM |
@@ -129,7 +129,7 @@ proves it), `done_unverified` (code exists, nothing proves it yet), `proposed` (
 | Heavy endpoints | `/api/items?limit=20000` with `SELECT *` sends every column for thousands of items. It is the largest payload and is not paged. The DB is 134 MB; the indexes cover item+time and item+price lookups |
 | Extension | `content.js` (2130 lines) is injected at `document_start` on 7 sites and on all of `127.0.0.1/*` and `localhost/*`, so it is parsed on every local app page |
 | Separate servers (8780, 8790; 8765 and 8766 retired 2026-12-12) | Each one is its own cache origin, so the shared CSS and JS download again per port |
-| Trays, BWatcher | Native WPF; small footprint |
+| Trays, BWatcher | Native WinUI 3; small footprint |
 
 ## 5. Token cost to change, push, audit and debug
 
@@ -232,7 +232,7 @@ flowchart LR
   CSJS -->|/api/prefs| HUB[Hub] --> UD[(userdata/MSClassicSuite/hub-user)]
   TRAY[Tray per suite] -->|starts, restarts| SRV[suite servers 8770 8780 8790]
   SRV --> LOGS[%LOCALAPPDATA%/SuiteTray/logs]
-  BW[BWatcher WPF] -->|buff state| HUB
+  BW[BWatcher WinUI 3] -->|buff state| HUB
 ```
 
 ## 8. File and storage reference
