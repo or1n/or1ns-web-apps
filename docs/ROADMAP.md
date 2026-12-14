@@ -153,7 +153,7 @@ Checked on 13 Dec 2026:
 
 | Phase | Items | Open |
 |---|---|---|
-| A | A1 to A11 | A8 is `done_unverified`; the rest are `verified` |
+| A | A1 to A11 | all `verified` |
 | B | B1 to B10 | B1 (2 blocked steps), B2, B3, B4, B5 (1 blocked step), B6, B7, B8, B9, B10 |
 | C | C1 to C11 | all `proposed` |
 | D | D1 to D9 | all `proposed` |
