@@ -25,6 +25,9 @@ Run `node scripts/doctor.mjs` first (add `--fast` to skip tests). It lists every
 | which apps exist and their suite | `shared/apps.json` | menu in any app |
 | item links in the database (third-party ids, merges, orphans) | `hub/lib/db-audit.mjs`, run `node hub/scripts/db-audit.mjs` (`--fix` backs up first) | `db-audit.test.mjs`, log in `data/logs/` |
 | the hub HTTP API | `hub/routes-*.mjs`, overview in `docs/API.md` | `/ready`, doctor |
+| countdown numbers on a buff icon (seconds 59-5, minutes 1-9), reading them | `hub/formulas/countdown.mjs`, templates `hub/data/game/countdown-digits.json`, built by `hub/tools/countdown/build-countdown.mjs` | `countdown.test.mjs`, report `hub/data/logs/countdown-check.json` |
+| which buff an icon is and its shade (game frame, picture, shade 0-15) | `hub/formulas/buff-icons.mjs`, catalog `hub/lib/buff-catalog.mjs` (`/api/buffs/catalog`), page side `hub/web/js/game-looks.mjs` | `buff-icons.test.mjs`, `buff-catalog.test.mjs`, `hub/tools/countdown/check-icons.mjs` |
+| the {key} pictures (red and blue game keys, 1x to 16x) | `hub/tools/keycaps/make-keycaps.mjs` -> `hub/data/sprites/keycaps/`; drawn by `hub/web/overlay-render.mjs` and BWatcher `Services/KeyCaps.cs` | `node hub/tools/keycaps/make-keycaps.mjs` |
 | trays | `shared/tray` (C# program) with settings in `msclassic/apps/tray` and `personal/tray` | `publish.ps1`, logs in `%LOCALAPPDATA%\<Suite>Tray\logs` |
 
 ## Apps and ports
