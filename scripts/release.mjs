@@ -23,6 +23,9 @@ export function retag(html, v) {
 }
 
 
+// true only for a full, passing check (data/logs/last-check.json) less than one hour old
+export function recentPassFile(file, now = Date.now()) { try { const s = JSON.parse(readFileSync(file, "utf8")); return s.ok === true && now - Date.parse(s.at) < 3600e3; } catch { return false; } }
+
 import { pathToFileURL } from "node:url";
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main();
 
@@ -32,7 +35,7 @@ const flag = (f) => { const i = args.indexOf(f); if (i < 0) return false; args.s
 const level = flag("--major") ? "major" : flag("--minor") ? "minor" : "patch";
 const push = !flag("--no-push");
 // --skip-check only skips a re-run: it needs a full, passing check from the last hour (data/logs/last-check.json)
-const recentPass = (() => { try { const s = JSON.parse(readFileSync(join(import.meta.dirname, "..", "data", "logs", "last-check.json"), "utf8")); return s.ok && Date.now() - Date.parse(s.at) < 3600e3; } catch { return false; } })();
+const recentPass = recentPassFile(join(import.meta.dirname, "..", "data", "logs", "last-check.json"));
 const skipCheck = flag("--skip-check") && (recentPass || (console.warn("no passing check in the last hour: running it now"), false));
 const [dirArg, message, ...files] = args;
 if (!dirArg || !message) { console.error('usage: node scripts/release.mjs <folder> "message" [--minor|--major] [--no-push] [files...]'); process.exit(2); }

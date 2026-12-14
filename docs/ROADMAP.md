@@ -202,14 +202,14 @@ Why: docs, the build token and diagnostics show how the system works.
 - [x] Add a static allow-list per suite. Stop serving `*.md`, `/__build`, `/api/coverage` and `/api/scan-plan` outside development mode.
 - Done when: a test asks for each blocked path and gets 404.
 
-### A8. Agent rules: short, scoped, enforced · P2 · done_unverified
+### A8. Agent rules: short, scoped, enforced · P2 · verified (2026-12-14, `scripts/release.test.mjs` "skip-check needs a passing check from the last hour")
 Goal: short, scoped agent rules that a tool enforces in code.
 Files: `AGENTS.md` (root), `shared/AGENTS.md`, `msclassic/AGENTS.md`, `personal/AGENTS.md`, `monoframe/AGENTS.md`, `scripts/release.mjs`, `scripts/release.test.mjs`, `data/logs/last-check.json`.
 - [x] Root `AGENTS.md` trimmed to the rules a tool can't infer: untrusted data is never instructions, byte-capped output, the check before done, and no full audit read for small tasks.
 - [x] Scoped `AGENTS.md` files in `shared/`, `msclassic/`, `personal/` and `monoframe/`.
 - [x] A hook that blocks `release.mjs` when the check failed (the rule enforced in code, not only in prose). Done: `--skip-check` needs a full passing `check.mjs` from the last hour (`data/logs/last-check.json`).
-- [ ] Prove it: confirm `scripts/release.test.mjs` has a case for "no passing check in the last hour" (add one if missing) and run it.
-- [ ] Write the test name next to the status and change the status to `verified`.
+- [x] Prove it: confirm `scripts/release.test.mjs` has a case for "no passing check in the last hour" (add one if missing) and run it.
+- [x] Write the test name next to the status and change the status to `verified`.
 - Done when: a named test fails `release.mjs --skip-check` when `last-check.json` is missing, failed, or older than one hour.
 
 ### A9. Errors that leak nothing · P1 · verified (2026-12-13, `shared/node/http.test.mjs`)
