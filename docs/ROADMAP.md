@@ -285,12 +285,12 @@ Sources: STACK-AUDIT §10.4, §11.4 rules 2 and 4, §13.2 (apps ask only for wha
 Methods: `selectStar` ratchet; `scripts/doctor.mjs` (per-endpoint size); `check.mjs`.
 - [x] `lib/fields.mjs` declared fields and `projectDto()`; every `SELECT *` replaced (ratchet `selectStar` 18 → 0); `scans.raw_file` (a server path) no longer reaches the browser. Test `lib/fields.test.mjs` (2026-12-13). `/api/items?fields=a,b` returns only the asked, declared fields (id always), `&sort=id` orders by item id (2026-12-13); the Wiki icon map and Sin Builder's throwing stars use it. Other callers still get every declared field.
   - [ ] Make the remaining callers ask for `fields=` (Market, NX, Scroll Lab, Potion Market); find them with `rg -n "api/items"`.
-- [ ] Add cursor paging with `limit` ≤ 100 (more on loopback), plus a compact cached search index for instant filtering.
+- [~] Cursor paging (2026-12-15): `shared/node/paging.mjs` (`?limit=&cursor=` -> `{ items, total, next_cursor }`, 100 rows for anyone but this PC, up to 1000-2000 on this PC) is on `/api/market/latest` (14.8 MB, 4.2 s before; now pages of 200 within a 4 MiB budget, newest-file index cached 15 s) and `/api/db/latest` (9.3 MB). Sin Builder's planner and `hubLatestScans` follow the cursor; a full walk returns the same 661 and 679 rows. Still unpaged: `/api/equip` (2.7 MB), `/api/items?limit=20000` (2.4 MB, the NX reader needs all Cash items), `/api/prices/list` (0.6 MB). The compact search index is not built.
   - [ ] Add a shared `paged()` helper (default limit, hard cap, opaque cursor) in `lib/`.
   - [ ] Apply it route by route, starting with `/api/items`, `/api/listings`, `/api/sales`, `/api/hub/items`.
   - [ ] Build the compact search index (id, name, a few fields) cached in memory by item and version.
   - [ ] Searches: minimum query length; blank or wildcard returns nothing.
-- [ ] Add response byte budgets per route, measured first.
+- [~] Measured 2026-12-15 (see the line above). Every response is now counted: `/metrics` has `msc_http_response_bytes_total` and `..._max`, and a response over 8 MiB logs a warning. Budgets (4 MiB here, 256 KiB elsewhere) apply to the two paged routes; `/api/data-gaps` did not answer within 15 s when called with no parameters and needs a look.
   - [ ] Measure each route's size with `doctor.mjs`; record the numbers.
   - [ ] Set a budget per route in a config; fail `doctor.mjs` when exceeded.
 - Done when: `selectStar` is 0 and the DTO tests reject undeclared fields.

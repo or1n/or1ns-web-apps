@@ -37,7 +37,7 @@ export function a11yBasics(dom) {
 
 
 /** Opens a page in the running browser through the DevTools protocol; returns its rendered HTML and the console/exception errors it raised. */
-async function openPage(dbg, url, settleMs = 3000) {
+export async function openPage(dbg, url, settleMs = 3000) {
   const target = await (await fetch(`http://127.0.0.1:${dbg}/json/new?${encodeURIComponent("about:blank")}`, { method: "PUT" })).json();
   const ws = new WebSocket(target.webSocketDebuggerUrl);
   await new Promise((ok, fail) => { ws.onopen = ok; ws.onerror = fail; });
