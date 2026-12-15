@@ -206,11 +206,11 @@ and per-user rules (C1) before anything is reachable from outside, (5) only then
 - [x] G2 Body limit on the gaps route (R5) · hub 1.0.65 (`readBody` default is 20 MiB; lower per route when a limit is known)
 - [x] G3 Docs match the code (R7) · SECURITY.md, shared/AGENTS.md
 - [x] G4 (done 2026-12-15, hub server.mjs, id fnpfhjijmfndeijgpllfjjjoihepbcoi) Pin extension ids: set `MSC_EXTENSION_IDS` at install, default deny when unset (`hub/server.mjs allowedOrigin`). Done when: an unknown `chrome-extension://` origin gets no CORS header (test).
-- [ ] G5 One CSP source in `shared/security.json`; delete the copy in `shared/node/http.mjs`; narrow `connect-src` and `img-src` to named hosts. Done when: one header test covers both servers.
+- [x] G5 (done 2026-12-15: http.mjs reads guard config; test in http.test.mjs; narrowing connect-src/img-src still open, see B7) One CSP source in `shared/security.json`; delete the copy in `shared/node/http.mjs`; narrow `connect-src` and `img-src` to named hosts. Done when: one header test covers both servers.
 - [x] G6 (done 2026-12-15: shared/js/hub-origin.mjs with a meta override and a port-vs-apps.json test; BWatcher reads MSC_HUB_ORIGIN; the extension already reads its manifest) Hub origin injected by the server (`central-store.mjs`, BWatcher `HubClient.cs`, `apps.json`) instead of 8770 in code.
-- [ ] G7 Per-process write token (file in the user data folder) for clients that send no Origin; protects `/api/shutdown`, issue report, `/api/buffwatch/open`.
-- [ ] G8 Extend `jsconfig.json` to the hub, apps and personal servers with a ratchet.
-- [ ] G9 CI pipeline file that runs `node scripts/check.mjs`, secret scan and `npm audit`; self-installing git hooks (`prepare`).
+- [x] G7 (done 2026-12-15: shared/node/write-token.mjs, token file in the user data folder, BWatcher sends it; covers /api/shutdown, /api/buffwatch/open, /api/feedback for Origin-less writes only; it does not stop malware running as you) Per-process write token (file in the user data folder) for clients that send no Origin; protects `/api/shutdown`, issue report, `/api/buffwatch/open`.
+- [~] G8 (second pass `jsconfig.hub.json`, counter hubTypeErrors = 36 in check-baseline.json; fix them to reduce it, then merge into jsconfig.json; personal/ and the other apps are still outside) Extend `jsconfig.json` to the hub, apps and personal servers with a ratchet.
+- [~] G9 (written 2026-12-15: .github/workflows/check.yml, scripts/install-hooks.mjs as `prepare`; not yet run on GitHub: needs the SUBMODULE_TOKEN secret and branch protection set by you) CI pipeline file that runs `node scripts/check.mjs`, secret scan and `npm audit`; self-installing git hooks (`prepare`).
 - [ ] G10 One migration mechanism plus a schema snapshot test (fresh DB equals live schema).
 - [ ] G11 Startup relink/import as a one-shot job with a marker file.
 - [ ] G12 Route table (method, path, schema, limits, handler) shared by suites; generated `docs/API.md` and OpenAPI.
