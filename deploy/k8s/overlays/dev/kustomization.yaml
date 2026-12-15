@@ -1,0 +1,12 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: msc-dev
+resources: [../../base, namespace.yaml]
+images: [{ name: msc-hub, newName: registry.example.invalid/msc/hub, newTag: "0.0.0" }]   # the pipeline writes the real tag here
+patches:
+  - target: { kind: Ingress, name: hub }
+    patch: |-
+      - { op: replace, path: /spec/rules/0/host, value: hub-dev.localhost }
+  - target: { kind: ConfigMap, name: hub-config }
+    patch: |-
+      - { op: replace, path: /data/hubOrigin, value: "http://hub-dev.localhost" }

@@ -1,0 +1,25 @@
+# Pipeline in the shape of a platform's generic pipeline (test, build, scan, SBOM, sign). Replace by the platform's own template when moving there.
+stages: [test, build, scan, sbom, sign]
+variables: { IMAGE: "$CI_REGISTRY_IMAGE/hub:$CI_COMMIT_SHORT_SHA" }
+test:
+  stage: test
+  image: node:26
+  script: [npm ci --ignore-scripts, npm audit --omit=dev --audit-level=high, node scripts/check.mjs]
+build:
+  stage: build
+  image: { name: gcr.io/kaniko-project/executor:debug, entrypoint: [""] }
+  script: [/kaniko/executor --context "$CI_PROJECT_DIR" --dockerfile Containerfile --destination "$IMAGE"]
+scan:
+  stage: scan
+  image: { name: aquasec/trivy:latest, entrypoint: [""] }
+  script: [trivy image --exit-code 1 --severity HIGH,CRITICAL "$IMAGE"]
+sbom:
+  stage: sbom
+  image: { name: anchore/syft:latest, entrypoint: [""] }
+  script: [syft "$IMAGE" -o cyclonedx-json=sbom.json]
+  artifacts: { paths: [sbom.json] }
+sign:
+  stage: sign
+  image: { name: gcr.io/projectsigstore/cosign:latest, entrypoint: [""] }
+  script: [cosign sign --yes "$IMAGE"]   # keyless or with a key from the platform's secret store
+  rules: [{ if: '$CI_COMMIT_BRANCH == "main"' }]

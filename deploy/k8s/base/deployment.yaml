@@ -1,0 +1,34 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: hub, labels: { app: hub } }
+spec:
+  replicas: 1                 # SQLite has one writer; scale out only after the database moves to PostgreSQL (roadmap H5)
+  strategy: { type: Recreate }
+  selector: { matchLabels: { app: hub } }
+  template:
+    metadata: { labels: { app: hub } }
+    spec:
+      automountServiceAccountToken: false
+      securityContext: { runAsNonRoot: true, runAsUser: 1000, runAsGroup: 1000, fsGroup: 1000, seccompProfile: { type: RuntimeDefault } }
+      containers:
+        - name: hub
+          image: msc-hub:dev            # replaced per environment by the overlay (registry/name:tag)
+          ports: [{ name: http, containerPort: 8770 }]
+          env:
+            - { name: PORT, value: "8770" }
+            - { name: SUITE_HOST, value: "0.0.0.0" }
+            - { name: MSC_DATA_ROOT, value: /var/lib/msc }
+            - { name: MSC_HUB_ORIGIN, valueFrom: { configMapKeyRef: { name: hub-config, key: hubOrigin } } }
+          envFrom: [{ secretRef: { name: hub-secrets, optional: true } }]
+          readinessProbe: { httpGet: { path: /__health, port: http }, periodSeconds: 10 }
+          livenessProbe: { httpGet: { path: /__health, port: http }, initialDelaySeconds: 40, periodSeconds: 30 }
+          resources: { requests: { cpu: 100m, memory: 256Mi }, limits: { memory: 768Mi } }
+          securityContext: { allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: { drop: [ALL] } }
+          volumeMounts:
+            - { name: hub-data, mountPath: /app/msclassic/apps/hub/data }
+            - { name: user-data, mountPath: /var/lib/msc }
+            - { name: tmp, mountPath: /tmp }
+      volumes:
+        - { name: hub-data, persistentVolumeClaim: { claimName: hub-data } }
+        - { name: user-data, persistentVolumeClaim: { claimName: user-data } }
+        - { name: tmp, emptyDir: {} }

@@ -209,10 +209,10 @@ and per-user rules (C1) before anything is reachable from outside, (5) only then
 - [x] G5 (done 2026-12-15: http.mjs reads guard config; test in http.test.mjs; narrowing connect-src/img-src still open, see B7) One CSP source in `shared/security.json`; delete the copy in `shared/node/http.mjs`; narrow `connect-src` and `img-src` to named hosts. Done when: one header test covers both servers.
 - [x] G6 (done 2026-12-15: shared/js/hub-origin.mjs with a meta override and a port-vs-apps.json test; BWatcher reads MSC_HUB_ORIGIN; the extension already reads its manifest) Hub origin injected by the server (`central-store.mjs`, BWatcher `HubClient.cs`, `apps.json`) instead of 8770 in code.
 - [x] G7 (done 2026-12-15: shared/node/write-token.mjs, token file in the user data folder, BWatcher sends it; covers /api/shutdown, /api/buffwatch/open, /api/feedback for Origin-less writes only; it does not stop malware running as you) Per-process write token (file in the user data folder) for clients that send no Origin; protects `/api/shutdown`, issue report, `/api/buffwatch/open`.
-- [~] G8 (second pass `jsconfig.hub.json`, counter hubTypeErrors = 36 in check-baseline.json; fix them to reduce it, then merge into jsconfig.json; personal/ and the other apps are still outside) Extend `jsconfig.json` to the hub, apps and personal servers with a ratchet.
+- [x] G8 (done 2026-12-15: the hub server, lib and formulas are in jsconfig.json with 0 errors; personal/, monoframe/ and the other apps are still outside, next step) Extend `jsconfig.json` to the hub, apps and personal servers with a ratchet.
 - [~] G9 (written 2026-12-15: .github/workflows/check.yml, scripts/install-hooks.mjs as `prepare`; not yet run on GitHub: needs the SUBMODULE_TOKEN secret and branch protection set by you) CI pipeline file that runs `node scripts/check.mjs`, secret scan and `npm audit`; self-installing git hooks (`prepare`).
-- [ ] G10 One migration mechanism plus a schema snapshot test (fresh DB equals live schema).
-- [ ] G11 Startup relink/import as a one-shot job with a marker file.
+- [x] G10 (done 2026-12-15, safe form: the idempotent block stays on purpose because the live user_version is unknown to the code; added `lib/db-schema.test.mjs` with `schema.snapshot.txt`, a repeat-open test, and a start-up warning when the stored version is ahead of the list. Merging into numbered migrations is only safe once the live version is known: read it with `PRAGMA user_version` on a copy made by you) One migration mechanism plus a schema snapshot test.
+- [x] G11 (done 2026-12-15: `lib/boot-jobs.mjs`; relink and game-link run when new, after a new hub version, after an hour, or with `MSC_BOOT_JOBS=force`; marker `data/boot-jobs.json`, ignored by git) Startup relink/import as a due-only job with a marker file.
 - [ ] G12 Route table (method, path, schema, limits, handler) shared by suites; generated `docs/API.md` and OpenAPI.
 - [ ] G13 Browser E2E and axe checks for five pages; extension parser unit tests.
 - [ ] G14 Static file ETag by mtime, precompressed assets.
@@ -226,12 +226,12 @@ metrics), but with open source parts on this PC, so work at home and work on the
 
 - [~] H1 Containerfile and compose file for the hub (non-root, read-only filesystem, data in a volume, health check on `/__health`). Files written; started as a plain Node process from a copy with a fresh data folder (2026-12-15: pages, API and health answer, foreign Host gets 421, only the two data folders are written). Not yet built: Docker needs virtualization (SVM Mode) on in the UEFI.
 - [ ] H2 Local Kubernetes (k3d or kind on Docker Desktop) with a namespace per environment (dev, acc, prod) and the hub as a Deployment.
-- [ ] H3 GitOps: Argo CD in that cluster, watching a manifests folder in Git.
-- [ ] H4 Local identity provider (Keycloak container) and OIDC login with the authorization code flow plus PKCE through a server-side session (BFF); ties to C1.
+- [~] H3 (manifests in `deploy/k8s` and `deploy/argocd`, rendered with `kubectl kustomize`, not applied) GitOps: Argo CD in that cluster, watching a manifests folder in Git.
+- [~] H4 (code is C1; `deploy/keycloak/compose.keycloak.yaml` is written; untested against a real Keycloak) Local identity provider (Keycloak container) and OIDC login with the authorization code flow plus PKCE through a server-side session (BFF); ties to C1.
 - [ ] H5 PostgreSQL through the CloudNativePG operator; only after a decision to leave SQLite (see the research doc, section 6).
-- [ ] H6 Secrets: External Secrets or sealed secrets instead of env files; nothing in Git.
+- [~] H6 (`deploy/external-secrets.yaml`, not applied) Secrets: External Secrets or sealed secrets instead of env files; nothing in Git.
 - [~] H7 Observability: `/metrics` (Prometheus text) on every suite server is done (2026-12-15, `shared/node/suite-server.mjs`, tested); Prometheus, Grafana and a log collector are not set up yet (need H2).
-- [ ] H8 Supply chain: Trivy scan, SBOM (Syft), signed images (Cosign) in the pipeline.
+- [~] H8 (`.gitlab-ci.yml` and the GitHub workflow have the steps; not run) Supply chain: Trivy scan, SBOM (Syft), signed images (Cosign) in the pipeline.
 
 ---
 
@@ -384,7 +384,7 @@ Files: `msclassic/apps/hub/lib/sql.mjs` (+ `sql-tx.test.mjs`), ingest code in `r
 
 Order matters: C1 before C2 and C3; C4 before C5's data shape; C9 and C11 last. Write tests first for C1 to C3.
 
-### C1. Shared auth core · P0 · proposed
+### C1. Shared auth core · P0 · core built 2026-12-15, not switched on (see below)
 Goal: one session and CSRF implementation for all three suites.
 Why: STACK-AUDIT §12.5; today there is no login and safety rests on loopback.
 Dependencies: B1 (`AUTH_MODE`), B2 (ingest token), A9 (`sendProblem`).
@@ -397,6 +397,8 @@ Methods: node:test files next to each module; `check.mjs`.
 - [ ] Rotation on login, revocation on logout, idle and absolute timeouts.
 - [ ] Limits through the existing guard strikes (per account as well as per IP).
 - [ ] Wire `AUTH_MODE` (`none-loopback` | `token` | `login`) into each suite's server.
+- Built: `shared/node/auth/` (sessions, csrf, limiter, oidc with PKCE and RS256 id_token checks, `createAuth`), wired into `createSuite` via `shared/security.json` `auth.mode`, tested with a fake provider (`auth.test.mjs`). Off by default: nothing changes on this PC.
+- Not done: persistent sessions (they live in memory and end at restart), switching it on per suite, a login page and an admin screen for the user list, `AUTH_MODE` `token`, per-route allow rules, per-app profiles (C2, C3). The `allow` list in the config is the user list for now.
 - Done when: tests cover the anonymous, wrong-session, CSRF and revoked cases on every write route.
 
 ### C2. MSClassic profiles · P0 · proposed

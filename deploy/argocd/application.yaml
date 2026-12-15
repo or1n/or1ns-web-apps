@@ -1,0 +1,8 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata: { name: msc-hub-dev, namespace: argocd }
+spec:
+  project: default
+  source: { repoURL: https://example.invalid/web-apps.git, targetRevision: main, path: deploy/k8s/overlays/dev }   # set the real repository
+  destination: { server: https://kubernetes.default.svc, namespace: msc-dev }
+  syncPolicy: { automated: { prune: true, selfHeal: true }, syncOptions: [CreateNamespace=false] }

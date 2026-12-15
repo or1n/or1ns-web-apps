@@ -1,0 +1,19 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata: { name: hub }
+spec:
+  rules:
+    - host: hub.localhost      # the overlay sets the real host name
+      http: { paths: [{ path: /, pathType: Prefix, backend: { service: { name: hub, port: { name: http } } } }] }
+---
+# only the ingress controller may reach the hub; the hub may call out to the sites the extension jobs need (443) and DNS
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: { name: hub }
+spec:
+  podSelector: { matchLabels: { app: hub } }
+  policyTypes: [Ingress, Egress]
+  ingress: [{ from: [{ namespaceSelector: { matchLabels: { kubernetes.io/metadata.name: ingress-nginx } } }], ports: [{ port: 8770 }] }]
+  egress:
+    - { ports: [{ port: 53, protocol: UDP }, { port: 53, protocol: TCP }] }
+    - { ports: [{ port: 443 }] }
