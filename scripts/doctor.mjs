@@ -43,6 +43,13 @@ for (const [suite, app] of [["MSClassicSuite", "hub-user"], ["MSClassicSuite", "
 try { const sec = JSON.parse(readFileSync(join(ROOT, "shared", "security.json"), "utf8")); add("security", "shared/security.json", sec.enabled !== false, sec.enabled === false ? "guard is OFF" : "guard on"); } catch { add("security", "shared/security.json", false, "missing or unreadable"); }
 add("trays", "WinUI tray installed", existsSync(join(local, "Programs", "MSClassicTray", "MSClassicTray.exe")), "run shared/tray/publish.ps1");
 
+// 5) backups (B5): a restore check that passed less than 7 days ago
+{
+  const { restoreProof } = await import("../msclassic/apps/hub/lib/backup.mjs");
+  const p = restoreProof(join(ROOT, "msclassic", "apps", "hub", "data", "logs", "restore-check.json"));
+  add("backups", "restore proven in the last 7 days", p.ok, p.days == null ? "no restore check recorded yet (the hub makes one after its first snapshot)" : p.passed ? `${p.days} days old` : "the last restore check FAILED");
+}
+
 // report
 // each check gets a stable id (area-name) and a status: ok, fail, or unknown (could not tell, e.g. a server is off)
 const status = (r) => r.ok === null ? "unknown" : r.ok ? "ok" : "fail";
