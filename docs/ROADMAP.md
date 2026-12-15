@@ -207,7 +207,7 @@ and per-user rules (C1) before anything is reachable from outside, (5) only then
 - [x] G3 Docs match the code (R7) · SECURITY.md, shared/AGENTS.md
 - [x] G4 (done 2026-12-15, hub server.mjs, id fnpfhjijmfndeijgpllfjjjoihepbcoi) Pin extension ids: set `MSC_EXTENSION_IDS` at install, default deny when unset (`hub/server.mjs allowedOrigin`). Done when: an unknown `chrome-extension://` origin gets no CORS header (test).
 - [ ] G5 One CSP source in `shared/security.json`; delete the copy in `shared/node/http.mjs`; narrow `connect-src` and `img-src` to named hosts. Done when: one header test covers both servers.
-- [ ] G6 Hub origin injected by the server (`central-store.mjs`, BWatcher `HubClient.cs`, `apps.json`) instead of 8770 in code.
+- [x] G6 (done 2026-12-15: shared/js/hub-origin.mjs with a meta override and a port-vs-apps.json test; BWatcher reads MSC_HUB_ORIGIN; the extension already reads its manifest) Hub origin injected by the server (`central-store.mjs`, BWatcher `HubClient.cs`, `apps.json`) instead of 8770 in code.
 - [ ] G7 Per-process write token (file in the user data folder) for clients that send no Origin; protects `/api/shutdown`, issue report, `/api/buffwatch/open`.
 - [ ] G8 Extend `jsconfig.json` to the hub, apps and personal servers with a ratchet.
 - [ ] G9 CI pipeline file that runs `node scripts/check.mjs`, secret scan and `npm audit`; self-installing git hooks (`prepare`).
