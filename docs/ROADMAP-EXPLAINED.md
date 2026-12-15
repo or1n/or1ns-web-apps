@@ -13,9 +13,9 @@ Each open item has two sentences: what it is, and what you get. Tell me the ID t
 SQLite stays the database for all your own apps, on purpose (one writer, one file, proven backups, no server to run). The PBA at work will use PostgreSQL because the platform provides it and many people write at once. H5 is closed for home apps.
 
 ## Phase G (from the audit)
-- **G12 Route table (L)**: one list of every API route (method, path, allowed input, size limit, handler) replacing the long chain of `if` checks in the servers. You get automatic API docs, one place for limits and a safer base for a second client.
-- **G13 Browser tests (L)**: a robot opens five pages in a real browser and checks they load, work and pass accessibility rules (axe). It catches broken pages before you see them but needs a browser test tool, which breaks the "no dependencies" rule for dev tooling only.
-- **G14 File cache (S)**: static files get their cache tag from the file's change time instead of reading and hashing every file on each request. It only matters if pages feel slow, so measure first.
+- **G12 Route table (L, under way)**: one list of routes (method, path, size limit, allowed input) that checks requests and writes the API docs automatically. The shared routes and five hub routes are on it; about 100 older routes still need moving, which you can ask me to do in batches.
+- **G13 Browser tests (done)**: `node scripts/e2e.mjs` opens six pages in a real browser on an empty copy of the hub and checks they draw, raise no console errors and pass basic accessibility rules. It already found three real bugs (a crash on a fresh install, an unchecked fetch, a 500 without game data); a full axe audit is a possible follow-up.
+- **G14 File cache (done)**: shared scripts and styles are read, hashed and compressed once per file change instead of on every request. Pages load with less work for the hub.
 - **Wider type check (M, ongoing)**: `jsconfig.wide.json` checks personal, monoframe and every MSClassic app and tool, with 708 errors counted today (about 50 in server and tool files, the rest in page code). Each batch I fix lowers the count, and a folder moves into the strict check when it reaches 0.
 
 ## Phase H (work-platform practice at home)
