@@ -151,7 +151,7 @@
     },
     "/api/items": {
       "get": {
-        "summary": "Items: ?q= name or id, ?category=, ?site_category=, ?sort=name|id, ?fields=a,b, ?limit= (up to 20000).",
+        "summary": "Items: ?q= name or id, ?category=, ?site_category=, ?sort=name|id, ?fields=a,b, ?limit= (up to 20000 on this PC, 100 elsewhere) and ?cursor= (the answer has total and next_cursor).",
         "responses": {
           "200": {
             "description": "OK"

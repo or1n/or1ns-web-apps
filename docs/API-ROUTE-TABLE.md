@@ -7,7 +7,7 @@ Routes not listed here are still plain `if` checks in the servers (see `docs/API
 |---|---|---|---|
 | GET | `/__health` | Is this suite up (ok, pid, uptime). | - |
 | GET | `/api/categories` | Item categories with item counts and the last scan time. | - |
-| GET | `/api/items` | Items: ?q= name or id, ?category=, ?site_category=, ?sort=name|id, ?fields=a,b, ?limit= (up to 20000). | - |
+| GET | `/api/items` | Items: ?q= name or id, ?category=, ?site_category=, ?sort=name|id, ?fields=a,b, ?limit= (up to 20000 on this PC, 100 elsewhere) and ?cursor= (the answer has total and next_cursor). | - |
 | GET | `/api/items/:id(\d+|by)` | One item with its whole record: by hub id, ?game=<game id>, or ?site=&site_id=. | - |
 | GET | `/api/log` | The newest log lines (n, level, src, q). | - |
 | POST | `/api/log` | Page errors and notes from the browser go to the server log (cut to plain fields). | 262144 bytes |
