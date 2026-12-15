@@ -224,7 +224,7 @@ and per-user rules (C1) before anything is reachable from outside, (5) only then
 Goal: build and run these apps the way the Dutch Defence BCP runs apps (container, GitOps, Postgres, OIDC login, secrets outside Git,
 metrics), but with open source parts on this PC, so work at home and work on the PBA share methods. Localhost only until you buy domains.
 
-- [ ] H1 Containerfile and compose file for the hub (non-root, read-only filesystem, data in a volume, health check on `/__health`).
+- [~] H1 Containerfile and compose file for the hub (non-root, read-only filesystem, data in a volume, health check on `/__health`). Files written; started as a plain Node process from a copy with a fresh data folder (2026-12-15: pages, API and health answer, foreign Host gets 421, only the two data folders are written). Not yet built: Docker needs virtualization (SVM Mode) on in the UEFI.
 - [ ] H2 Local Kubernetes (k3d or kind on Docker Desktop) with a namespace per environment (dev, acc, prod) and the hub as a Deployment.
 - [ ] H3 GitOps: Argo CD in that cluster, watching a manifests folder in Git.
 - [ ] H4 Local identity provider (Keycloak container) and OIDC login with the authorization code flow plus PKCE through a server-side session (BFF); ties to C1.
