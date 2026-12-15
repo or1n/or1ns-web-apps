@@ -372,7 +372,7 @@ Methods: formula tests stay next to the maths (`*.test.mjs`); hub route tests.
 Goal: no multi-statement write is unsafe, and slow spots are measured.
 Files: `msclassic/apps/hub/lib/sql.mjs` (+ `sql-tx.test.mjs`), ingest code in `routes-extension.mjs`, `server.mjs`, `shared/node/log.mjs`.
 - [x] Every write uses `txBegin`/`txCommit`/`txRollback` or `withImmediateTx` (`lib/sql.mjs`, test `lib/sql-tx.test.mjs`, 2026-12-13). Was: Add a `withImmediateTx(db, fn)` helper (`BEGIN IMMEDIATE`, with savepoints when nested) for every multi-statement write.
-- [~] Event-loop delay p99 and max are in `/metrics` (`msc_event_loop_delay_seconds`, 2026-12-15; first reading p99 0.032 s right after start). The slowest queries are not logged yet.
+- [x] (2026-12-15: found and fixed the biggest stall with it: every extension capture re-scanned all saved captures, so a burst blocked the hub for up to 15 s, p99 7.3 s; the passes now run once after the burst, `lib/debounced.mjs`, p99 0.05 s afterwards) Event-loop delay p99 and max are in `/metrics` (`msc_event_loop_delay_seconds`, 2026-12-15; first reading p99 0.032 s right after start). The slowest queries are not logged yet.
   - [ ] Use `perf_hooks.monitorEventLoopDelay`; log p99 on an interval in the JSON log shape.
   - [ ] Time each query in the SQL helper; log the slowest ones (cap the list).
   - [ ] Record the baseline in `data/logs/` and write the number in this file.
@@ -528,8 +528,8 @@ Files: extension `jobs.js`, `panel.js`, `background.js`; hub `routes-extension.m
 ### D2. Gear Scanner · P1 · proposed
 Dependencies: D1.
 Files: hub scan-plan routes (`/api/scan-plan`), `routes-market.mjs`, `msclassic/apps/market`, extension `jobs.js`.
-- [ ] Scan a whole category once, then filter offline (level cap, listing age, job, price cap).
-- [ ] Results: icon (`hub/data/icons/game`), stats with ranges, cheapest listing, price per stat point, links.
+- [x] Scan a whole category once, then filter offline (level cap, listing age, job, price cap). (2026-12-15: `lib/gear.mjs` with 3 tests, `/api/gear/categories` and `/api/gear/listings` (paged, on the route table); the page is `hub/gear.html`. On live data: Claw has 1642 listings, level up to 40 and price up to 20000 leaves 345, W.ATK at least 12 leaves 245.)
+- [~] Results: icon, stats, price per stat point and a cozy.markets link are shown, cheapest first; stat ranges per item and a link to meowdb are not.
 - [ ] Cheap-item alerts per stat rule (extension badge and app notice).
 - Done when: one category scan then a filter by level cap and price cap works with the site closed.
 

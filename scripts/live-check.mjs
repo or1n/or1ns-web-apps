@@ -27,7 +27,7 @@ if (health.status === 200) {
   for (const p of ["/api/categories", "/api/items?limit=1", "/api/prices?ids=1", "/api/sources", "/api/buffs", "/api/vitals/state", "/api/log?n=1"]) {
     const r = await get(HUB + p); say(r.status === 200, `hub ${p}`, r.status === 200 ? "" : `status ${r.status}`);
   }
-  for (const p of ["/hub/", "/hub/vitals.html", "/sin-builder/", "/scroll-lab/", "/compass/", "/potions/", "/nx-portfolio/"]) {
+  for (const p of ["/hub/", "/hub/vitals.html", "/hub/gear.html", "/sin-builder/", "/scroll-lab/", "/compass/", "/potions/", "/nx-portfolio/"]) {
     const r = await get(HUB + p); say(r.status === 200 && r.text.length > 500 && /<title>[^<]+<\/title>/i.test(r.text), `page ${p}`, r.status === 200 ? `${r.text.length} bytes` : `status ${r.status}`);
   }
   const evil = await new Promise((ok) => { const u = new URL(HUB); const q = request({ host: u.hostname, port: u.port, path: "/api/log?n=1", headers: { Host: "evil.example" } }, (r) => { r.resume(); ok(r.statusCode); }); q.on("error", () => ok(0)); q.end(); });
