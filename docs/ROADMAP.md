@@ -290,7 +290,7 @@ Methods: `selectStar` ratchet; `scripts/doctor.mjs` (per-endpoint size); `check.
   - [ ] Apply it route by route, starting with `/api/items`, `/api/listings`, `/api/sales`, `/api/hub/items`.
   - [ ] Build the compact search index (id, name, a few fields) cached in memory by item and version.
   - [ ] Searches: minimum query length; blank or wildcard returns nothing.
-- [~] Measured 2026-12-15 (see the line above). Every response is now counted: `/metrics` has `msc_http_response_bytes_total` and `..._max`, and a response over 8 MiB logs a warning. Budgets (4 MiB here, 256 KiB elsewhere) apply to the two paged routes; `/api/data-gaps` did not answer within 15 s when called with no parameters and needs a look.
+- [~] Measured 2026-12-15 (see the line above). Every response is now counted: `/metrics` has `msc_http_response_bytes_total` and `..._max`, and a response over 8 MiB logs a warning. Budgets (4 MiB here, 256 KiB elsewhere) apply to the two paged routes; `/api/data-gaps` timed out once during the measurement (while the hub was busy) and answers in about 1 s when idle: watch it.
   - [ ] Measure each route's size with `doctor.mjs`; record the numbers.
   - [ ] Set a budget per route in a config; fail `doctor.mjs` when exceeded.
 - Done when: `selectStar` is 0 and the DTO tests reject undeclared fields.
