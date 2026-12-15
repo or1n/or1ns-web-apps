@@ -525,13 +525,8 @@ Files: extension `jobs.js`, `panel.js`, `background.js`; hub `routes-extension.m
 - [x] Extension panel toggle "save what I browse" (`passive.js`). (it already existed as "Save prices automatically", pref `autoSave`; the label now says what it does)
 - Done when: a scan of one category stores all listed stats, and the same filter works in the panel and in Sin Builder.
 
-### D2. Gear Scanner · P1 · proposed
-Dependencies: D1.
-Files: hub scan-plan routes (`/api/scan-plan`), `routes-market.mjs`, `msclassic/apps/market`, extension `jobs.js`.
-- [x] Scan a whole category once, then filter offline (level cap, listing age, job, price cap). (2026-12-15: `lib/gear.mjs` with 3 tests, `/api/gear/categories` and `/api/gear/listings` (paged, on the route table); the page is `hub/gear.html`. On live data: Claw has 1642 listings, level up to 40 and price up to 20000 leaves 345, W.ATK at least 12 leaves 245.)
-- [~] Results: icon, stats, price per stat point and a cozy.markets link are shown, cheapest first; stat ranges per item and a link to meowdb are not.
-- [ ] Cheap-item alerts per stat rule (extension badge and app notice).
-- Done when: one category scan then a filter by level cap and price cap works with the site closed.
+### D2. Gear Scanner · removed 2026-12-15
+You decided you do not want it: it dates from before Sin Builder existed and Sin Builder's item picker with the stat filter (D1) covers it. The page, its two routes and its data code were deleted.
 
 ### D3. Sin Workbench · P2 · proposed
 Dependencies: D1.

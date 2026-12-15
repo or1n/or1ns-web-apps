@@ -190,38 +190,6 @@
           }
         }
       }
-    },
-    "/api/gear/categories": {
-      "get": {
-        "summary": "Categories that have scans: items, listings and the newest scan time.",
-        "responses": {
-          "200": {
-            "description": "OK"
-          },
-          "400": {
-            "description": "Bad request (problem+json)"
-          },
-          "413": {
-            "description": "Body too large"
-          }
-        }
-      }
-    },
-    "/api/gear/listings": {
-      "get": {
-        "summary": "Listings from the newest scan of each item, cheapest first (?category=, ?max_level=, ?job=, ?max_price=, ?scanned_days=, ?listed_days=, ?limit=, ?cursor=).",
-        "responses": {
-          "200": {
-            "description": "OK"
-          },
-          "400": {
-            "description": "Bad request (problem+json)"
-          },
-          "413": {
-            "description": "Body too large"
-          }
-        }
-      }
     }
   }
 }
