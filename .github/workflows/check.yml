@@ -18,6 +18,7 @@ jobs:
       - run: npm ci --ignore-scripts
       - run: npm audit --omit=dev --audit-level=high
       - run: node scripts/check.mjs
+      - run: node scripts/e2e.mjs   # six pages in a real browser on an empty data folder
       - if: always()
         uses: actions/upload-artifact@v4
         with: { name: check-log, path: data/logs/check-*.log, if-no-files-found: ignore }
