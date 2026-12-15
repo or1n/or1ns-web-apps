@@ -87,6 +87,18 @@ async function main() {
       console.log(`${problems.length ? "FAIL" : "ok  "} ${page}${problems.length ? "  " + problems.join("; ") : ""}`);
       if (problems.some((p) => !p.startsWith("a11y"))) failed++;   // a11y findings are listed; only broken pages fail the run for now
     }
+    // the Personal and Monoframe suites: their pages on the RUNNING servers (read only: the pages are loaded, nothing is submitted)
+    const cfg = JSON.parse(readFileSync(join(ROOT, "shared", "apps.json"), "utf8"));
+    for (const suite of ["personal", "monoframe"]) {
+      const port = cfg.suites[suite].port;
+      if (!(await fetch(`http://localhost:${port}/__health`).then((r) => r.ok, () => false))) { console.log(`skip ${suite} (not running on ${port})`); continue; }
+      for (const app of cfg.apps.filter((x) => x.suite === suite)) {
+        const u = new URL(app.url), { dom, errors } = await openPage(dbg, `http://localhost:${u.port}${u.pathname}`);
+        const problems = [...errors.map((e) => "console error: " + String(e).replace(/\s+/g, " ").slice(0, 240)), ...(dom.length < 2000 ? [`page looks empty (${dom.length} bytes)`] : []), ...a11yBasics(dom).map((p) => "a11y: " + p)];
+        console.log(`${problems.length ? "FAIL" : "ok  "} ${suite} ${u.pathname}${problems.length ? "  " + problems.join("; ") : ""}`);
+        if (problems.some((p) => !p.startsWith("a11y"))) failed++;
+      }
+    }
     } finally { proc.kill(); }
     const log = await (await fetch(base + "/api/log?level=error&src=browser")).json();
     if (log.lines.length) { failed++; console.log(`FAIL browser errors reached the log (${log.lines.length}):`, log.lines.slice(0, 3).map((l) => l.msg).join(" | ")); }
