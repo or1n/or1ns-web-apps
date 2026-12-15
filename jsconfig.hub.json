@@ -1,0 +1,12 @@
+{
+  "extends": "./jsconfig.json",
+  "include": [
+    "shared/types/*.d.ts",
+    "shared/js/**/*.mjs",
+    "shared/node/**/*.mjs",
+    "scripts/**/*.mjs",
+    "msclassic/apps/hub/*.mjs",
+    "msclassic/apps/hub/lib/**/*.mjs",
+    "msclassic/apps/hub/formulas/**/*.mjs"
+  ]
+}

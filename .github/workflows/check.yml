@@ -1,0 +1,23 @@
+# The same gate as `node scripts/check.mjs` on the PC: tests, types, lint, raw HTML, SELECT *, host URLs, secret scan, ratchets.
+# The umbrella repo holds the apps as private submodules: add a repository secret SUBMODULE_TOKEN (a read-only token for those repos).
+# Pin actions to a full commit SHA when you adopt this (a major tag can move).
+name: check
+on:
+  push: { branches: [main] }
+  pull_request:
+permissions: { contents: read }
+jobs:
+  check:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with: { submodules: recursive, token: "${{ secrets.SUBMODULE_TOKEN }}" }
+      - uses: actions/setup-node@v4
+        with: { node-version-file: .nvmrc, cache: npm }
+      - run: npm ci --ignore-scripts
+      - run: npm audit --omit=dev --audit-level=high
+      - run: node scripts/check.mjs
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: check-log, path: data/logs/check-*.log, if-no-files-found: ignore }
