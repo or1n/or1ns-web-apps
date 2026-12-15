@@ -159,7 +159,7 @@ Checked on 13 Dec 2026:
 | D | D1 to D9 | all `proposed` |
 | E | E1 to E7 | all `proposed` |
 | F | F1 to F9 | all `proposed` |
-| G | G1 to G13 | from the audit of 2026-12-15; G1, G2, G3 done |
+| G | G1 to G14 | from the audit of 2026-12-15; done: G1 to G11; open: G12, G13, G14 and the wider type check (plain-words list: `docs/ROADMAP-EXPLAINED.md`) |
 | H | H1 to H8 | BCP-style stack on this PC first, NAS later |
 
 ---
@@ -228,7 +228,7 @@ metrics), but with open source parts on this PC, so work at home and work on the
 - [ ] H2 Local Kubernetes (k3d or kind on Docker Desktop) with a namespace per environment (dev, acc, prod) and the hub as a Deployment.
 - [~] H3 (manifests in `deploy/k8s` and `deploy/argocd`, rendered with `kubectl kustomize`, not applied) GitOps: Argo CD in that cluster, watching a manifests folder in Git.
 - [~] H4 (code is C1; `deploy/keycloak/compose.keycloak.yaml` is written; untested against a real Keycloak) Local identity provider (Keycloak container) and OIDC login with the authorization code flow plus PKCE through a server-side session (BFF); ties to C1.
-- [ ] H5 PostgreSQL through the CloudNativePG operator; only after a decision to leave SQLite (see the research doc, section 6).
+- [x] H5 PostgreSQL: decided 2026-12-15. SQLite stays the database for every home app, on purpose (one writer, one file, proven backups). PostgreSQL via CloudNativePG is for the PBA at work only; do not move home apps.
 - [~] H6 (`deploy/external-secrets.yaml`, not applied) Secrets: External Secrets or sealed secrets instead of env files; nothing in Git.
 - [~] H7 Observability: `/metrics` (Prometheus text) on every suite server is done (2026-12-15, `shared/node/suite-server.mjs`, tested); Prometheus, Grafana and a log collector are not set up yet (need H2).
 - [~] H8 (`.gitlab-ci.yml` and the GitHub workflow have the steps; not run) Supply chain: Trivy scan, SBOM (Syft), signed images (Cosign) in the pipeline.

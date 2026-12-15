@@ -1,0 +1,54 @@
+{
+  "compilerOptions": {
+    "checkJs": true,
+    "allowJs": true,
+    "noEmit": true,
+    "target": "es2023",
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "lib": [
+      "es2023",
+      "dom",
+      "dom.iterable"
+    ],
+    "types": [
+      "node"
+    ],
+    "strict": false,
+    "noImplicitAny": false,
+    "skipLibCheck": true,
+    "paths": {
+      "/shared/*": [
+        "./shared/*"
+      ],
+      "/formulas/*": [
+        "./msclassic/apps/hub/formulas/*"
+      ]
+    }
+  },
+  "include": [
+    "shared/js/**/*.mjs",
+    "shared/node/**/*.mjs",
+    "scripts/**/*.mjs",
+    "shared/types/*.d.ts",
+    "shared/types/*.d.ts",
+    "personal/**/*.mjs",
+    "personal/**/*.js",
+    "monoframe/**/*.mjs",
+    "monoframe/**/*.js",
+    "msclassic/apps/**/*.mjs",
+    "msclassic/apps/**/*.js"
+  ],
+  "exclude": [
+    "**/node_modules/**",
+    "**/*.test.mjs",
+    "**/archive/**",
+    "**/data/**",
+    "**/dist/**",
+    "**/bin/**",
+    "**/obj/**",
+    "msclassic/apps/chrome-extensions/**",
+    "msclassic/apps/hub/web/vendor/**",
+    "**/vendor/**"
+  ]
+}

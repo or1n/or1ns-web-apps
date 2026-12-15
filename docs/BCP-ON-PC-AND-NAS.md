@@ -68,7 +68,7 @@ metrics) is language-independent, so it transfers to the PBA even though the BCP
 | Backend language for your own apps | keep Node | zero dependencies, 248 tests, working; rewriting costs a lot and gains little |
 | Backend for the PBA | follow the BCP: ASP.NET Core | platform standard; the pipeline, scans and support only cover it |
 | Frontend | keep Lit + lit-html, add TypeScript gradually | same stack for both, static files in NGINX |
-| Database for your apps | stay on SQLite until a second writer or hosting forces Postgres; use a Postgres container only to practise H5 | your data is single-user and file backups are proven; Postgres adds ops cost |
+| Database for your apps | SQLite, deliberately and permanently (decided 2026-12-15); PostgreSQL is only for the PBA at work | your data is single-user and file backups are proven; Postgres adds ops cost for no gain |
 | Database for the PBA | Postgres (CloudNativePG) | multi-user, needed by the platform |
 | Login | OIDC with Keycloak locally | same protocol as work |
 | Orchestration at home | compose first, k3d second | learn the manifests without running a cluster all day |

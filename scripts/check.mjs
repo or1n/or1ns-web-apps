@@ -53,6 +53,10 @@ if (run("types")) {
   const r = spawnSync(bin("tsc"), ["-p", "jsconfig.json"], { cwd: ROOT, encoding: "utf8", shell: process.platform === "win32" });
   log += r.stdout + r.stderr;
   ratchet("typeErrors", (r.stdout.match(/error TS\d+/g) || []).length);
+  // everything else: personal, monoframe and every MSClassic app (browser code and tools). Its count may only go down; move files into jsconfig.json when they reach 0.
+  const w = spawnSync(bin("tsc"), ["-p", "jsconfig.wide.json"], { cwd: ROOT, encoding: "utf8", shell: process.platform === "win32" });
+  log += w.stdout + w.stderr;
+  ratchet("wideTypeErrors", (w.stdout.match(/error TS\d+/g) || []).length);
 }
 
 if (run("lint")) {
