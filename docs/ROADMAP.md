@@ -302,7 +302,7 @@ Files: `shared/node/log.mjs` (+ `log.test.mjs`), `shared/node/http.mjs` (`sendPr
 - [x] One JSON log line shape: `t, level, service, version, src, msg`, requests add `request_id, method, route, status, duration_ms`; secret keys and secret URL query values are redacted before writing (`shared/node/log.mjs`, test `log.test.mjs`, 2026-12-13). Every suite answer carries `X-Request-Id`.
 - [x] Hub `/health` (alive) and `/ready` (database answers, schema version set; 503 if not); schema and uptime only for this PC (2026-12-13).
 - [x] `node scripts/doctor.mjs --json`: every check has an id and `ok`/`fail`/`unknown` (unknown when a server is off); addresses from `shared/apps.json` (2026-12-13).
-- [ ] The error the page shows includes the `request_id` (from the problem+json body or `X-Request-Id`).
+- [x] The error the page shows includes the `request_id` (2026-12-15: `shared/js/hub.mjs` adds `(ref xxxxxxxx)` from the problem+json body or `X-Request-Id`; the same id is in the hub log line).
   - [ ] Add `errorBanner` with `request_id` (B8) and use it where pages catch fetch errors.
   - [ ] Test: force an error, find the same `request_id` in the log line and in the shown error.
 - Done when: every error log line carries a `request_id` that also appears in the error the page shows.
@@ -314,7 +314,7 @@ Dependencies: the off-device copy waits for the NAS move.
 Files: `msclassic/apps/hub/lib/backup.mjs` (+ `backup.test.mjs`), `hub/scripts/test-restore.mjs`, `data/logs/restore-check.json`, `hub/data/backups/`.
 - [x] `VACUUM INTO` snapshot 2 minutes after the hub starts, then daily; the newest 7 kept, hand-made backups never touched (`lib/backup.mjs`, test `lib/backup.test.mjs`).
 - [x] `hub/scripts/test-restore.mjs`: first pass 2026-12-13, 24 tables, 651,463 rows, integrity ok, 0 foreign-key problems, 1.1 s (`data/logs/restore-check.json`). Was: Add `scripts/test-restore.mjs`: restore the latest backup to a temporary file, then run `integrity_check`, `foreign_key_check` and row counts, and record the time taken.
-- [ ] Run `test-restore.mjs` on a schedule (daily, after the snapshot) so a pass less than 7 days old always exists; make `check.mjs` or `doctor.mjs` fail when `restore-check.json` is older than 7 days or failed.
+- [x] (2026-12-15: the hub restore-checks every new snapshot itself and retries hourly while no proof is younger than 7 days, `lib/backup.mjs` `recordRestoreCheck`; `doctor.mjs` fails when the proof is missing, failed or older than 7 days; newest real backup: 35 tables, 751,544 rows, integrity ok) Run `test-restore.mjs` on a schedule (daily, after the snapshot) so a pass less than 7 days old always exists; make `check.mjs` or `doctor.mjs` fail when `restore-check.json` is older than 7 days or failed.
 - [ ] Off-device encrypted copy (NAS Hyper Backup, later Litestream if wanted). **blocked: waits for the NAS move.**
 - Done when: a recorded restore pass less than 7 days old exists.
 
@@ -372,7 +372,7 @@ Methods: formula tests stay next to the maths (`*.test.mjs`); hub route tests.
 Goal: no multi-statement write is unsafe, and slow spots are measured.
 Files: `msclassic/apps/hub/lib/sql.mjs` (+ `sql-tx.test.mjs`), ingest code in `routes-extension.mjs`, `server.mjs`, `shared/node/log.mjs`.
 - [x] Every write uses `txBegin`/`txCommit`/`txRollback` or `withImmediateTx` (`lib/sql.mjs`, test `lib/sql-tx.test.mjs`, 2026-12-13). Was: Add a `withImmediateTx(db, fn)` helper (`BEGIN IMMEDIATE`, with savepoints when nested) for every multi-statement write.
-- [ ] Log event-loop delay p99 and the slowest queries.
+- [~] Event-loop delay p99 and max are in `/metrics` (`msc_event_loop_delay_seconds`, 2026-12-15; first reading p99 0.032 s right after start). The slowest queries are not logged yet.
   - [ ] Use `perf_hooks.monitorEventLoopDelay`; log p99 on an interval in the JSON log shape.
   - [ ] Time each query in the SQL helper; log the slowest ones (cap the list).
   - [ ] Record the baseline in `data/logs/` and write the number in this file.
