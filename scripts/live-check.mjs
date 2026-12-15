@@ -4,6 +4,7 @@
 // listen, and that the tray and BWatcher processes are running. Exit code 1 when something that should work does not.
 import { execFileSync } from "node:child_process";
 import { request } from "node:http";
+import fs from "node:fs";
 
 const HUB = process.env.MSC_HUB_ORIGIN || "http://localhost:8770";
 const results = [];
@@ -34,9 +35,17 @@ if (health.status === 200) {
   const dead = await get(`${HUB}/api/shutdown`); say(dead.status !== 200, "GET /api/shutdown does nothing", `status ${dead.status}`);
 }
 
-for (const [name, port, path] of [["Personal", 8780, "/__health"], ["Monoframe", 8790, "/__health"]]) {
-  const r = await get(`http://localhost:${port}${path}`, 3000);
-  if (r.status === 0) console.log(`skip ${name} (not running on ${port})`); else say(r.status === 200, `${name} ${path}`, r.status === 200 ? "" : `status ${r.status}`);
+// every app in shared/apps.json, on its own suite's port, by the machine name "localhost" (timers.html, the live Buff Watch page, is never opened)
+const apps = JSON.parse(fs.readFileSync(new URL("../shared/apps.json", import.meta.url), "utf8")).apps;
+for (const suite of ["personal", "monoframe"]) {
+  const port = JSON.parse(fs.readFileSync(new URL("../shared/apps.json", import.meta.url), "utf8")).suites[suite].port;
+  const h = await get(`http://localhost:${port}/__health`, 3000);
+  if (h.status === 0) { console.log(`skip ${suite} (not running on ${port})`); continue; }
+  say(h.status === 200, `${suite} /__health`);
+  for (const a of apps.filter((x) => x.suite === suite)) {
+    const u = new URL(a.url); const r = await get(`http://localhost:${u.port}${u.pathname}`);
+    say(r.status === 200 && r.text.length > 500, `${suite} page ${u.pathname}`, r.status === 200 ? `${r.text.length} bytes` : `status ${r.status}`);
+  }
 }
 
 const failed = results.filter((x) => !x).length;
