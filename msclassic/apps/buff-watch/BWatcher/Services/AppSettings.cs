@@ -10,6 +10,8 @@ public sealed class AppSettings
     public string WindowTitle { get; set; } = "MapleStory";
     public bool OverlayOn { get; set; } = true;
     public bool CloseToTray { get; set; } = true;
+    /// <summary>HP, MP and EXP drawn over the game (from the Vitals web page).</summary>
+    public bool VitalsOn { get; set; } = true;
     public bool StartMinimized { get; set; }
     /// <summary>0 = follow Windows, 1 = light, 2 = dark.</summary>
     public int Theme { get; set; }

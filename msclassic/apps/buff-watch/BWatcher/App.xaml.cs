@@ -15,6 +15,7 @@ public partial class App : Application
     private MainWindow? _window;
     private HubClient? _hub;
     private AlertOverlay? _overlay;
+    private VitalsOverlay? _vitals;
 
     public App() => InitializeComponent();
 
@@ -33,9 +34,10 @@ public partial class App : Application
         var settings = AppSettings.Load();
         _hub = new HubClient();
         _overlay = new AlertOverlay();
-        var vm = new MainViewModel(_hub, _overlay, settings);
+        _vitals = new VitalsOverlay();
+        var vm = new MainViewModel(_hub, _overlay, _vitals, settings);
         _window = new MainWindow(vm);
-        _window.Closed += async (_, _) => { _overlay.Dispose(); await _hub.DisposeAsync(); };
+        _window.Closed += async (_, _) => { _overlay.Dispose(); _vitals.Dispose(); await _hub.DisposeAsync(); };
 
         // a second start asks this one to show its window
         var ui = _window.DispatcherQueue;

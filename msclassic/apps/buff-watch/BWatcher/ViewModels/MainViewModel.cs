@@ -58,6 +58,9 @@ public sealed partial class MainViewModel : ObservableObject
     [ObservableProperty] public partial BuffRow? Selected { get; set; }
     [ObservableProperty] public partial string WindowTitle { get; set; } = "MapleStory";
     [ObservableProperty] public partial bool OverlayOn { get; set; }
+    [ObservableProperty] public partial bool VitalsOn { get; set; }
+    private readonly VitalsOverlay _vitals;
+    partial void OnVitalsOnChanged(bool value) { if (_loading) return; _settings.VitalsOn = value; _settings.Save(); _vitals.Enabled = value; }
     [ObservableProperty] public partial bool CloseToTray { get; set; }
     [ObservableProperty] public partial bool StartWithWindows { get; set; }
     [ObservableProperty] public partial string LastAlert { get; set; } = "";
@@ -81,9 +84,10 @@ public sealed partial class MainViewModel : ObservableObject
 
     private bool _loading = true;
 
-    public MainViewModel(HubClient hub, AlertOverlay overlay, AppSettings settings)
+    public MainViewModel(HubClient hub, AlertOverlay overlay, VitalsOverlay vitals, AppSettings settings)
     {
-        _hub = hub; _overlay = overlay; _settings = settings;
+        _hub = hub; _overlay = overlay; _vitals = vitals; _settings = settings;
+        VitalsOn = settings.VitalsOn; vitals.Enabled = VitalsOn;
         _ui = DispatcherQueue.GetForCurrentThread();
         WindowTitle = settings.WindowTitle; OverlayOn = settings.OverlayOn; CloseToTray = settings.CloseToTray;
         StartWithWindows = AppSettings.StartWithWindows;
@@ -229,7 +233,7 @@ public sealed partial class MainViewModel : ObservableObject
 
     partial void OnSelectedChanged(BuffRow? value) => RecordCommand.NotifyCanExecuteChanged();
     partial void OnPageOkChanged(bool value) => RecordCommand.NotifyCanExecuteChanged();
-    partial void OnWindowTitleChanged(string value) { if (_loading) return; _settings.WindowTitle = value.Trim(); _settings.Save(); _overlay.GameTitle = _settings.WindowTitle; _overlay.ResetGame(); }
+    partial void OnWindowTitleChanged(string value) { if (_loading) return; _settings.WindowTitle = value.Trim(); _settings.Save(); _overlay.GameTitle = _settings.WindowTitle; _vitals.GameTitle = _settings.WindowTitle; _vitals.ResetGame(); _overlay.ResetGame(); }
     partial void OnOverlayOnChanged(bool value) { if (_loading) return; _settings.OverlayOn = value; _settings.Save(); _overlay.Enabled = value; }
     partial void OnCloseToTrayChanged(bool value) { if (_loading) return; _settings.CloseToTray = value; _settings.Save(); }
     partial void OnStartWithWindowsChanged(bool value) { if (!_loading) AppSettings.StartWithWindows = value; }
