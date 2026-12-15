@@ -148,6 +148,48 @@
           }
         }
       }
+    },
+    "/api/items": {
+      "get": {
+        "summary": "Items: ?q= name or id, ?category=, ?site_category=, ?sort=name|id, ?fields=a,b, ?limit= (up to 20000).",
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad request (problem+json)"
+          },
+          "413": {
+            "description": "Body too large"
+          }
+        }
+      }
+    },
+    "/api/items/{id}(\\d+|by)": {
+      "get": {
+        "summary": "One item with its whole record: by hub id, ?game=<game id>, or ?site=&site_id=.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad request (problem+json)"
+          },
+          "413": {
+            "description": "Body too large"
+          }
+        }
+      }
     }
   }
 }
