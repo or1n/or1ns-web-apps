@@ -23,6 +23,9 @@
       ],
       "/formulas/*": [
         "./msclassic/apps/hub/formulas/*"
+      ],
+      "/hub/*": [
+        "./msclassic/apps/hub/web/*"
       ]
     }
   },
