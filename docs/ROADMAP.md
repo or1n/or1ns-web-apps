@@ -205,7 +205,7 @@ and per-user rules (C1) before anything is reachable from outside, (5) only then
 - [x] G1 Host-name check for loopback clients (R1) · guard `hostAllowed`, test in `shared/node/guard.test.mjs`, shared 1.0.55
 - [x] G2 Body limit on the gaps route (R5) · hub 1.0.65 (`readBody` default is 20 MiB; lower per route when a limit is known)
 - [x] G3 Docs match the code (R7) · SECURITY.md, shared/AGENTS.md
-- [ ] G4 Pin extension ids: set `MSC_EXTENSION_IDS` at install, default deny when unset (`hub/server.mjs allowedOrigin`). Done when: an unknown `chrome-extension://` origin gets no CORS header (test).
+- [x] G4 (done 2026-12-15, hub server.mjs, id fnpfhjijmfndeijgpllfjjjoihepbcoi) Pin extension ids: set `MSC_EXTENSION_IDS` at install, default deny when unset (`hub/server.mjs allowedOrigin`). Done when: an unknown `chrome-extension://` origin gets no CORS header (test).
 - [ ] G5 One CSP source in `shared/security.json`; delete the copy in `shared/node/http.mjs`; narrow `connect-src` and `img-src` to named hosts. Done when: one header test covers both servers.
 - [ ] G6 Hub origin injected by the server (`central-store.mjs`, BWatcher `HubClient.cs`, `apps.json`) instead of 8770 in code.
 - [ ] G7 Per-process write token (file in the user data folder) for clients that send no Origin; protects `/api/shutdown`, issue report, `/api/buffwatch/open`.
