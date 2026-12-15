@@ -29,7 +29,11 @@
   "include": [
     "shared/js/**/*.mjs",
     "shared/node/**/*.mjs",
-    "scripts/**/*.mjs"
+    "scripts/**/*.mjs",
+    "shared/types/*.d.ts",
+    "msclassic/apps/hub/*.mjs",
+    "msclassic/apps/hub/lib/**/*.mjs",
+    "msclassic/apps/hub/formulas/**/*.mjs"
   ],
   "exclude": [
     "**/node_modules/**",
