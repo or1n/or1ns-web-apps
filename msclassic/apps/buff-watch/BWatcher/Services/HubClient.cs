@@ -84,12 +84,33 @@ public sealed class HubClient : IAsyncDisposable
         catch (JsonException) { /* a malformed event is skipped */ }
     }
 
+    /// <summary>The hub's local write token (file written by the hub in the user data folder); empty when it is not there yet.</summary>
+    private static string WriteToken()
+    {
+        try
+        {
+            var root = Environment.GetEnvironmentVariable("MSC_DATA_ROOT");
+            foreach (var f in root is { Length: > 0 } ? new[] { Path.Combine(root, "write-token") } : TokenCandidates()) if (File.Exists(f)) return File.ReadAllText(f).Trim();
+        }
+        catch (IOException) { }
+        return "";
+    }
+
+    private static IEnumerable<string> TokenCandidates()
+    {
+        // default data root: the "userdata" folder next to the web-apps folder; walk up from the program to find it
+        for (var d = new DirectoryInfo(AppContext.BaseDirectory); d is not null; d = d.Parent)
+            yield return Path.Combine(d.FullName, "userdata", "write-token");
+    }
+
     public async Task<bool> PostAsync(string path, string json)
     {
         try
         {
             using var content = new StringContent(json, Encoding.UTF8, "application/json");
-            using var r = await _http.PostAsync(path, content, _cts.Token).ConfigureAwait(false);
+            using var req = new HttpRequestMessage(HttpMethod.Post, path) { Content = content };
+            if (WriteToken() is { Length: > 0 } tok) req.Headers.TryAddWithoutValidation("X-MSC-Token", tok);
+            using var r = await _http.SendAsync(req, _cts.Token).ConfigureAwait(false);
             return r.IsSuccessStatusCode;
         }
         catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException) { return false; }
