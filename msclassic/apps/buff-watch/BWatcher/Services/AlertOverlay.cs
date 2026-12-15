@@ -240,16 +240,16 @@ internal static class Icons
     {
         try
         {
-            using var doc = System.Text.Json.JsonDocument.Parse(await Http.GetStringAsync("http://127.0.0.1:8770/data/reference/skills-catalog.json"));
+            using var doc = System.Text.Json.JsonDocument.Parse(await Http.GetStringAsync(HubClient.Origin + "/data/reference/skills-catalog.json"));
             foreach (var sk in doc.RootElement.GetProperty("skills").EnumerateArray())
-                if (sk.TryGetProperty("icon_url", out var u) && u.GetString() is { Length: > 0 } url) Get("http://127.0.0.1:8770/api/icon?src=" + Uri.EscapeDataString(url));
+                if (sk.TryGetProperty("icon_url", out var u) && u.GetString() is { Length: > 0 } url) Get(HubClient.Origin + "/api/icon?src=" + Uri.EscapeDataString(url));
         }
         catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or System.Text.Json.JsonException or KeyNotFoundException or InvalidOperationException) { }
     }
     public static void Warm(IEnumerable<string?> srcs) { foreach (var s in srcs) if (!string.IsNullOrEmpty(s)) _ = Task.Run(() => Get(s)); }
     public static System.Drawing.Image? Get(string? src)
     {
-        if (src is not null && src.StartsWith('/')) src = "http://127.0.0.1:8770" + src;
+        if (src is not null && src.StartsWith('/')) src = HubClient.Origin + src;
         if (string.IsNullOrEmpty(src)) return null;
         lock (Cache) if (Cache.TryGetValue(src, out var hit)) return hit;
         System.Drawing.Image? img = null;
@@ -260,7 +260,7 @@ internal static class Icons
             var file = src.StartsWith("data:", StringComparison.Ordinal) ? null : Path.Combine(Dir, Convert.ToHexString(System.Security.Cryptography.SHA1.HashData(System.Text.Encoding.UTF8.GetBytes(src)))[..16] + ".png");
             if (src.StartsWith("data:", StringComparison.Ordinal)) bytes = Convert.FromBase64String(src[(src.IndexOf(',') + 1)..]);
             else if (file is not null && File.Exists(file)) bytes = File.ReadAllBytes(file);
-            else if (src.StartsWith("https://", StringComparison.Ordinal) || src.StartsWith("http://127.0.0.1:", StringComparison.Ordinal)) { bytes = Http.GetByteArrayAsync(new Uri(src)).GetAwaiter().GetResult(); try { Directory.CreateDirectory(Dir); File.WriteAllBytes(file!, bytes); } catch (IOException) { } catch (UnauthorizedAccessException) { } }
+            else if (src.StartsWith("https://", StringComparison.Ordinal) || src.StartsWith(HubClient.Origin, StringComparison.Ordinal)) { bytes = Http.GetByteArrayAsync(new Uri(src)).GetAwaiter().GetResult(); try { Directory.CreateDirectory(Dir); File.WriteAllBytes(file!, bytes); } catch (IOException) { } catch (UnauthorizedAccessException) { } }
             else return null;
             using var ms = new MemoryStream(bytes); using var tmp = System.Drawing.Image.FromStream(ms); img = new System.Drawing.Bitmap(tmp);
         }

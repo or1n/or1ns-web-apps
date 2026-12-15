@@ -10,7 +10,10 @@ namespace BWatcher.Services;
 /// </summary>
 public sealed class HubClient : IAsyncDisposable
 {
-    public static readonly Uri Base = new("http://127.0.0.1:8770/");
+    /// <summary>Where the hub is. MSC_HUB_ORIGIN overrides it (a domain or another port later); the default is this PC.</summary>
+    public static readonly Uri Base = new((Environment.GetEnvironmentVariable("MSC_HUB_ORIGIN") ?? "http://127.0.0.1:8770").TrimEnd('/') + "/");
+    /// <summary>Base without the trailing slash, for building address strings.</summary>
+    public static string Origin => Base.GetLeftPart(UriPartial.Authority);
     private readonly HttpClient _http = new() { BaseAddress = Base, Timeout = TimeSpan.FromSeconds(3) };
     private readonly HttpClient _stream = new() { BaseAddress = Base, Timeout = Timeout.InfiniteTimeSpan };
     private readonly CancellationTokenSource _cts = new();

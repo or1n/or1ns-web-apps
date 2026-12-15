@@ -96,7 +96,7 @@ public sealed partial class MainViewModel : ObservableObject
         _overlay.GameTitle = WindowTitle; _overlay.Enabled = OverlayOn;
         _loading = false;
 
-        hub.Connected += on => _ui.TryEnqueue(() => { HubOk = on; HubText = on ? "Connected · 127.0.0.1:8770" : "Not running: start the MSClassic tray"; if (on) { _ = LoadDesignAsync(); _ = Task.Run(Services.Icons.WarmAllSkillsAsync); } });
+        hub.Connected += on => _ui.TryEnqueue(() => { HubOk = on; HubText = on ? "Connected · " + HubClient.Base.Authority : "Not running: start the MSClassic tray"; if (on) { _ = LoadDesignAsync(); _ = Task.Run(Services.Icons.WarmAllSkillsAsync); } });
         hub.State += s => _ui.TryEnqueue(() => Apply(s));
         hub.Arm += a => _ui.TryEnqueue(() => ApplyArm(a));
         hub.Design += d => _overlay.SetDesign(d);
@@ -131,7 +131,7 @@ public sealed partial class MainViewModel : ObservableObject
         if (!s.Sharing) SetupMessage = "The Buff Watch page is open. Press \"Share the MapleStory window\" there.";
         Count = s.Count ?? "";
 
-        if (s.Buffs is { } bl) Services.Icons.Warm(bl.Select(b => string.IsNullOrEmpty(b.Icon) || b.Icon.StartsWith("data:") ? b.Icon : "http://127.0.0.1:8770/api/icon?src=" + Uri.EscapeDataString(b.Icon)));
+        if (s.Buffs is { } bl) Services.Icons.Warm(bl.Select(b => string.IsNullOrEmpty(b.Icon) || b.Icon.StartsWith("data:") ? b.Icon : Services.HubClient.Origin + "/api/icon?src=" + Uri.EscapeDataString(b.Icon)));
         _key = s.Cfg?.Key ?? "";
         _overlay.Key = _key switch { "" => "your key", " " => "Space", _ => _key };
         _recSecs = s.Cfg?.Secs ?? 0;
