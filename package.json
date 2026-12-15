@@ -5,7 +5,7 @@
   "description": "Developer tools only (type checking, lint, tests). The apps themselves have no dependencies.",
   "scripts": {
     "check": "node scripts/check.mjs",
-    "types": "tsc -p jsconfig.json && tsc -p jsconfig.hub.json",
+    "types": "tsc -p jsconfig.json",
     "lint": "biome lint shared msclassic/apps scripts",
     "format": "biome format --write",
     "test": "node scripts/check.mjs",

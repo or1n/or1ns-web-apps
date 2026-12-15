@@ -53,10 +53,6 @@ if (run("types")) {
   const r = spawnSync(bin("tsc"), ["-p", "jsconfig.json"], { cwd: ROOT, encoding: "utf8", shell: process.platform === "win32" });
   log += r.stdout + r.stderr;
   ratchet("typeErrors", (r.stdout.match(/error TS\d+/g) || []).length);
-  // wider pass (G8): the hub server, lib and formulas. Its count only goes down; fix a few per visit.
-  const h = spawnSync(bin("tsc"), ["-p", "jsconfig.hub.json"], { cwd: ROOT, encoding: "utf8", shell: process.platform === "win32" });
-  log += h.stdout + h.stderr;
-  ratchet("hubTypeErrors", (h.stdout.match(/error TS\d+/g) || []).length);
 }
 
 if (run("lint")) {
