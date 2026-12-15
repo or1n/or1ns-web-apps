@@ -1,0 +1,26 @@
+# Run the hub the way a platform would: read-only image, non-root, data in named volumes, health check, loopback-only port.
+# It uses port 8771 on this PC so it never touches the live hub on 8770.   Start:  docker compose up --build   Open: http://localhost:8771/hub/
+services:
+  hub:
+    build:
+      context: .
+      dockerfile: Containerfile
+    image: msc-hub:dev
+    ports:
+      - "127.0.0.1:8771:8770"
+    environment:
+      PORT: "8770"
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    volumes:
+      - hub-data:/app/msclassic/apps/hub/data
+      - user-data:/var/lib/msc
+    restart: unless-stopped
+
+volumes:
+  hub-data:
+  user-data:
