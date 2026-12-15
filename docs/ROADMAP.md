@@ -519,9 +519,9 @@ Files: extension `jobs.js`, `panel.js`, `background.js`; hub `routes-extension.m
 - [ ] Extension shows "updating, retry in a minute" with a one-click reload when a job kind is unknown.
 - [ ] Every scan stores the notable stats (W.ATK, LUK, DEX, STR, crit rate and damage, W.DEF, accuracy, avoid, slots) with the item's range.
   - [ ] Add the columns/rows in the schema (through the C4 shapes when ready); add the parser in the site code; add a fixture test.
-- [ ] Multi-stat filter builder (stat, operator, value; AND/OR), saved filters, sort by price per stat point; one shared part for the extension panel and Sin Builder.
-  - [ ] Build the part in `shared/js`, list it in `UI-DATABASE.md`, test it.
-  - [ ] Use it in the panel and in Sin Builder.
+- [~] Multi-stat filter builder (stat, operator, value; AND/OR), saved filters, price per stat point.
+  - [x] Built (2026-12-15): `shared/js/stat-filter.mjs` (maths, 5 tests) and `stat-filter-view.mjs` (the part), listed in `UI-DATABASE.md`.
+  - [~] In Sin Builder: used inside the item picker ("Items to scan"); checked live in a browser: 267 items, W.ATK at least 10 leaves 26, a price-per-W.ATK column appears, a saved filter is kept, Clear restores all 267. Not yet in the extension panel or the Market app.
 - [ ] Extension panel toggle "save what I browse" (`passive.js`).
 - Done when: a scan of one category stores all listed stats, and the same filter works in the panel and in Sin Builder.
 
