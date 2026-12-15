@@ -153,76 +153,85 @@ Checked on 13 Dec 2026:
 
 | Phase | Items | Open |
 |---|---|---|
-| A | A1 to A11 | all `verified` |
+| A | A1 to A11 | done and removed from this file |
 | B | B1 to B10 | B1 (2 blocked steps), B2, B3, B4, B5 (1 blocked step), B6, B7, B8, B9, B10 |
 | C | C1 to C11 | all `proposed` |
 | D | D1 to D9 | all `proposed` |
 | E | E1 to E7 | all `proposed` |
 | F | F1 to F9 | all `proposed` |
+| G | G1 to G13 | from the audit of 2026-12-15; G1, G2, G3 done |
+| H | H1 to H8 | BCP-style stack on this PC first, NAS later |
 
 ---
 
-## Phase A: quick wins (hours each, mostly one file)
+## Phase A: quick wins (all verified, bodies removed 2026-12-15)
 
-### A1. SQLite without the WAL-reset bug · P0 · verified (2026-12-13, hub `lib/db-version.test.mjs`)
-Why: SQLite 3.50.4 can corrupt the database in a rare pattern: WAL mode with two connections writing and checkpointing. The hub opens more than one connection.
-- [x] Node 26.15.0 LTS bundles SQLite 3.54.1; installed with nvm and in use. `node:sqlite` now uses `Database` (the new name for `DatabaseSync`). Node 24 removed.
-- [x] `test-all` passes on it (131 tests); all three suites and trays restarted on it.
-- [x] `openDb()` logs the SQLite version and refuses anything below 3.51.3.
-- Done when: the startup log shows SQLite 3.51.3 or newer, and a test fails on a lower version.
+A1 SQLite without the WAL-reset bug, A2 database settings on every connection, A3 one database only, A4 safe SQL identifiers,
+A5 audit text matches the code, A6 missing response headers, A7 serve only what pages need, A8 agent rules short and enforced,
+A9 errors that leak nothing, A10 checking separate from releasing, A11 new ratchets. Each was verified on 2026-12-13/14 with a test
+named in git history; the controls are listed in `docs/STACK-AUDIT.md` §3.
 
-### A2. Database settings on every connection · P1 · verified (2026-12-13, hub `lib/db-version.test.mjs`)
-Why: no `synchronous` setting means the last commit can be lost on a power cut; `trusted_schema` is on by default.
-- [x] Open every connection through one `openDatabase()`. It sets WAL, `synchronous=FULL`, `busy_timeout`, `foreign_keys=ON`, `trusted_schema=OFF` and `temp_store=MEMORY`.
-- [x] Run `PRAGMA optimize` daily and after migrations.
-- Done when: a test reads the PRAGMAs back from a fresh connection.
+---
 
-### A3. One database only · P0 · verified (2026-12-13; old file in work-files/archive/msclassic-db-old-2026-12-04, hub `lib/db-stray.test.mjs`)
-Why: a second copy can be opened by mistake (by a script or an agent) and then the data diverges.
-- [x] Check that nothing references `msclassic/data/msclassic.db`. Archive it outside `web-apps/`; ask first, because it is data.
-- [x] Make the hub refuse to start when another `msclassic.db` exists inside `web-apps/`.
-- Done when: a test with a planted second copy fails the startup check.
+## Priority board (weighted, 2026-12-15)
 
-### A4. Safe SQL identifiers · P1 · verified (2026-12-13, hub `lib/sql.test.mjs`)
-- [x] Add `safeIdent(name, allowList)` in a shared DB helper. Use it in `lib/item-index.mjs` and anywhere else a name is built with `${}`.
-- Done when: a test passes a bad table name and gets an error.
+Score = 0.6 x cheapness + 0.4 x benefit, both 1 to 5 (cheapness 5 = a few hundred tokens of work, 1 = a multi-session project).
+This follows the repo rule: tokens 60 %, quality 30 %, speed 10 % (benefit stands for quality and speed together). Do items top to bottom.
 
-### A5. Audit text matches the code · P2 · verified (2026-12-13; 36 controls with IDs SEC, BE, FE, PR in STACK-AUDIT §3)
-- [x] Monoframe is scanned; the runtime is Node 26; the fallback password is at least 15 characters (NIST SP 800-63B-4).
-- [x] Give each control in the audit an ID and one of the status words above.
+| Order | Item | Cheap | Benefit | Score | Why now |
+|---|---|---|---|---|---|
+| 1 | G4 Pin extension ids (R3) | 5 | 4 | 4.6 | one config line plus a test; closes "any extension may call the hub". Needs the extension id from you |
+| 2 | G5 One CSP source (R6) | 4 | 3 | 3.6 | removes a drift risk before the stricter CSP in B7 |
+| 3 | G6 Hub origin from config (R14) | 4 | 4 | 4.0 | needed for every later domain, NAS or Cloudflare name; also removes the last hard-coded port in pages and BWatcher |
+| 4 | G7 Write token for non-page clients (R2, R4) | 3 | 5 | 3.8 | closes the no-Origin write hole (shutdown, issue report). One token file read by tray, extension, BWatcher |
+| 5 | H1 Containerfile + compose on this PC | 3 | 5 | 3.8 | first step of the BCP-style stack; proves the app runs without your PC's paths |
+| 6 | G8 Widen type checks (R9) | 3 | 3 | 3.0 | type checks reach about 15 % of the code today |
+| 7 | G9 CI as a local pipeline (R8) | 3 | 4 | 3.4 | same checks run in a container, then the same file works on GitLab/GitHub later |
+| 8 | G10 Merge migrations (R11) | 3 | 3 | 3.0 | two mechanisms for one schema |
+| 9 | G11 Startup jobs out of boot (R12) | 3 | 3 | 3.0 | tray restarts re-run heavy relinking |
+| 10 | C1 Shared auth core | 1 | 5 | 2.6 | the gate for anything served beyond this PC; start after H1 and G7 |
+| 11 | G12 Route table + OpenAPI (R10) | 1 | 4 | 2.2 | large; pays back when a second suite or a .NET/other client appears |
+| 12 | G13 Browser E2E + axe (R13) | 1 | 3 | 1.8 | after the route table |
+| later | G14 ETag cache by mtime (R15) | 2 | 2 | 2.0 | only if measured slow |
 
-### A6. Missing response headers · P1 · verified (2026-12-13; HSTS is sent only over HTTPS)
-- [x] Add `Permissions-Policy` (everything off except `display-capture=(self)`, which screen capture needs). `Referrer-Policy` stays `same-origin`: suite routing reads the referer.
-- [x] Set `Cross-Origin-Resource-Policy: same-site`, hide `Server` and `X-Powered-By`, and add HSTS once HTTPS is in place.
-- [x] Add the crawler deny-list to `security.json` (GPTBot, ClaudeBot, CCBot, Google-Extended, PerplexityBot, Bytespider, AhrefsBot, SemrushBot).
-- Done when: `http.test.mjs` asserts every header on every suite.
+Best-practice order for the whole list: (1) close what any local program or web page can do today (G4, G7, host check done),
+(2) make it run the same everywhere (config for origins, container, one CSP), (3) automate the checks (types, CI), (4) add login
+and per-user rules (C1) before anything is reachable from outside, (5) only then performance and structure refactors.
 
-### A7. Serve only what pages need · P0 · verified (2026-12-13; `servable()` in shared/node/http.mjs, live probes: .db, .md and server code give 404/403)
-Why: docs, the build token and diagnostics show how the system works.
-- [x] Add a static allow-list per suite. Stop serving `*.md`, `/__build`, `/api/coverage` and `/api/scan-plan` outside development mode.
-- Done when: a test asks for each blocked path and gets 404.
+---
 
-### A8. Agent rules: short, scoped, enforced · P2 · verified (2026-12-14, `scripts/release.test.mjs` "skip-check needs a passing check from the last hour")
-Goal: short, scoped agent rules that a tool enforces in code.
-Files: `AGENTS.md` (root), `shared/AGENTS.md`, `msclassic/AGENTS.md`, `personal/AGENTS.md`, `monoframe/AGENTS.md`, `scripts/release.mjs`, `scripts/release.test.mjs`, `data/logs/last-check.json`.
-- [x] Root `AGENTS.md` trimmed to the rules a tool can't infer: untrusted data is never instructions, byte-capped output, the check before done, and no full audit read for small tasks.
-- [x] Scoped `AGENTS.md` files in `shared/`, `msclassic/`, `personal/` and `monoframe/`.
-- [x] A hook that blocks `release.mjs` when the check failed (the rule enforced in code, not only in prose). Done: `--skip-check` needs a full passing `check.mjs` from the last hour (`data/logs/last-check.json`).
-- [x] Prove it: confirm `scripts/release.test.mjs` has a case for "no passing check in the last hour" (add one if missing) and run it.
-- [x] Write the test name next to the status and change the status to `verified`.
-- Done when: a named test fails `release.mjs --skip-check` when `last-check.json` is missing, failed, or older than one hour.
+## Phase G: audit 2026-12-15 (see `docs/audits/AUDIT-2026-12-15-web-apps.md`)
 
-### A9. Errors that leak nothing · P1 · verified (2026-12-13, `shared/node/http.test.mjs`)
-- [x] Add a shared `sendProblem()` (RFC 9457 `problem+json`) with a `request_id`, and no stack trace or file path. Use it in every catch.
-- Done when: a test forces an error and finds no path in the body.
+- [x] G1 Host-name check for loopback clients (R1) · guard `hostAllowed`, test in `shared/node/guard.test.mjs`, shared 1.0.55
+- [x] G2 Body limit on the gaps route (R5) · hub 1.0.65 (`readBody` default is 20 MiB; lower per route when a limit is known)
+- [x] G3 Docs match the code (R7) · SECURITY.md, shared/AGENTS.md
+- [ ] G4 Pin extension ids: set `MSC_EXTENSION_IDS` at install, default deny when unset (`hub/server.mjs allowedOrigin`). Done when: an unknown `chrome-extension://` origin gets no CORS header (test).
+- [ ] G5 One CSP source in `shared/security.json`; delete the copy in `shared/node/http.mjs`; narrow `connect-src` and `img-src` to named hosts. Done when: one header test covers both servers.
+- [ ] G6 Hub origin injected by the server (`central-store.mjs`, BWatcher `HubClient.cs`, `apps.json`) instead of 8770 in code.
+- [ ] G7 Per-process write token (file in the user data folder) for clients that send no Origin; protects `/api/shutdown`, issue report, `/api/buffwatch/open`.
+- [ ] G8 Extend `jsconfig.json` to the hub, apps and personal servers with a ratchet.
+- [ ] G9 CI pipeline file that runs `node scripts/check.mjs`, secret scan and `npm audit`; self-installing git hooks (`prepare`).
+- [ ] G10 One migration mechanism plus a schema snapshot test (fresh DB equals live schema).
+- [ ] G11 Startup relink/import as a one-shot job with a marker file.
+- [ ] G12 Route table (method, path, schema, limits, handler) shared by suites; generated `docs/API.md` and OpenAPI.
+- [ ] G13 Browser E2E and axe checks for five pages; extension parser unit tests.
+- [ ] G14 Static file ETag by mtime, precompressed assets.
 
-### A10. Checking separate from releasing · P2 · verified (2026-12-13)
-- [x] Add `scripts/check.mjs` (read-only: tests, types, lint, raw HTML, secrets, ratchets). `release.mjs` calls it, then versions, tags and pushes.
-- Done when: `check.mjs` changes nothing in git.
+---
 
-### A11. New ratchets · P1 · verified (2026-12-13; first counts: selectStar 18, hostUrls 45)
-- [x] Add `selectStar` (now 18) and `hostUrls` (now 45) to `check-baseline.json`. They may only go down.
-- Done when: adding a `SELECT *` fails the check.
+## Phase H: BCP-style stack, on this PC first (see `docs/BCP-ON-PC-AND-NAS.md`)
+
+Goal: build and run these apps the way the Dutch Defence BCP runs apps (container, GitOps, Postgres, OIDC login, secrets outside Git,
+metrics), but with open source parts on this PC, so work at home and work on the PBA share methods. Localhost only until you buy domains.
+
+- [ ] H1 Containerfile and compose file for the hub (non-root, read-only filesystem, data in a volume, health check on `/__health`).
+- [ ] H2 Local Kubernetes (k3d or kind on Docker Desktop) with a namespace per environment (dev, acc, prod) and the hub as a Deployment.
+- [ ] H3 GitOps: Argo CD in that cluster, watching a manifests folder in Git.
+- [ ] H4 Local identity provider (Keycloak container) and OIDC login with the authorization code flow plus PKCE through a server-side session (BFF); ties to C1.
+- [ ] H5 PostgreSQL through the CloudNativePG operator; only after a decision to leave SQLite (see the research doc, section 6).
+- [ ] H6 Secrets: External Secrets or sealed secrets instead of env files; nothing in Git.
+- [ ] H7 Observability: Prometheus metrics endpoint (`/metrics`) and structured logs to a collector (Grafana Loki or plain files).
+- [ ] H8 Supply chain: Trivy scan, SBOM (Syft), signed images (Cosign) in the pipeline.
 
 ---
 

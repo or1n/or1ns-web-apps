@@ -29,6 +29,8 @@ Everything runs on one PC and listens on loopback only, one server per suite:
 ## Known gaps (planned, see `docs/STACK-AUDIT.md`)
 - No login yet: the servers rely on loopback. Sessions, CSRF, profiles and passkey login are planned (§12) and must be in place
   before anything is served beyond this PC.
-- Some routes still return whole rows (`SELECT *`); view DTOs with paging and caps are planned (§10.4, §13.2).
+- No route uses `SELECT *` (ratchet is 0); view DTOs with paging and caps are still being finished (§10.4, §13.2).
+- A loopback client must send a loopback `Host` name (or one in `allowedHosts` in `shared/security.json`), which blocks DNS rebinding (421 otherwise).
+- Still open (see `docs/audits/AUDIT-2026-12-15-web-apps.md`, roadmap R2-R4, R6): a write token for non-page clients, pinned extension ids, one CSP source.
 - `style-src` still allows `'unsafe-inline'` (§10.11).
 - Hosting on a NAS behind a reverse proxy with HTTPS, one domain per suite, is planned (§11).
