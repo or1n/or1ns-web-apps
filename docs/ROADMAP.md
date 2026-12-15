@@ -230,7 +230,7 @@ metrics), but with open source parts on this PC, so work at home and work on the
 - [ ] H4 Local identity provider (Keycloak container) and OIDC login with the authorization code flow plus PKCE through a server-side session (BFF); ties to C1.
 - [ ] H5 PostgreSQL through the CloudNativePG operator; only after a decision to leave SQLite (see the research doc, section 6).
 - [ ] H6 Secrets: External Secrets or sealed secrets instead of env files; nothing in Git.
-- [ ] H7 Observability: Prometheus metrics endpoint (`/metrics`) and structured logs to a collector (Grafana Loki or plain files).
+- [~] H7 Observability: `/metrics` (Prometheus text) on every suite server is done (2026-12-15, `shared/node/suite-server.mjs`, tested); Prometheus, Grafana and a log collector are not set up yet (need H2).
 - [ ] H8 Supply chain: Trivy scan, SBOM (Syft), signed images (Cosign) in the pipeline.
 
 ---
