@@ -27,7 +27,7 @@ if (!fast) {
 
 // 3) servers and endpoints
 const get = async (url) => { try { const r = await fetch(url, { signal: AbortSignal.timeout(4000) }); return { ok: r.ok, status: r.status, json: await r.json().catch(() => null) }; } catch (e) { return { ok: false, status: 0, error: e.message }; } };
-const SERVERS = [["hub", "msclassic", "/health"], ["hub ready", "msclassic", "/ready"], ["potions (in hub)", "msclassic", "/potions/"], ["nx (in hub)", "msclassic", "/nx-portfolio/"], ["personal suite", "personal", "/__health"], ["monoframe", "monoframe", "/__health"]];
+const SERVERS = [["hub", "msclassic", "/health"], ["hub ready", "msclassic", "/ready"], ["nx (in hub)", "msclassic", "/nx-portfolio/"], ["personal suite", "personal", "/__health"], ["monoframe", "monoframe", "/__health"]];
 const up = new Set();
 for (const [n, suite, p] of SERVERS) { const r = await get(suiteOrigin(suite) + p); if (r.status) up.add(suite); add("servers", `${n} :${suitePort(suite)}`, r.status ? r.status < 500 && (p !== "/ready" || r.ok) : null, r.status ? "" : "not running (start it from its tray)"); }
 const HUB = suiteOrigin("msclassic");

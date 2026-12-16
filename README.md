@@ -14,7 +14,7 @@ Repos hold the methods (code, algorithms, parsers, tests). Game data and formula
 | `or1ns-web-msclassic-sin-builder` | Sin Builder |
 | `or1ns-web-msclassic-scroll-lab` | Scroll Lab |
 | `or1ns-web-msclassic-nx-portfolio` | NX Portfolio |
-| `or1ns-web-msclassic-potion-market` | Potion Market |
+| `or1ns-web-msclassic-potion-market` | Potion Market (archived, discontinued December 2026) |
 | `or1ns-web-msclassic-tray` | Windows tray launcher |
 | `or1ns-web-msclassic-market-chromium-extension` | Chrome extension that captures market data and pages |
 
