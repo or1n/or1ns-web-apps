@@ -207,6 +207,22 @@
         }
       }
     },
+    "/api/crate-items": {
+      "get": {
+        "summary": "The hub item ids of one crate (?crate=holiday-12-16, the NX catalog crate id), for scanning a crate the sites do not filter by yet.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad request (problem+json)"
+          },
+          "413": {
+            "description": "Body too large"
+          }
+        }
+      }
+    },
     "/api/availability": {
       "post": {
         "summary": "Your correction for one item: { id, available: true | false | null } (null returns it to the rule).",
