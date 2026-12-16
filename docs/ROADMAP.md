@@ -817,6 +817,26 @@ Files: `manifest.json` (`matches`, `host_permissions`), `panel.js`, `banner.js`,
 
 ---
 
+## Phase R: your requests of 2026-12-16, A to Z (status kept here so none is lost)
+
+| # | Request | Status |
+|---|---|---|
+| R1 | Archive Potion Market (README says discontinued, push, archive) | DONE |
+| R2 | Remove D2 Gear Scanner, D3, D9 | DONE |
+| R3 | Hide unavailable items (Dr. Lim Hat, Zakum Helmet ...) in every app; keep them in the database and Wiki; an Unavailable tab per category and sub-category | DONE (rule + your corrections; `docs/ROADMAP-REVIEW-2026-12-16.md`) |
+| R4 | Holiday Mystery Fashion Crate: read from nexon.com (sale page and rates post), 50 items with rates, icons and parameters from the game extract | DONE (read through the extension in Chrome; 50 of 50 match your list) |
+| R5 | Show it in NX Portfolio, Market and projections | NX Portfolio DONE (crate, 50 items, rates); Market and the projections: check |
+| R6 | Put it in the Chrome extension too | check: the extension reads the crate pages; its panel list is not changed |
+| R7 | Full market history of the NX items from cozy.markets, meso.watch and meowdb through the extension | TODO (jobs exist: cozy-history, history-scan; needs a run in Chrome) |
+| R8 | Market extension windows: minimise to a small icon; the console built into the market panel with a vertical menu and an open/close "<" button, same height open or closed, horizontal layouts still fit, one colour scheme | TODO |
+| R9 | Sin Builder: pick the monster from a map list you navigate (region, street, map), mob icons on the map, hit chance, def and parameters per mob, average hits and the 1, 2, 3 hit chances | IN PROGRESS |
+| R10 | The three domextractor files (meowdb pages) as reference | READ: they hold only meowdb's menu (Pathfinder, Training Advisor, Monsters pages): they show which tools meowdb has, no monster data |
+| R11 | Sprites for the EXP/HP overlay too (not only buffs); optimise the whole overlay; update BWatcher; keep it safe with the hub; guard against injection, botting, macros, scraping | TODO (Phase W2 and W3 hold it) |
+| R12 | One Watcher (Vitals + Buff Watch), map name reader | PLANNED (Phase W) |
+| R13 | Home Inventory app in Personal | PLANNED (Phase P) |
+| R14 | Re-check the roadmap, back-end, API, shared UI, databasing, no double data | DONE (`docs/ROADMAP-REVIEW-2026-12-16.md`); capture dedupe: tool built, apply on your yes |
+| R15 | Make the GitHub "check" pass before committing | DONE: the full gate runs on this PC before each release; CI now has a quick job that needs nothing private (green) and the full job turns on with a secret + variable |
+
 ## Phase W: One Watcher (added 2026-12-16; replaces E1 to E4 as the plan for the in-game readers)
 
 Plan and reasons: `docs/WATCHER-PLAN.md`. Vitals and Buff Watch become one app with watch areas (buffs, footer HP/MP/EXP, map name), rules (alert below a % or value, optional potion key press) and overlays (HP/MP, EXP per hour, time to level).
