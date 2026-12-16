@@ -1,5 +1,9 @@
-# The same gate as `node scripts/check.mjs` on the PC: tests, types, lint, raw HTML, SELECT *, host URLs, secret scan, ratchets.
-# The umbrella repo holds the apps as private submodules: add a repository secret SUBMODULE_TOKEN (a read-only token for those repos).
+# Two jobs.
+#  quick: always runs, needs nothing private. The umbrella repo holds the apps as PRIVATE submodules, which the default token cannot read, so this job
+#         checks what is in the umbrella itself: every script parses, every JSON file parses, no secret is committed, no vulnerable dev dependency.
+#  full:  the real gate (`node scripts/check.mjs` + the browser test). It needs a read-only token for the private submodule repos, so it runs only after you
+#         (1) add a repository secret SUBMODULE_TOKEN and (2) add a repository variable FULL_CHECK = true  (Settings > Secrets and variables > Actions).
+# The full check also runs on your PC before every release (scripts/release.mjs), so a green "quick" here never replaces it.
 # Pin actions to a full commit SHA when you adopt this (a major tag can move).
 name: check
 on:
@@ -7,16 +11,28 @@ on:
   pull_request:
 permissions: { contents: read }
 jobs:
-  check:
+  quick:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version-file: .nvmrc, cache: npm }
+      - run: for f in scripts/*.mjs; do node --check "$f"; done
+      - run: node scripts/json-valid.mjs
+      - run: node scripts/secret-scan.mjs
+      - run: npm ci --ignore-scripts
+      - run: npm audit --omit=dev --audit-level=high
+  full:
+    if: ${{ vars.FULL_CHECK == 'true' }}
     runs-on: windows-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
         with: { submodules: recursive, token: "${{ secrets.SUBMODULE_TOKEN }}" }
       - uses: actions/setup-node@v4
         with: { node-version-file: .nvmrc, cache: npm }
       - run: npm ci --ignore-scripts
-      - run: npm audit --omit=dev --audit-level=high
       - run: node scripts/check.mjs
       - run: node scripts/e2e.mjs   # six pages in a real browser on an empty data folder
       - if: always()
