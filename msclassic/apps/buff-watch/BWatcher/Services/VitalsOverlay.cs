@@ -60,6 +60,48 @@ internal sealed record HudDesign(int Rev, string Style, int Opacity, double K, R
     }
 }
 
+/// <summary>The game's own HP, MP and EXP gauge pictures (the hub cuts them from the status bar: tools/hud/make-gauge-sprites.mjs): a 16 px frame that stretches in three slices over a 14 px fill cut at the percentage, whole-number scale, no smoothing.</summary>
+internal static class GaugeSprites
+{
+    private sealed record Pair(Bitmap Frame, Bitmap Fill);
+    private static Dictionary<string, Pair>? _all; private static bool _loading;
+    public static bool Ready => _all is not null;
+    public static void Load()
+    {
+        if (_all is not null || _loading) return; _loading = true;
+        _ = Task.Run(async () =>
+        {
+            try
+            {
+                using var http = new HttpClient { BaseAddress = HubClient.Base, Timeout = TimeSpan.FromSeconds(5) }; var all = new Dictionary<string, Pair>();
+                foreach (var kind in new[] { "hp", "mp", "exp" })
+                {
+                    async Task<Bitmap> Get(string name) { var bytes = await http.GetByteArrayAsync($"data/sprites/hud/gauge/{name}-{kind}.png").ConfigureAwait(false); using var ms = new MemoryStream(bytes); using var tmp = System.Drawing.Image.FromStream(ms); return new Bitmap(tmp); }
+                    all[kind] = new Pair(await Get("frame").ConfigureAwait(false), await Get("fill").ConfigureAwait(false));
+                }
+                _all = all;
+            }
+            catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or ArgumentException) { }
+            finally { _loading = false; }
+        });
+    }
+
+    /// <summary>Draws the gauge in rc (the box the layout gave it) at the whole-number scale that fits its height; false when the pictures are not loaded yet.</summary>
+    public static bool Draw(Graphics g, string kind, Rectangle rc, double pct)
+    {
+        if (_all is null || !_all.TryGetValue(kind, out var p)) return false;
+        int s = Math.Max(1, (int)Math.Round(rc.Height / 16.0)), y = rc.Y + (rc.Height - 16 * s) / 2, w = rc.Width, fw = p.Frame.Width;
+        var oi = g.InterpolationMode; var po = g.PixelOffsetMode; g.InterpolationMode = InterpolationMode.NearestNeighbor; g.PixelOffsetMode = PixelOffsetMode.Half;
+        using (var back = new SolidBrush(Color.FromArgb(150, 14, 16, 26))) g.FillRectangle(back, rc.X + s, y + s, Math.Max(0, w - 2 * s), 14 * s);
+        double c = Math.Clamp(pct, 0, 100) / 100; int srcW = (int)Math.Round(p.Fill.Width * c), dstW = (int)Math.Round((w - 2 * s) * c);
+        if (srcW > 0 && dstW > 0) g.DrawImage(p.Fill, new Rectangle(rc.X + s, y + s, dstW, 14 * s), new Rectangle(0, 0, srcW, p.Fill.Height), GraphicsUnit.Pixel);
+        g.DrawImage(p.Frame, new Rectangle(rc.X, y, 4 * s, 16 * s), new Rectangle(0, 0, 4, 16), GraphicsUnit.Pixel);
+        g.DrawImage(p.Frame, new Rectangle(rc.X + 4 * s, y, Math.Max(0, w - 8 * s), 16 * s), new Rectangle(4, 0, fw - 8, 16), GraphicsUnit.Pixel);
+        g.DrawImage(p.Frame, new Rectangle(rc.Right - 4 * s, y, 4 * s, 16 * s), new Rectangle(fw - 4, 0, 4, 16), GraphicsUnit.Pixel);
+        g.InterpolationMode = oi; g.PixelOffsetMode = po; return true;
+    }
+}
+
 /// <summary>The game's own number fonts (the hub keeps the glyph pictures it extracted): digits drawn pixel for pixel, whole-number scale, no smoothing.</summary>
 internal static class GameFonts
 {
@@ -141,7 +183,7 @@ public sealed class VitalsOverlay : IDisposable
         _thread = new Thread(Run) { IsBackground = true, Name = "BWatcher vitals overlay" };
         _thread.SetApartmentState(ApartmentState.STA);
         _thread.Start();
-        GameFonts.Load();
+        GameFonts.Load(); GaugeSprites.Load();
     }
 
     private void Run()
@@ -201,7 +243,7 @@ public sealed class VitalsOverlay : IDisposable
     {
         var r = _reading; var d = _design;
         if (!_visible || !Enabled || r is null || !r.Live || d is null || _w <= 0 || d.W != _w || d.H != _h) { Clear(); return; }
-        var key = $"{d.Rev}|{r.Hp}|{r.Mp}|{r.ExpCur}|{r.ExpPct}|{(long?)r.PerHour}|{(long?)(r.EtaMs / 1000)}|{r.Gained}|{r.Remaining}|{r.LevelUps}|{(long?)(r.ElapsedMs / 1000)}|{_w}x{_h}|{GameFonts.Ready}";
+        var key = $"{d.Rev}|{r.Hp}|{r.Mp}|{r.ExpCur}|{r.ExpPct}|{(long?)r.PerHour}|{(long?)(r.EtaMs / 1000)}|{r.Gained}|{r.Remaining}|{r.LevelUps}|{(long?)(r.ElapsedMs / 1000)}|{_w}x{_h}|{GameFonts.Ready}|{GaugeSprites.Ready}";
         if (key == _drawn && !_cleared) return; _drawn = key;
         var union = d.Panel ?? Rectangle.Empty; foreach (var p in d.Parts) union = union.IsEmpty ? p.R : Rectangle.Union(union, p.R);
         union.Inflate(3, 3); union.Intersect(new Rectangle(0, 0, _w, _h)); if (union.Width < 1 || union.Height < 1) { Clear(); return; }
@@ -220,10 +262,11 @@ public sealed class VitalsOverlay : IDisposable
     private static void Draw(Graphics g, HudDesign d, VitalsReading r)
     {
         g.SmoothingMode = SmoothingMode.None; g.PixelOffsetMode = PixelOffsetMode.Half; g.TextRenderingHint = TextRenderingHint.SingleBitPerPixelGridFit;
-        bool maple = d.Style == "maple"; float k = (float)d.K; int px(double v) => Math.Max(1, (int)Math.Round(v * k));
+        bool game = d.Style == "game" && GaugeSprites.Ready, maple = d.Style == "maple" || (d.Style == "game" && !game); float k = (float)d.K; int px(double v) => Math.Max(1, (int)Math.Round(v * k));
         if (d.Panel is { } pn)
         {
-            if (maple)
+            if (game) { using var gb = new SolidBrush(Color.FromArgb(140, 8, 10, 18)); g.FillRectangle(gb, pn); using var gp = new Pen(Color.Black, Math.Max(1, (int)Math.Round(k))); g.DrawRectangle(gp, pn.X, pn.Y, pn.Width - 1, pn.Height - 1); }
+            else if (maple)
             {
                 using (var br = new LinearGradientBrush(pn, Color.FromArgb(58, 74, 107), Color.FromArgb(24, 32, 58), 90f)) g.FillRectangle(br, pn);
                 int t = px(1); using var o = new Pen(Color.FromArgb(13, 18, 32), px(2)); g.DrawRectangle(o, pn.X + px(1), pn.Y + px(1), pn.Width - px(2) - 1, pn.Height - px(2) - 1);
@@ -236,14 +279,16 @@ public sealed class VitalsOverlay : IDisposable
         {
             if (p.Id == "stats") { DrawStats(g, p, r, maple, k); continue; }
             var bar = p.Id switch { "hp" => r.Hp, "mp" => r.Mp, _ => r.ExpCur is { } ec ? new VitalsBar(ec, 0, r.ExpPct ?? 0) : null }; if (bar is null) continue;
-            DrawBar(g, p, bar, p.Id, d.BarText.GetValueOrDefault(p.Id, "both"), maple, k);
+            DrawBar(g, p, bar, p.Id, d.BarText.GetValueOrDefault(p.Id, "both"), maple, game, k);
         }
     }
 
-    private static void DrawBar(Graphics g, HudPart p, VitalsBar b, string kind, string textMode, bool maple, float k)
+    private static void DrawBar(Graphics g, HudPart p, VitalsBar b, string kind, string textMode, bool maple, bool game, float k)
     {
         var rc = p.R; int one = Math.Max(1, (int)Math.Round(k));
         double pct = Math.Clamp(b.Pct, 0, 100); var bands = kind == "hp" ? HpBands : kind == "mp" ? MpBands : XpBands;
+        bool sprite = game && GaugeSprites.Draw(g, kind, rc, pct);
+        if (!sprite) {
         if (maple) { using var rim = new Pen(Color.FromArgb(143, 126, 82), one); g.DrawRectangle(rim, rc.X - one, rc.Y - one, rc.Width + one * 2 - 1, rc.Height + one * 2 - 1); }
         using (var br = new SolidBrush(Ink)) g.FillRectangle(br, rc);
         int fw = (int)Math.Round((rc.Width - one * 2) * pct / 100), fh = rc.Height - one * 2, fx = rc.X + one, fy = rc.Y + one;
@@ -254,6 +299,7 @@ public sealed class VitalsOverlay : IDisposable
         }
         if (maple) { using var tick = new Pen(Color.FromArgb(70, 0, 0, 0), 1); for (int i = 1; i < 10; i++) { int x = fx + (rc.Width - one * 2) * i / 10; g.DrawLine(tick, x, fy, x, fy + fh); } }
         using (var line = new Pen(Color.Black, one)) g.DrawRectangle(line, rc.X, rc.Y, rc.Width - 1, rc.Height - 1);
+        }
         // labels: Tahoma bold, white with a dark outline; the value in the game's own font
         float fs = Math.Max(8f, rc.Height * 0.5f); using var tag = new Font("Tahoma", fs, FontStyle.Bold, GraphicsUnit.Pixel);
         string label = kind.ToUpperInvariant(); Shadow(g, label, tag, Color.FromArgb(255, 246, 214), rc.X + (int)(5 * k), rc.Y + (rc.Height - (int)fs) / 2 - 1, one);
