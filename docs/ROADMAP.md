@@ -829,7 +829,7 @@ Files: `manifest.json` (`matches`, `host_permissions`), `panel.js`, `banner.js`,
 | R6 | Put it in the Chrome extension too | check: the extension reads the crate pages; its panel list is not changed |
 | R7 | Full market history of the NX items from cozy.markets, meso.watch and meowdb through the extension | TODO (jobs exist: cozy-history, history-scan; needs a run in Chrome) |
 | R8 | Market extension windows: minimise to a small icon; the console built into the market panel with a vertical menu and an open/close "<" button, same height open or closed, horizontal layouts still fit, one colour scheme | TODO |
-| R9 | Sin Builder: pick the monster from a map list you navigate (region, street, map), mob icons on the map, hit chance, def and parameters per mob, average hits and the 1, 2, 3 hit chances | IN PROGRESS |
+| R9 | Sin Builder: pick the monster from a map list you navigate (region, area, map), mob icons on the map, hit chance, def and parameters per mob, average hits and the 1, 2, 3 hit chances | DONE 2026-12-16: tile "Where you train" (`shared/js/map-mob-picker.mjs`, `formulas/kill-odds.mjs`); the hit chance is the common MapleStory accuracy rule, an ESTIMATE until checked in the game; 88 of 135 monsters have a picture in the extract |
 | R10 | The three domextractor files (meowdb pages) as reference | READ: they hold only meowdb's menu (Pathfinder, Training Advisor, Monsters pages): they show which tools meowdb has, no monster data |
 | R11 | Sprites for the EXP/HP overlay too (not only buffs); optimise the whole overlay; update BWatcher; keep it safe with the hub; guard against injection, botting, macros, scraping | TODO (Phase W2 and W3 hold it) |
 | R12 | One Watcher (Vitals + Buff Watch), map name reader | PLANNED (Phase W) |
