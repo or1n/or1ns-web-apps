@@ -54,14 +54,11 @@ SQLite stays the database for all your own apps, on purpose (one writer, one fil
 
 ## Phase D (MSClassic features)
 - **D1 Scan to filter**: scans store every notable stat and one shared filter builder works in the extension and Sin Builder. You can filter market items by stat from either place.
-- **D2 Gear Scanner**: scan a whole category once, then filter offline by level, price, job and age. Cheap-item alerts follow.
-- **D3 Sin Workbench**: pick a build and the app fetches prices for exactly those items, then compares two saved builds. Replaces manual price lookups.
 - **D4 NX Ledger**: store one price per cash item per day and chart your portfolio value over time. Needs backfill from cozy.markets.
 - **D5 Scroll Lab maths**: finish the scroll and success-rate calculations. Better buy and resell decisions.
 - **D6 Wiki and knowledge base**: turn captured pages into a readable wiki inside the hub. Your own offline reference.
 - **D7 Site captures**: capture more reference pages through the extension (each needs you in Chrome, and respects each site's terms). Feeds the other items.
 - **D8 Extension jobs**: more scheduled jobs the extension can run (scans, backfills). Less manual clicking.
-- **D9 Shared UI parts**: move repeated screen parts into `shared/` with options. Fewer copies to maintain.
 
 ## Phase E (game overlays and Maple look)
 - **E1 HUD templates**: build reference images of the game's HUD from the extracted sprites. The readers need these to match.

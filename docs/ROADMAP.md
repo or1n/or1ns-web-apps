@@ -156,7 +156,7 @@ Checked on 13 Dec 2026:
 | A | A1 to A11 | done and removed from this file |
 | B | B1 to B10 | B1 (2 blocked steps), B2, B3, B4, B5 (1 blocked step), B6, B7, B8, B9, B10 |
 | C | C1 to C11 | all `proposed` |
-| D | D1 to D9 | all `proposed` |
+| D | D1 to D9 | D2, D3 and D9 removed; D1 partly done; the rest `proposed` |
 | E | E1 to E7 | all `proposed` |
 | F | F1 to F9 | all `proposed` |
 | G | G1 to G14 | from the audit of 2026-12-15; done: G1 to G11, G13, G14; G12 under way (routes move over as they are touched); open: the wider type check (plain-words list: `docs/ROADMAP-EXPLAINED.md`) |
@@ -528,12 +528,8 @@ Files: extension `jobs.js`, `panel.js`, `background.js`; hub `routes-extension.m
 ### D2. Gear Scanner · removed 2026-12-15
 You decided you do not want it: it dates from before Sin Builder existed and Sin Builder's item picker with the stat filter (D1) covers it. The page, its two routes and its data code were deleted.
 
-### D3. Sin Workbench · P2 · proposed
-Dependencies: D1.
-Files: `msclassic/apps/sin-builder`, `hub/formulas/sin/*`, hub `/api/skill-build`, `/api/worn`.
-- [ ] "Get data for my build": prices for exactly the chosen items, scrolls and star sets.
-- [ ] Saved characters and comparing two builds.
-- Done when: choosing a build fetches only its items' prices and two saved builds can be compared side by side.
+### D3. Sin Workbench · removed 2026-12-16
+You decided to drop it: Sin Builder already has the planner, workbook and scroll prices, so "get data for my build" and comparing builds are covered there.
 
 ### D4. NX Ledger · P1 · proposed
 Files: `msclassic/apps/nx-portfolio`, hub `/api/cash-insights`, `/api/history`, new snapshot job (hub `lib/`), extension `jobs.js`, `site-cozy.js`, database `daily_prices`.
@@ -577,12 +573,8 @@ Files: extension `jobs.js`, `panel.js`; hub `routes-extension.mjs`, job queue in
 - [ ] Hub job queue with retries, progress bar and ETA, stop button.
 - Done when: a job can be queued, retried, stopped and its progress shows with an ETA.
 
-### D9. Shared UI · P2 · proposed
-Dependencies: B8.
-Files: `shared/js/bento-layout.mjs`, `shared/js/shell.mjs`, `shared/design/*.css`, `shared/UI-DATABASE.md`.
-- [ ] Bento layout cells, "on this page" jump list, item picker with live preview, item page part (with B8 data states).
-- [ ] Hair and face names; maplestory.io sprites only where ids match (needs the owner's OK).
-- Done when: each part is in `UI-DATABASE.md` with its options and used by at least one app.
+### D9. Shared UI · removed 2026-12-16
+You decided to drop it: the shared UI layer (`shared/`, `UI-DATABASE.md`) already exists and new parts are added when an app needs them.
 
 ---
 
@@ -838,7 +830,6 @@ Files: `manifest.json` (`matches`, `host_permissions`), `panel.js`, `banner.js`,
 | C5 | B3 |
 | C8 | B10 baseline |
 | C11 | C1 to C10 |
-| D2, D3 | D1 |
 | D7, D8 | B6 |
 | E2 | E1 |
 | E3, E4 | E2 (E3 also C4) |
