@@ -70,4 +70,4 @@ SQLite stays the database for all your own apps, on purpose (one writer, one fil
 - **E7 Housekeeping**: real screenshots and short GIFs in each app's README. Useful for sharing and for your own memory.
 
 ## Phase F (showcase screenshots, F1 to F9)
-- **F1 to F9**: take real screenshots and short GIFs of each app's main screens (hub, Market, NX, Potion Market, Scroll Lab, Sin Builder, extension, desktop tools, Personal and Monoframe) and put them in each README. They show what each app does and give a visual regression baseline for B7.
+- **F1 to F9**: take real screenshots and short GIFs of each app's main screens (hub, Market, NX, Scroll Lab, Sin Builder, extension, desktop tools, Personal and Monoframe) and put them in each README. They show what each app does and give a visual regression baseline for B7.

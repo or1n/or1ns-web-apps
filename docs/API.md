@@ -2,7 +2,7 @@
 
 ## What it is
 The MSClassic hub (`msclassic/apps/hub/server.mjs`) is a small local web server on `http://127.0.0.1:8770`. Besides the pages
-(`/hub/`, `/sin-builder/`, `/scroll-lab/`, `/compass/`, `/potions/`, `/nx-portfolio/`) it answers JSON under `/api/...`.
+(`/hub/`, `/sin-builder/`, `/scroll-lab/`, `/compass/`, `/nx-portfolio/`) it answers JSON under `/api/...`.
 This is a REST-style HTTP API: a GET reads, a POST writes, every answer is JSON. It listens on 127.0.0.1 only, so only
 this PC can reach it. `GET /ready` and `GET /health` say whether it is up.
 

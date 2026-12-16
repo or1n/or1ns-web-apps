@@ -83,7 +83,7 @@ From `AGENTS.md` (root). They apply to every item, so the items do not repeat th
 | Folder | What lives there |
 |---|---|
 | `msclassic/apps/hub` | Hub server (port 8770): `server.mjs`, `routes-*.mjs`, `lib/`, `formulas/`, `web/` (wiki pages), `tools/wz/` (game extractors), `scripts/`, `data/`, `TODO.md` |
-| `msclassic/apps/{market,nx-portfolio,potion-market,scroll-lab,sin-builder}` | MSClassic apps (paths `/compass/`, `/nx-portfolio/`, `/potions/`, `/scroll-lab/`, `/sin-builder/`) |
+| `msclassic/apps/{market,nx-portfolio,scroll-lab,sin-builder}` (potion-market is archived and no longer served) | MSClassic apps (paths `/compass/`, `/nx-portfolio/`, `/potions/`, `/scroll-lab/`, `/sin-builder/`) |
 | `msclassic/apps/chrome-extensions/msclassic-market` | Chrome extension (`manifest.json`, `background.js`, `jobs.js`, `site-*.js`, `panel.js`, ...) |
 | `msclassic/apps/buff-watch/BWatcher` | C# WinUI 3 alert overlay (part of the root repo) |
 | `msclassic/apps/tray`, `personal/tray`, `shared/tray` | Tray settings per suite, and the shared C# tray program |
@@ -775,10 +775,8 @@ Files: `msclassic/apps/market/{index.html,js/,css/}`; output `msclassic/apps/mar
 - [ ] README section (back end: `/api/cash-insights`, `/api/history`; the Graph Capture "Copy names" link if E7b is Publish).
 - Acceptance: demo data only.
 
-### F4. Potion Market (repo `msclassic/apps/potion-market`, path `/potions/`) · P2 · proposed
-- [ ] Main screen, a potion comparison, price view.
-- [ ] GIF: choose a potion and see the cost comparison.
-- [ ] README section (back end: potion data from `hub/data/game` and market prices via the hub).
+### F4. Potion Market · removed 2026-12-16
+Archived and discontinued (a test project); no screenshots needed.
 
 ### F5. Scroll Lab (repo `msclassic/apps/scroll-lab`) · P2 · proposed
 - [ ] Item page, scroll routes, expected-value and merching views (those open in D5 can be added when built; capture what exists now).
