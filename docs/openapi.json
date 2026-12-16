@@ -249,6 +249,56 @@
           }
         }
       }
+    },
+    "/api/game/status": {
+      "get": {
+        "summary": "The game files: version and extract time, whether the game changed since, items the sites showed that the game does not have (refused), the last extract's changes.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad request (problem+json)"
+          },
+          "413": {
+            "description": "Body too large"
+          }
+        }
+      }
+    },
+    "/api/game/extract": {
+      "post": {
+        "summary": "Run the game extract again from the installed game (needs the local write token when sent without an Origin); the new, edited and removed items are reported in /api/game/status.",
+        "x-max-body-bytes": 1024,
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad request (problem+json)"
+          },
+          "413": {
+            "description": "Body too large"
+          }
+        }
+      }
+    },
+    "/api/game/refused/clear": {
+      "post": {
+        "summary": "Forget the list of refused items (the pop-up's dismiss).",
+        "x-max-body-bytes": 1024,
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad request (problem+json)"
+          },
+          "413": {
+            "description": "Body too large"
+          }
+        }
+      }
     }
   }
 }
