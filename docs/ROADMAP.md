@@ -160,7 +160,9 @@ Checked on 13 Dec 2026:
 | E | E1 to E7 | all `proposed` |
 | F | F1 to F9 | all `proposed` |
 | G | G1 to G14 | from the audit of 2026-12-15; done: G1 to G11, G13, G14; G12 under way (routes move over as they are touched); open: the wider type check (plain-words list: `docs/ROADMAP-EXPLAINED.md`) |
-| H | H1 to H8 | BCP-style stack on this PC first, NAS later |
+| H | H1 to H8 | PARKED 2026-12-16 (no NAS, no work platform for now) |
+| W | W1 to W5 | One Watcher: Vitals + Buff Watch (new, `docs/WATCHER-PLAN.md`) |
+| P | P1 | Home Inventory, a Personal app (new) |
 
 ---
 
@@ -172,6 +174,8 @@ A9 errors that leak nothing, A10 checking separate from releasing, A11 new ratch
 named in git history; the controls are listed in `docs/STACK-AUDIT.md` §3.
 
 ---
+
+> **Review of 2026-12-16:** `docs/ROADMAP-REVIEW-2026-12-16.md` says what is still right, what is parked (C1 to C3, C9 to C11, H1 to H8, B5 off-device copy) and what to do first. The board below is from the day before and is superseded where they differ.
 
 ## Priority board (weighted, 2026-12-15)
 
@@ -810,6 +814,31 @@ Files: `manifest.json` (`matches`, `host_permissions`), `panel.js`, `banner.js`,
 - [ ] README section per repo as described above (front end and back end), mentioning that the Personal suite sits behind login once C3 is done.
 - [ ] Upkeep: add "re-capture screenshots" to the checklist of any change that alters a page's look (same names, same viewport). If C6 screenshot checks exist, reuse their setup.
 - Acceptance for F1 to F9: every repo listed has `docs/screenshots/` with every main screen and every main function, each README has the Screenshots section with front-end and back-end text, all images follow the size and naming rules, and no image shows personal data.
+
+---
+
+## Phase W: One Watcher (added 2026-12-16; replaces E1 to E4 as the plan for the in-game readers)
+
+Plan and reasons: `docs/WATCHER-PLAN.md`. Vitals and Buff Watch become one app with watch areas (buffs, footer HP/MP/EXP, map name), rules (alert below a % or value, optional potion key press) and overlays (HP/MP, EXP per hour, time to level).
+
+- [ ] W1 One page that hosts the buff reader and the footer reader, one screen share, one settings store; the two old pages redirect, then go.
+- [ ] W2 BWatcher draws every overlay from one design.
+- [ ] W3 Rules per area: below N % or below a value, alert, optional key press with its own cool-down and a stop switch (off by default).
+- [ ] W4 Map name: extract the minimap window and font, read the top-left title, correct against `game/maps.json`, keep time per map.
+- [ ] W5 Remove the old pages and routes.
+- Done when: one page watches buffs, HP/MP/EXP and the map, shows their overlays, and the old Vitals and Buff Watch pages are gone.
+
+## Phase P: Personal apps to add (2026-12-16)
+
+### P1. Home Inventory: where things are in the apartment · proposed
+Goal: know where everything is, room by room, without searching.
+I could not find your earlier notes on this in the repository, the old roadmap or the memory files, so this is written from what you described today: tell me what is missing.
+- [ ] Rooms, furniture and containers (shelf, drawer, box) as a tree; each thing has a name, a photo, tags and where it is.
+- [ ] Search and "where is my X": type a name, see the room and container; "what is in this box".
+- [ ] Move things between containers with one action; print or show a label with a QR code for each box.
+- [ ] Later: a 3D model of each room, with containers you can click.
+- [ ] Later: the "chest sorter" idea from Minecraft storage mods: tell the app what a container is for (tools, cables, documents) and it suggests where a new item goes and which items are in the wrong place.
+- Home: a new repo `personal/home-inventory` on the Personal suite (JSON per app with versioned writes, like the planner). It uses the shared UI library; nothing here touches the MSClassic database.
 
 ---
 
