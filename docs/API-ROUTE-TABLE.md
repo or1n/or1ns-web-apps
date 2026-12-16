@@ -6,6 +6,7 @@ Routes not listed here are still plain `if` checks in the servers (see `docs/API
 | Method | Path | What it does | Max body |
 |---|---|---|---|
 | GET | `/__health` | Is this suite up (ok, pid, uptime). | - |
+| POST | `/api/availability` | Your correction for one item: { id, available: true | false | null } (null returns it to the rule). | 2048 bytes |
 | GET | `/api/categories` | Item categories with item counts and the last scan time. | - |
 | GET | `/api/items` | Items: ?q= name or id, ?category=, ?site_category=, ?sort=name|id, ?fields=a,b, ?limit= (up to 20000 on this PC, 100 elsewhere) and ?cursor= (the answer has total and next_cursor). | - |
 | GET | `/api/items/:id(\d+|by)` | One item with its whole record: by hub id, ?game=<game id>, or ?site=&site_id=. | - |
@@ -14,5 +15,6 @@ Routes not listed here are still plain `if` checks in the servers (see `docs/API
 | GET | `/api/prices` | Usual and lowest price for up to 500 item ids (?ids=1,2,3). | - |
 | POST | `/api/shutdown` | Stop the hub (needs the local write token when sent without an Origin). | 1024 bytes |
 | GET | `/api/sources` | The data sources the hub knows. | - |
+| GET | `/api/unavailable` | Unavailable items with the reason, per category and sub-category (?category=, ?sub=, ?q=, ?only=hidden|unverified, ?limit=, ?cursor=); the summary counts every category. | - |
 | GET | `/api/version` | Name, start time, pid and Node version of the hub. | - |
 | GET | `/metrics` | Prometheus text: request counts by class, duration, uptime, memory. | - |
