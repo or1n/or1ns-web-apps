@@ -347,6 +347,22 @@
         }
       }
     },
+    "/api/hunt-stats": {
+      "get": {
+        "summary": "Listings of the newest scan of every item that pass stat rules (the extension's Hunt tab): ?stats=luk:5,dex:3 &match=all|any &cat=Equip &sub=Top,Bottom &job=Thief &lvMin= &lvMax= &name= &slots=<min slots left> &clean=1 &within=<minutes> &sort=price|newest|stat &limit=<=500.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad request (problem+json)"
+          },
+          "413": {
+            "description": "Body too large"
+          }
+        }
+      }
+    },
     "/api/listing-stats": {
       "get": {
         "summary": "The notable stats of scanned listings and sales with the item's clean value and range from the game files: ?item=<id> and/or ?stat=watk|luk|dex|..., ?min=, ?max=, ?limit= (up to 500).",
