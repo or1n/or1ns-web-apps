@@ -18,6 +18,7 @@ Routes not listed here are still plain `if` checks in the servers (see `docs/API
 | GET | `/api/game/status` | The game files: version and extract time, whether the game changed since, items the sites showed that the game does not have (refused), the last extract's changes. | - |
 | GET | `/api/items` | Items: ?q= name or id, ?category=, ?site_category=, ?sort=name|id, ?fields=a,b, ?limit= (up to 20000 on this PC, 100 elsewhere) and ?cursor= (the answer has total and next_cursor). | - |
 | GET | `/api/items/:id(\d+|by)` | One item with its whole record: by hub id, ?game=<game id>, or ?site=&site_id=. | - |
+| GET | `/api/listing-stats` | The notable stats of scanned listings and sales with the item's clean value and range from the game files: ?item=<id> and/or ?stat=watk|luk|dex|..., ?min=, ?max=, ?limit= (up to 500). | - |
 | GET | `/api/log` | The newest log lines (n, level, src, q). | - |
 | POST | `/api/log` | Page errors and notes from the browser go to the server log (cut to plain fields). | 262144 bytes |
 | GET | `/api/prices` | Usual and lowest price for up to 500 item ids (?ids=1,2,3). | - |

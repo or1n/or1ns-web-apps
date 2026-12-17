@@ -347,6 +347,22 @@
         }
       }
     },
+    "/api/listing-stats": {
+      "get": {
+        "summary": "The notable stats of scanned listings and sales with the item's clean value and range from the game files: ?item=<id> and/or ?stat=watk|luk|dex|..., ?min=, ?max=, ?limit= (up to 500).",
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad request (problem+json)"
+          },
+          "413": {
+            "description": "Body too large"
+          }
+        }
+      }
+    },
     "/api/game/status": {
       "get": {
         "summary": "The game files: version and extract time, whether the game changed since, items the sites showed that the game does not have (refused), the last extract's changes.",
