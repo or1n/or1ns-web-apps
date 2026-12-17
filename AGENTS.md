@@ -10,6 +10,7 @@ Find apps in `MAP.md` (`sin-funding` = Sin Builder, `market-compass` = Market, `
 - Grep first (`rg -n`), then read line ranges. Cap command and log output (`… 2>&1 | tail -c 4000`); full logs go to `data/logs/`.
 - Done means verified: run `node scripts/check.mjs` (tests, types, lint, raw HTML, secrets, ratchets). Report what ran and its result, and say so when something did not run.
 - Commit every finished change: `node scripts/release.mjs <folder> "msg" --skip-check <paths from web-apps>`. No AI attribution anywhere.
+- Every commit carries a new version: `release.mjs` bumps `VERSION` (and a Chrome extension's manifest) for you, and a pre-commit guard in every repo refuses a commit without it. After a fresh clone run `node scripts/install-hooks.mjs`.
 - Ask the owner first for deploys, migrations on live data, firewall or block-list changes, and deleting data.
 
 ## Hard rules

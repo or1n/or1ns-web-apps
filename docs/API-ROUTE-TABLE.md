@@ -19,6 +19,7 @@ Routes not listed here are still plain `if` checks in the servers (see `docs/API
 | GET | `/api/hunt-stats` | Listings of the newest scan of every item that pass stat rules (the extension's Hunt tab): ?stats=luk:5,dex:3 &match=all|any &cat=Equip &sub=Top,Bottom &job=Thief &lvMin= &lvMax= &name= &slots=<min slots left> &clean=1 &within=<minutes> &sort=price|newest|stat &limit=<=500. | - |
 | GET | `/api/items` | Items: ?q= name or id, ?category=, ?site_category=, ?sort=name|id, ?fields=a,b, ?limit= (up to 20000 on this PC, 100 elsewhere) and ?cursor= (the answer has total and next_cursor). | - |
 | GET | `/api/items/:id(\d+|by)` | One item with its whole record: by hub id, ?game=<game id>, or ?site=&site_id=. | - |
+| GET | `/api/listing-flags` | The listings marked sold, gone, fake or hidden (newest first): ?item_id=, ?reason=, ?limit=; POST /api/listing-flags { item_id, sig, price, reason, restore } marks or brings one back. | - |
 | GET | `/api/listing-stats` | The notable stats of scanned listings and sales with the item's clean value and range from the game files: ?item=<id> and/or ?stat=watk|luk|dex|..., ?min=, ?max=, ?limit= (up to 500). | - |
 | GET | `/api/log` | The newest log lines (n, level, src, q). | - |
 | POST | `/api/log` | Page errors and notes from the browser go to the server log (cut to plain fields). | 262144 bytes |
