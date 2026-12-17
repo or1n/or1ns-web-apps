@@ -9,6 +9,10 @@ Routes not listed here are still plain `if` checks in the servers (see `docs/API
 | POST | `/api/availability` | Your correction for one item: { id, available: true | false | null } (null returns it to the rule). | 2048 bytes |
 | GET | `/api/categories` | Item categories with item counts and the last scan time. | - |
 | GET | `/api/crate-items` | The hub item ids of one crate (?crate=holiday-12-16, the NX catalog crate id), for scanning a crate the sites do not filter by yet. | - |
+| POST | `/api/ext/allow` | Let a revoked extension device enrol again { device } (needs the local write token when sent without an Origin). | 1024 bytes |
+| POST | `/api/ext/revoke` | Revoke an extension device { id }: its token stops working and it cannot enrol again until allowed (needs the local write token when sent without an Origin). | 1024 bytes |
+| POST | `/api/ext/token` | A Chrome-extension device enrols and gets its write token (extension origins only; a revoked device is refused). | 2048 bytes |
+| GET | `/api/ext/tokens` | The enrolled extension devices (name, times, revoked), no secrets; this PC only. | - |
 | POST | `/api/game/extract` | Run the game extract again from the installed game (needs the local write token when sent without an Origin); the new, edited and removed items are reported in /api/game/status. | 1024 bytes |
 | POST | `/api/game/refused/clear` | Forget the list of refused items (the pop-up's dismiss). | 1024 bytes |
 | GET | `/api/game/status` | The game files: version and extract time, whether the game changed since, items the sites showed that the game does not have (refused), the last extract's changes. | - |
