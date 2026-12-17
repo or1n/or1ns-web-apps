@@ -519,13 +519,13 @@ security headers and rate limits, Scroll Lab item page and routes, equip-db job.
 Goal: the scan to filter flow works end to end.
 Files: extension `jobs.js`, `panel.js`, `background.js`; hub `routes-extension.mjs`, `lib/` stats code; shared filter part in `shared/js/`; Sin Builder `js/app/main.mjs`.
 - [x] Extension shows "updating, retry in a minute" with a one-click reload when a job kind is unknown. (2026-12-15: `jobs.js` asks with a dialog, `background.js` handles `msc-reload`; syntax checked, not yet tried in a browser)
-- [ ] Every scan stores the notable stats (W.ATK, LUK, DEX, STR, crit rate and damage, W.DEF, accuracy, avoid, slots) with the item's range.
-  - [ ] Add the columns/rows in the schema (through the C4 shapes when ready); add the parser in the site code; add a fixture test.
+- [x] (2026-12-17) Every scan stores the notable stats (W.ATK, M.ATK, STR, DEX, INT, LUK, crit rate and damage, W.DEF, M.DEF, ACC, avoid, speed, jump, HP, MP; slots stay on the listing) with the item's range: migration m14 `listing_stats` (one row per stat of each listing and sale with value, base, lo, hi from the game files), `lib/listing-stats.mjs` fills it from the rows not seen yet (watermark per source, small steps, so every ingest path is covered), `GET /api/listing-stats?item=&stat=&min=&max=`, 3 tests. Filled live from the history (the first run files the existing listings and sales).
 - [~] Multi-stat filter builder (stat, operator, value; AND/OR), saved filters, price per stat point.
   - [x] Built (2026-12-15): `shared/js/stat-filter.mjs` (maths, 5 tests) and `stat-filter-view.mjs` (the part), listed in `UI-DATABASE.md`.
   - [~] In Sin Builder: used inside the item picker ("Items to scan"); checked live in a browser: 267 items, W.ATK at least 10 leaves 26, a price-per-W.ATK column appears, a saved filter is kept, Clear restores all 267. Not yet in the extension panel or the Market app.
 - [x] Extension panel toggle "save what I browse" (`passive.js`). (it already existed as "Save prices automatically", pref `autoSave`; the label now says what it does)
-- Done when: a scan of one category stores all listed stats, and the same filter works in the panel and in Sin Builder.
+- [ ] The same stat filter in the extension panel (its Hunt tab still reads each listing's JSON on the page): move it onto `/api/listing-stats` and `shared/js/stat-filter.mjs` rules.
+- Done when: a scan of one category stores all listed stats (done), and the same filter works in the panel and in Sin Builder (panel part open).
 
 ### D2. Gear Scanner · removed 2026-12-15
 You decided you do not want it: it dates from before Sin Builder existed and Sin Builder's item picker with the stat filter (D1) covers it. The page, its two routes and its data code were deleted.
