@@ -1,4 +1,6 @@
 #!/bin/sh
+# every commit carries a new version (scripts/install-hooks.mjs)
+node "$(git rev-parse --show-toplevel)/scripts/hooks/version-guard.mjs" || exit 1
 # Runs before every commit: no secrets, all tests pass, type and lint counts not up.
 # scripts/release.mjs has already run the check, so it sets RELEASE_CHECKED and only the secret scan runs again.
 # Turn on once per clone:  git config core.hooksPath .githooks

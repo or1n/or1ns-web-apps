@@ -1,7 +1,7 @@
 // Installs the version guard (scripts/hooks/version-guard.mjs) as the pre-commit hook of this repo and of every repo inside it
 // (sub-modules, the Personal apps, tools). Run it once after a fresh clone: node scripts/install-hooks.mjs
 import { execFileSync } from "node:child_process";
-import { readdirSync, writeFileSync, existsSync, chmodSync, mkdirSync } from "node:fs";
+import { readdirSync, readFileSync, writeFileSync, existsSync, chmodSync, mkdirSync } from "node:fs";
 import { join, resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -21,8 +21,13 @@ for (const dir of repos) {
   try {
     const hooks = resolve(dir, execFileSync("git", ["rev-parse", "--git-path", "hooks"], { cwd: dir, encoding: "utf8" }).trim());
     mkdirSync(hooks, { recursive: true });
-    const file = join(hooks, "pre-commit");
-    writeFileSync(file, `#!/bin/sh\n# installed by web-apps/scripts/install-hooks.mjs: every commit carries a new version\nexec node "${GUARD}"\n`);
+    const file = join(hooks, "pre-commit"), isRoot = resolve(dir) === ROOT;
+    // never replace a hook that is already there (the root repo's .githooks/pre-commit runs the secret scan and the check): add the guard to it
+    const line = isRoot ? 'node "$(git rev-parse --show-toplevel)/scripts/hooks/version-guard.mjs" || exit 1' : `node "${GUARD}" || exit 1`;
+    const have = existsSync(file) ? readFileSync(file, "utf8") : "";
+    if (have.includes("version-guard.mjs")) { console.log("already guarded:", dir.slice(ROOT.length + 1) || "."); n++; continue; }
+    const body = have ? have.replace(/^(#![^\n]*\n)/, "$1# every commit carries a new version (scripts/install-hooks.mjs)\n" + line.replace(/\$/g, "$$") + "\n") : `#!/bin/sh\n# installed by web-apps/scripts/install-hooks.mjs: every commit carries a new version\n${line}\n`;
+    writeFileSync(file, body);
     try { chmodSync(file, 0o755); } catch { /* windows */ }
     n++; console.log("hook installed:", dir.slice(ROOT.length + 1) || ".");
   } catch (e) { console.warn("skipped", dir, e.message); }
