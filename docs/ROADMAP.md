@@ -524,8 +524,8 @@ Files: extension `jobs.js`, `panel.js`, `background.js`; hub `routes-extension.m
   - [x] Built (2026-12-15): `shared/js/stat-filter.mjs` (maths, 5 tests) and `stat-filter-view.mjs` (the part), listed in `UI-DATABASE.md`.
   - [~] In Sin Builder: used inside the item picker ("Items to scan"); checked live in a browser: 267 items, W.ATK at least 10 leaves 26, a price-per-W.ATK column appears, a saved filter is kept, Clear restores all 267. Not yet in the extension panel or the Market app.
 - [x] Extension panel toggle "save what I browse" (`passive.js`). (it already existed as "Save prices automatically", pref `autoSave`; the label now says what it does)
-- [ ] The same stat filter in the extension panel (its Hunt tab still reads each listing's JSON on the page): move it onto `/api/listing-stats` and `shared/js/stat-filter.mjs` rules.
-- Done when: a scan of one category stores all listed stats (done), and the same filter works in the panel and in Sin Builder (panel part open).
+- [x] (2026-12-17) The extension's Hunt tab runs on the hub: `GET /api/hunt-stats` (`lib/hunt-stats.mjs`, on `listing_stats`: several stats, all or any, type, class, level, name, slots, clean, window, sort; newest scan of each item; listings marked gone left out; each stat with the game's range, out of range marked) and the panel asks it whether or not it just scanned; with nothing in the window it shows the newest older matches, marked; without the hub the old local filter remains. Tested in Chrome (Tops: 100 rows) and 2 hub tests. Still open: the panel's own stat rows are not yet `shared/js/stat-filter.mjs` (operators, saved filters).
+- Done when: a scan of one category stores all listed stats (done), and the same filter works in the panel and in Sin Builder (the panel searches the hub now; sharing the one filter part is open).
 
 ### D2. Gear Scanner · removed 2026-12-15
 You decided you do not want it: it dates from before Sin Builder existed and Sin Builder's item picker with the stat filter (D1) covers it. The page, its two routes and its data code were deleted.
