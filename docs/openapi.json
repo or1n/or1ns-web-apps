@@ -250,6 +250,103 @@
         }
       }
     },
+    "/api/ext/token": {
+      "post": {
+        "summary": "A Chrome-extension device enrols and gets its write token (extension origins only; a revoked device is refused).",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-max-body-bytes": 2048,
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad request (problem+json)"
+          },
+          "413": {
+            "description": "Body too large"
+          }
+        }
+      }
+    },
+    "/api/ext/tokens": {
+      "get": {
+        "summary": "The enrolled extension devices (name, times, revoked), no secrets; this PC only.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad request (problem+json)"
+          },
+          "413": {
+            "description": "Body too large"
+          }
+        }
+      }
+    },
+    "/api/ext/revoke": {
+      "post": {
+        "summary": "Revoke an extension device { id }: its token stops working and it cannot enrol again until allowed (needs the local write token when sent without an Origin).",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-max-body-bytes": 1024,
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad request (problem+json)"
+          },
+          "413": {
+            "description": "Body too large"
+          }
+        }
+      }
+    },
+    "/api/ext/allow": {
+      "post": {
+        "summary": "Let a revoked extension device enrol again { device } (needs the local write token when sent without an Origin).",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-max-body-bytes": 1024,
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad request (problem+json)"
+          },
+          "413": {
+            "description": "Body too large"
+          }
+        }
+      }
+    },
     "/api/game/status": {
       "get": {
         "summary": "The game files: version and extract time, whether the game changed since, items the sites showed that the game does not have (refused), the last extract's changes.",
