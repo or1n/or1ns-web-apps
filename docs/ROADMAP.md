@@ -585,7 +585,7 @@ Goal: a faster, more logical extension with clear feedback per site. Checked aga
 Files: `msclassic/apps/chrome-extensions/msclassic-market/`; test `hub/lib/extension-files.test.mjs`.
 - [x] UI: five tabs, status on top, one console control, console above/beside/below, console text size, level filter, square movable minimise kept inside the window, themed scrollbars (extension 0.40.6 to 0.40.10).
 - [x] 1. Load only what a site needs: the sites without the panel load no panel, jobs or passive reader (0.40.8); on cozy.markets, meso.watch and meowdb the panel and the job runner are a second content script at `document_idle`, the readers stay at `document_start`, and `banner.js` waits for them (0.40.11, test). Not yet a script per site: that is B2.
-- [~] 2. Fewer timers: the 500 ms and 1 s polls skip hidden tabs (0.40.8). Open: replace the rail state and request view polls with events.
+- [x] 2. Fewer timers: the rail (pause icon, console state, error badge) updates from events (`ctl.onChange`, `dockApi.onChange`), not a 500 ms poll; the remaining timers (request view while the console is open, placement 1 s, position clamp 4 s, hub notice 10 min, auto-capture 1.5 s) skip hidden tabs where they cost anything (0.40.12).
 - [ ] 3. Put the console inside the panel's shadow root (one host, no placement code).
 - [ ] 4. Replace CSS `zoom` by a rem scale (zoom relayouts everything on each size change; needs a visual check).
 - [ ] 5. Paged item load at start: blocked by B3, `/api/items` has no offset or cursor yet (`?limit=20000` is allowed on this PC).
