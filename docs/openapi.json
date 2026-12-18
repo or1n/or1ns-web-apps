@@ -395,9 +395,66 @@
         }
       }
     },
+    "/api/need": {
+      "get": {
+        "summary": "What the hub still needs from one site: ?site=cozy.markets|meso.watch|meowdb.com|kerning.gg|g2g|classicrank|nexon, optional &since=<stamp> (answers { same: true } when nothing changed), &ds=<dataset>&after=<item id> to page, &hours=1..168 (price freshness). Short arrays, at most 2000 per dataset, ETag and 304.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad request (problem+json)"
+          },
+          "413": {
+            "description": "Body too large"
+          }
+        }
+      }
+    },
     "/api/game/status": {
       "get": {
         "summary": "The game files: version and extract time, whether the game changed since, items the sites showed that the game does not have (refused), the last extract's changes.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad request (problem+json)"
+          },
+          "413": {
+            "description": "Body too large"
+          }
+        }
+      }
+    },
+    "/api/game/triage": {
+      "get": {
+        "summary": "The owner's stored decisions about unmatched names: ignored (not in game / not an item) and spelling aliases.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad request (problem+json)"
+          },
+          "413": {
+            "description": "Body too large"
+          }
+        }
+      },
+      "post": {
+        "summary": "Decide one unmatched name: { kind: ignore | not_item | alias | undo, name, item_id? (alias: a game id), reason? }. Stored additively and reversible with undo; logged.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-max-body-bytes": 2048,
         "responses": {
           "200": {
             "description": "OK"
@@ -432,6 +489,22 @@
       "post": {
         "summary": "Forget the list of refused items (the pop-up's dismiss).",
         "x-max-body-bytes": 1024,
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad request (problem+json)"
+          },
+          "413": {
+            "description": "Body too large"
+          }
+        }
+      }
+    },
+    "/api/game/version": {
+      "get": {
+        "summary": "Game version and maintenance: our extract (build, date, inferred version), the newest update post, up_to_date true/false/null with a reason, next/current/recent maintenance, last 30 updates.",
         "responses": {
           "200": {
             "description": "OK"
