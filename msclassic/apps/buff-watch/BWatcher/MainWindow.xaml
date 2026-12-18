@@ -162,8 +162,13 @@
                         <ToggleSwitch Header="MapleStory cursor" IsOn="{x:Bind Vm.MapleCursorOn, Mode=TwoWay}" />
                         <ToggleSwitch Header="Start with Windows (in the tray)" IsOn="{x:Bind Vm.StartWithWindows, Mode=TwoWay}" />
                         <ToggleSwitch Header="Closing the window keeps MWatch in the tray" IsOn="{x:Bind Vm.CloseToTray, Mode=TwoWay}" />
+                        <ToggleSwitch Header="Key sender (off by default)" IsOn="{x:Bind Vm.KeySendOn, Mode=TwoWay}" />
+                        <TextBox Header="Allowed rule ids (comma separated)" PlaceholderText="copy an id from the log below" Text="{x:Bind Vm.KeyRulesText, Mode=TwoWay}" />
+                        <TextBlock TextWrapping="Wrap" IsTextSelectionEnabled="True" Style="{StaticResource CaptionTextBlockStyle}" Text="{x:Bind Vm.KeyLog, Mode=OneWay}" />
                         <TextBlock TextWrapping="Wrap" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                   Text="How it stays safe: the screen is read by the Maple Watch page from the window you share (Windows screen capture, with your consent). MWatch never opens or reads the game process, never injects, hooks or sends keys or clicks. It only receives a copy of your own key presses (Raw Input) to start a recording, and draws alerts in its own click-through window." />
+                                   Text="Key sender: a press is sent only when this switch is on, the rule is listed above, the game is the window in front, and the limits allow it (1 s per rule, 20 a minute). Ctrl+Shift+Pause switches it off at once. Software-injected input is visible to the game and may be filtered." />
+                        <TextBlock TextWrapping="Wrap" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                   Text="How it stays safe: the screen is read by the Maple Watch page from the window you share (Windows screen capture, with your consent). MWatch never opens or reads the game process, never injects, hooks or sends clicks, and sends a key only through the opt-in key sender above. It also receives a copy of your own key presses (Raw Input) to start a recording, and draws alerts in its own click-through window." />
                     </StackPanel>
                 </Expander>
             </StackPanel>

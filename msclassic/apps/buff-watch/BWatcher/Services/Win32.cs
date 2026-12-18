@@ -3,7 +3,7 @@ using System.Runtime.InteropServices;
 namespace MWatch.Services;
 
 /// <summary>
-/// The Windows functions MWatch uses. None of them touch another program: no memory reads, no hooks, no input sent.
+/// The Windows functions MWatch uses. None of them read another program's memory or hook it. The only input MWatch sends is the owner's opt-in key press in KeySender (SendInput).
 /// Windows are only listed and measured, keys are only received (Raw Input), and the overlay is MWatch's own window.
 /// </summary>
 internal static partial class Win32
@@ -62,6 +62,14 @@ internal static partial class Win32
         }, IntPtr.Zero);
         return best;
     }
+
+    // ---- key sending (KeySender only): SendInput with scan codes, one press at a time ----
+    public const uint KEYEVENTF_EXTENDEDKEY = 0x1, KEYEVENTF_KEYUP = 0x2, KEYEVENTF_SCANCODE = 0x8, INPUT_KEYBOARD = 1;
+    [StructLayout(LayoutKind.Sequential)] public struct KEYBDINPUT { public ushort VK, Scan; public uint Flags, Time; public IntPtr Extra; }
+    [StructLayout(LayoutKind.Explicit)] public struct INPUTUNION { [FieldOffset(0)] public KEYBDINPUT Ki; [FieldOffset(0)] public long Pad1; [FieldOffset(8)] public long Pad2; [FieldOffset(16)] public long Pad3; [FieldOffset(24)] public long Pad4; }
+    [StructLayout(LayoutKind.Sequential)] public struct INPUT { public uint Type; public INPUTUNION U; }
+    public static INPUT Key(ushort scan, uint flags) => new() { Type = INPUT_KEYBOARD, U = new INPUTUNION { Ki = new KEYBDINPUT { Scan = scan, Flags = flags } } };
+    [DllImport("user32.dll", SetLastError = true)] public static extern uint SendInput(uint count, INPUT[] inputs, int size);
 
     // ---- Raw Input: Windows hands keyboard events to a window that asked for them; nothing is hooked or changed ----
     [StructLayout(LayoutKind.Sequential)] public struct RAWINPUTDEVICE { public ushort UsagePage, Usage; public uint Flags; public IntPtr Target; }

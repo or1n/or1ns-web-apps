@@ -16,10 +16,24 @@ Every overlay (alert, HP / MP / EXP) draws its pictures through `Services/SharpS
 ## How it stays safe
 
 - The screen is captured by the web page from the window you choose to share (Windows screen capture, with your consent).
-- MWatch never opens, reads or writes the game process, never injects or hooks, and never sends keys or clicks.
+- MWatch never opens, reads or writes the game process, never hooks it and never sends clicks. The only input it can send is the opt-in key sender below.
 - The start key comes from **Raw Input**: Windows gives MWatch a copy of your own key presses. The game receives them unchanged.
 - Alerts are drawn in MWatch's own see-through, click-through window that never takes focus.
 - It talks only to the local hub on 127.0.0.1:8770.
+
+## Key sender (off by default)
+
+A Maple Watch rule can ask for a key press (for example a potion at low HP). MWatch sends it with Win32 `SendInput` using scan codes (`KEYEVENTF_SCANCODE`), and only when all of this holds:
+
+- the **Key sender** switch in App settings is on (it is off at start and after the panic key),
+- the rule's id is on the **allowed rule ids** list you typed in MWatch (the log shows the id of a refused rule so you can copy it),
+- the MapleStory window is the window in front,
+- the limits allow it: 1 s per rule and 20 presses a minute (the hub applies the same limits before it forwards a request),
+- the key is a plain game key (letters, digits, F1-F12, Ctrl, Shift, Alt, Space, arrows, Ins/Del/Home/End/PgUp/PgDn).
+
+Every request, sent or refused, is written to the visible log in the settings. **Ctrl+Shift+Pause** switches the sender off at once.
+
+Be honest about what this is: software-injected input is visible to the game (Windows marks it as injected) and may be filtered or treated as a rule violation. Hardware-level simulation (a USB HID device) is out of scope. Use it only where the game's rules allow it, at your own risk.
 
 ## How it is built
 
@@ -35,6 +49,7 @@ Every overlay (alert, HP / MP / EXP) draws its pictures through `Services/SharpS
 | `ViewModels/MainViewModel.cs` | What the window shows, commands back to the page |
 | `Services/HubClient.cs` | Event stream and POSTs to the hub |
 | `Services/KeyWatcher.cs` | Raw Input start key |
+| `Services/KeySender.cs` | The opt-in key sender: decision rules, scan codes, SendInput |
 | `Services/AlertOverlay.cs` | The click-through alert window |
 | `Services/AppSettings.cs` | Settings in `%APPDATA%\MWatch\settings.json`, start with Windows |
 

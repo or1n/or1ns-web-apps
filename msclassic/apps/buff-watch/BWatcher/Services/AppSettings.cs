@@ -20,6 +20,10 @@ public sealed class AppSettings
     /// <summary>The MapleStory cursor inside MWatch, like in the web apps.</summary>
     public bool MapleCursor { get; set; } = true;
 
+    /// <summary>Key sending (W3): OFF by default. The rule ids the owner allowed, comma separated.</summary>
+    public bool KeySendOn { get; set; }
+    public string KeyRules { get; set; } = "";
+
     private static string Dir => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "MWatch");
     private static string File_ => Path.Combine(Dir, "settings.json");
 

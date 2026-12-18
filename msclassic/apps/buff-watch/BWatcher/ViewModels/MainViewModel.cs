@@ -82,6 +82,15 @@ public sealed partial class MainViewModel : ObservableObject
     partial void OnThemeIndexChanged(int value) { if (_loading) return; _settings.Theme = value; _settings.Save(); LookChanged?.Invoke(); }
     partial void OnZoomPctChanged(double value) { OnPropertyChanged(nameof(ZoomText)); if (_loading) return; _settings.Zoom = (int)Math.Round(value); _settings.Save(); LookChanged?.Invoke(); }
 
+    // ---- key sending (W3): off by default, per-rule allow list, rate limit, visible log, panic key Ctrl+Shift+Pause ----
+    public KeySender Keys2 { get; } = new();
+    [ObservableProperty] public partial bool KeySendOn { get; set; }
+    [ObservableProperty] public partial string KeyRulesText { get; set; } = "";
+    [ObservableProperty] public partial string KeyLog { get; set; } = "No key requests yet.";
+    private static HashSet<string> ParseRules(string t) => t.Split([',', ' ', ';'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToHashSet(StringComparer.Ordinal);
+    partial void OnKeySendOnChanged(bool value) { Keys2.ClearPanic(); Keys2.Enabled = value; if (_loading) return; _settings.KeySendOn = value; _settings.Save(); }
+    partial void OnKeyRulesTextChanged(string value) { Keys2.AllowedRules = ParseRules(value); if (_loading) return; _settings.KeyRules = value; _settings.Save(); }
+
     private bool _loading = true;
 
     public MainViewModel(HubClient hub, AlertOverlay overlay, VitalsOverlay vitals, AppSettings settings)
@@ -94,6 +103,11 @@ public sealed partial class MainViewModel : ObservableObject
         MapleCursorOn = settings.MapleCursor;
         ThemeIndex = Math.Clamp(settings.Theme, 0, 2); ZoomPct = Math.Clamp(settings.Zoom, 70, 160);
         _overlay.GameTitle = WindowTitle; _overlay.Enabled = OverlayOn;
+        KeyRulesText = settings.KeyRules; Keys2.GameTitle = WindowTitle; KeySendOn = settings.KeySendOn;
+        Keys2.Logged += () => _ui.TryEnqueue(() => KeyLog = string.Join("\n", Keys2.Log.Take(8)));
+        Keys2.PanicStopped += () => _ui.TryEnqueue(() => { KeySendOn = false; _settings.KeySendOn = false; _settings.Save(); });
+        hub.KeyAsked += k => Task.Run(() => Keys2.Request(k.Rule ?? "", k.Key ?? ""));
+        var panic = _ui.CreateTimer(); panic.Interval = TimeSpan.FromMilliseconds(100); panic.Tick += (_, _) => Keys2.PollPanic(); panic.Start();
         _loading = false;
 
         hub.Connected += on => _ui.TryEnqueue(() => { HubOk = on; HubText = on ? "Connected · " + HubClient.Base.Authority : "Not running: start the MSClassic tray"; if (on) { _ = LoadDesignAsync(); _ = Task.Run(Services.Icons.WarmAllSkillsAsync); } });
@@ -233,7 +247,7 @@ public sealed partial class MainViewModel : ObservableObject
 
     partial void OnSelectedChanged(BuffRow? value) => RecordCommand.NotifyCanExecuteChanged();
     partial void OnPageOkChanged(bool value) => RecordCommand.NotifyCanExecuteChanged();
-    partial void OnWindowTitleChanged(string value) { if (_loading) return; _settings.WindowTitle = value.Trim(); _settings.Save(); _overlay.GameTitle = _settings.WindowTitle; _vitals.GameTitle = _settings.WindowTitle; _vitals.ResetGame(); _overlay.ResetGame(); }
+    partial void OnWindowTitleChanged(string value) { if (_loading) return; _settings.WindowTitle = value.Trim(); _settings.Save(); _overlay.GameTitle = _settings.WindowTitle; Keys2.GameTitle = _settings.WindowTitle; _vitals.GameTitle = _settings.WindowTitle; _vitals.ResetGame(); _overlay.ResetGame(); }
     partial void OnOverlayOnChanged(bool value) { if (_loading) return; _settings.OverlayOn = value; _settings.Save(); _overlay.Enabled = value; }
     partial void OnCloseToTrayChanged(bool value) { if (_loading) return; _settings.CloseToTray = value; _settings.Save(); }
     partial void OnStartWithWindowsChanged(bool value) { if (!_loading) AppSettings.StartWithWindows = value; }
