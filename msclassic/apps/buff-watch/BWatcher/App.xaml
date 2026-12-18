@@ -7,17 +7,15 @@
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
                 <XamlControlsResources xmlns="using:Microsoft.UI.Xaml.Controls" />
+                <ResourceDictionary Source="ms-appx:///Theme/MapleTokens.xaml" />
             </ResourceDictionary.MergedDictionaries>
             <Style x:Key="Card" TargetType="Border">
-                <Setter Property="Background" Value="{ThemeResource CardBackgroundFillColorDefaultBrush}" />
-                <Setter Property="BorderBrush" Value="{ThemeResource CardStrokeColorDefaultBrush}" />
+                <Setter Property="Background" Value="{ThemeResource MsSurfaceBrush}" />
+                <Setter Property="BorderBrush" Value="{ThemeResource MsLineBrush}" />
                 <Setter Property="BorderThickness" Value="1" />
-                <Setter Property="CornerRadius" Value="{StaticResource OverlayCornerRadius}" />
+                <Setter Property="CornerRadius" Value="0" />
                 <Setter Property="Padding" Value="16" />
             </Style>
-            <SolidColorBrush x:Key="GoodBrush" Color="#3FB97A" />
-            <SolidColorBrush x:Key="BadBrush" Color="#E5484D" />
-            <SolidColorBrush x:Key="IdleBrush" Color="#8A8F98" />
         </ResourceDictionary>
     </Application.Resources>
 </Application>

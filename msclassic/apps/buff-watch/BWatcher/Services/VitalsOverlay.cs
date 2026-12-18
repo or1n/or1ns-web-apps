@@ -254,10 +254,10 @@ public sealed class VitalsOverlay : IDisposable
     }
 
     // ---- the Maple look: cream frame, navy body, grooved gauges with banded fills, Tahoma labels, the game's own number font
-    private static readonly Color Cream = Color.FromArgb(216, 200, 143), Gold = Color.FromArgb(255, 216, 74), Ink = Color.FromArgb(10, 13, 23);
-    private static readonly Color[] HpBands = [Color.FromArgb(255, 176, 160), Color.FromArgb(240, 72, 60), Color.FromArgb(194, 36, 32), Color.FromArgb(126, 18, 18)];
-    private static readonly Color[] MpBands = [Color.FromArgb(196, 236, 255), Color.FromArgb(74, 166, 240), Color.FromArgb(42, 108, 204), Color.FromArgb(21, 61, 138)];
-    private static readonly Color[] XpBands = [Color.FromArgb(255, 248, 184), Color.FromArgb(246, 207, 48), Color.FromArgb(209, 154, 18), Color.FromArgb(140, 96, 10)];
+    private static readonly Color Cream = Theme.MapleTokens.Cream, Gold = Theme.MapleTokens.Gold, Ink = Theme.MapleTokens.Ink;
+    private static readonly Color[] HpBands = Theme.MapleTokens.HpBands;
+    private static readonly Color[] MpBands = Theme.MapleTokens.MpBands;
+    private static readonly Color[] XpBands = Theme.MapleTokens.XpBands;
     private static readonly double[] BandAt = [0, 0.22, 0.55, 0.82, 1];
 
     private static void Draw(Graphics g, HudDesign d, VitalsReading r)
@@ -272,7 +272,7 @@ public sealed class VitalsOverlay : IDisposable
                 using (var br = new LinearGradientBrush(pn, Color.FromArgb(58, 74, 107), Color.FromArgb(24, 32, 58), 90f)) g.FillRectangle(br, pn);
                 int t = px(1); using var o = new Pen(Color.FromArgb(13, 18, 32), px(2)); g.DrawRectangle(o, pn.X + px(1), pn.Y + px(1), pn.Width - px(2) - 1, pn.Height - px(2) - 1);
                 using var c1 = new Pen(Cream, t); g.DrawRectangle(c1, pn.X + px(2), pn.Y + px(2), pn.Width - px(4) - 1, pn.Height - px(4) - 1);
-                using var c2 = new Pen(Color.FromArgb(106, 90, 52), t); g.DrawRectangle(c2, pn.X + px(3), pn.Y + px(3), pn.Width - px(6) - 1, pn.Height - px(6) - 1);
+                using var c2 = new Pen(Theme.MapleTokens.FrameInner, t); g.DrawRectangle(c2, pn.X + px(3), pn.Y + px(3), pn.Width - px(6) - 1, pn.Height - px(6) - 1);
             }
             else { using var br = new SolidBrush(Color.FromArgb(200, 12, 14, 16)); g.FillRectangle(br, pn); using var pen = new Pen(Color.FromArgb(60, 255, 255, 255)); g.DrawRectangle(pen, pn.X, pn.Y, pn.Width - 1, pn.Height - 1); }
         }
@@ -290,7 +290,7 @@ public sealed class VitalsOverlay : IDisposable
         double pct = Math.Clamp(b.Pct, 0, 100); var bands = kind == "hp" ? HpBands : kind == "mp" ? MpBands : XpBands;
         bool sprite = game && GaugeSprites.Draw(g, kind, rc, pct);
         if (!sprite) {
-        if (maple) { using var rim = new Pen(Color.FromArgb(143, 126, 82), one); g.DrawRectangle(rim, rc.X - one, rc.Y - one, rc.Width + one * 2 - 1, rc.Height + one * 2 - 1); }
+        if (maple) { using var rim = new Pen(Theme.MapleTokens.Rim, one); g.DrawRectangle(rim, rc.X - one, rc.Y - one, rc.Width + one * 2 - 1, rc.Height + one * 2 - 1); }
         using (var br = new SolidBrush(Ink)) g.FillRectangle(br, rc);
         int fw = (int)Math.Round((rc.Width - one * 2) * pct / 100), fh = rc.Height - one * 2, fx = rc.X + one, fy = rc.Y + one;
         if (fw > 0)

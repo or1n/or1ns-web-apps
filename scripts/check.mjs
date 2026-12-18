@@ -89,6 +89,20 @@ if (run("html")) {
   ratchet("hostUrls", hosts);
 }
 
+
+// MapleStory look: colours come from shared/design/tokens/maple.tokens.json (generated outputs must be current), and raw hex colours
+// in the MSClassic apps' own CSS may only go down (use var(--ms-*) or the old aliases instead).
+if (run("tokens")) {
+  const t = spawnSync(process.execPath, [join(ROOT, "scripts", "build-tokens.mjs"), "--check"], { cwd: ROOT, encoding: "utf8" });
+  say(t.status === 0 ? "tokens: generated outputs current" : "tokens: " + (t.stderr || "").trim().split("\n").slice(-2).join(" "));
+  if (t.status !== 0) failed = true;
+  let raw = 0;
+  const css = (d) => { try { for (const n of readdirSync(d)) { if (SKIP.has(n)) continue; const p = join(d, n); if (statSync(p).isDirectory()) css(p); else if (n.endsWith(".css")) raw += (readFileSync(p, "utf8").replace(/\/\*[^]*?\*\//g, "").match(/#[0-9a-fA-F]{6}\b|#[0-9a-fA-F]{3}\b/g) || []).length; } } catch { /* none */ } };
+  const apps = join(ROOT, "msclassic", "apps");
+  try { for (const a of readdirSync(apps)) css(join(apps, a)); } catch { /* none */ }
+  ratchet("rawColors", raw);
+}
+
 // keys, tokens and private keys must never reach git (scripts/secret-scan.mjs)
 if (run("secrets")) {
   const { scanTree } = await import("./secret-scan.mjs");
