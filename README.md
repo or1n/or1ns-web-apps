@@ -28,7 +28,7 @@ Port 8770. Pixel-art style (only these apps, MWatch and the extension use it). G
 | [Chrome extension](https://github.com/or1n/or1ns-web-msclassic-market-chromium-extension) | Chrome extension that reads public market pages into the hub | `docs/screenshots/01-panel.png` (planned) |
 | [Tray](https://github.com/or1n/or1ns-web-msclassic-tray) | Windows tray that starts and stops the servers | `docs/screenshots/01-menu.png` (planned) |
 | Potion Market (archived, or1ns-web-msclassic-potion-market public after history clean-up) | Potion prices per HP and MP, discontinued December 2026 | not planned |
-| MWatch (in this repo, `msclassic/apps/buff-watch`) | Windows companion of Maple Watch: overlay, start key, recording | `docs/screenshots/mwatch-01.png` (planned) |
+| MWatch (in this repo, `msclassic/apps/buff-watch`) | Windows companion of Maple Watch: overlay, start key, recording | ![MWatch](docs/screenshots/mwatch-01.png) |
 
 Existing screenshots: [Wiki](docs/screenshots/wiki-01-items.webp), [Sin Builder](msclassic/apps/sin-builder/docs/screenshots/01-hero.webp), [Scroll Lab](msclassic/apps/scroll-lab/docs/screenshots/01-hero.webp), [Market](msclassic/apps/market/docs/screenshots/01-hero.webp), [NX Portfolio](msclassic/apps/nx-portfolio/docs/screenshots/01-hero.webp) (webp, to be replaced by the dark transparent PNG set).
 
