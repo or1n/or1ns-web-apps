@@ -16,6 +16,9 @@ Routes not listed here are still plain `if` checks in the servers (see `docs/API
 | POST | `/api/game/extract` | Run the game extract again from the installed game (needs the local write token when sent without an Origin); the new, edited and removed items are reported in /api/game/status. | 1024 bytes |
 | POST | `/api/game/refused/clear` | Forget the list of refused items (the pop-up's dismiss). | 1024 bytes |
 | GET | `/api/game/status` | The game files: version and extract time, whether the game changed since, items the sites showed that the game does not have (refused), the last extract's changes. | - |
+| GET | `/api/game/triage` | The owner's stored decisions about unmatched names: ignored (not in game / not an item) and spelling aliases. | - |
+| POST | `/api/game/triage` | Decide one unmatched name: { kind: ignore | not_item | alias | undo, name, item_id? (alias: a game id), reason? }. Stored additively and reversible with undo; logged. | 2048 bytes |
+| GET | `/api/game/version` | Game version and maintenance: our extract (build, date, inferred version), the newest update post, up_to_date true/false/null with a reason, next/current/recent maintenance, last 30 updates. | - |
 | GET | `/api/hunt-stats` | Listings of the newest scan of every item that pass stat rules (the extension's Hunt tab): ?stats=luk:5,dex:3 &match=all|any &cat=Equip &sub=Top,Bottom &job=Thief &lvMin= &lvMax= &name= &slots=<min slots left> &clean=1 &within=<minutes> &sort=price|newest|stat &limit=<=500. | - |
 | GET | `/api/items` | Items: ?q= name or id, ?category=, ?site_category=, ?sort=name|id, ?fields=a,b, ?limit= (up to 20000 on this PC, 100 elsewhere) and ?cursor= (the answer has total and next_cursor). | - |
 | GET | `/api/items/:id(\d+|by)` | One item with its whole record: by hub id, ?game=<game id>, or ?site=&site_id=. | - |
@@ -23,6 +26,7 @@ Routes not listed here are still plain `if` checks in the servers (see `docs/API
 | GET | `/api/listing-stats` | The notable stats of scanned listings and sales with the item's clean value and range from the game files: ?item=<id> and/or ?stat=watk|luk|dex|..., ?min=, ?max=, ?limit= (up to 500). | - |
 | GET | `/api/log` | The newest log lines (n, level, src, q). | - |
 | POST | `/api/log` | Page errors and notes from the browser go to the server log (cut to plain fields). | 262144 bytes |
+| GET | `/api/need` | What the hub still needs from one site: ?site=cozy.markets|meso.watch|meowdb.com|kerning.gg|g2g|classicrank|nexon, optional &since=<stamp> (answers { same: true } when nothing changed), &ds=<dataset>&after=<item id> to page, &hours=1..168 (price freshness). Short arrays, at most 2000 per dataset, ETag and 304. | - |
 | GET | `/api/prices` | Usual and lowest price for up to 500 item ids (?ids=1,2,3). | - |
 | POST | `/api/shutdown` | Stop the hub (needs the local write token when sent without an Origin). | 1024 bytes |
 | GET | `/api/sources` | The data sources the hub knows. | - |
