@@ -59,7 +59,7 @@ flowchart LR
   D[shared/ design + guard] -.-> W & S & L & M & N
 ```
 
-The extension panel, Buff Watch and the tray have their own repos and pages.
+The extension panel, Maple Watch and the tray have their own repos and pages.
 
 ## How the repos relate
 - **`shared`** is the base: design CSS, browser parts and the server parts (guard, suite server, caching). Every other repo imports it by path (`/shared/...` in pages, `../shared/node/...` in servers).
