@@ -44,3 +44,13 @@ msclassic (`msclassic/apps`): hub 8770 (`hub`, wiki `/hub/`), `sin-builder` `/si
 
 ## Data page and scanning
 Wiki Data page: `hub/web/data.html`, `hub/web/js/data.mjs` (coverage from `/api/coverage`), scan builder `shared/js/scan-builder.mjs` (plans from `/api/scan-plan`, jobs run by the extension).
+
+## GitHub repos (account or1n)
+| State | Repos |
+|---|---|
+| Public | or1ns-web-apps, or1ns-web-monoframe, or1ns-web-msclassic-{market, scroll-lab, sin-builder, tray, market-chromium-extension}, or1ns-web-personal-{app-inventory, invoices, planner, splitter, tray}, or1n (profile) |
+| Private until history is cleaned | or1ns-web-shared, or1ns-web-msclassic-hub, or1ns-web-msclassic-nx-portfolio, or1ns-web-msclassic-potion-market (archived), or1ns-web-personal-resume |
+| Private data hubs | or1ns-web-personal-hub (was personal-data), or1ns-web-monoframe-hub (was monoframe-data); code stays in the app repos, data stays local and git-ignored |
+| Archived, replaced | monoframe-app (now or1ns-web-monoframe), or1n-visual-monitor-template (now Maple Watch and MWatch), or1ns-web-hub-msclassic-data, invoice-builder |
+
+Other old repos (userscripts, YouTube buttons, Artale calculator) stay private and are not cloned; a code map folder under `C:\code\repos` is not needed yet.
