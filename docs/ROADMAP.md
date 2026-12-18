@@ -584,7 +584,7 @@ You decided to drop it: the shared UI layer (`shared/`, `UI-DATABASE.md`) alread
 Goal: a faster, more logical extension with clear feedback per site. Checked against the code on 2026-12-17 before each step.
 Files: `msclassic/apps/chrome-extensions/msclassic-market/`; test `hub/lib/extension-files.test.mjs`.
 - [x] UI: five tabs, status on top, one console control, console above/beside/below, console text size, level filter, square movable minimise kept inside the window, themed scrollbars (extension 0.40.6 to 0.40.10).
-- [~] 1. Load only what a site needs: the sites without the panel (kerning, msclassicfashion, g2g, nexon, cdn.meowdb) no longer load panel, jobs or passive reader (0.40.8, test). Open: cozy.markets, meso.watch and meowdb still load every script at `document_start`; start the panel after `document_idle`. Same work as B2 (one script per site).
+- [x] 1. Load only what a site needs: the sites without the panel load no panel, jobs or passive reader (0.40.8); on cozy.markets, meso.watch and meowdb the panel and the job runner are a second content script at `document_idle`, the readers stay at `document_start`, and `banner.js` waits for them (0.40.11, test). Not yet a script per site: that is B2.
 - [~] 2. Fewer timers: the 500 ms and 1 s polls skip hidden tabs (0.40.8). Open: replace the rail state and request view polls with events.
 - [ ] 3. Put the console inside the panel's shadow root (one host, no placement code).
 - [ ] 4. Replace CSS `zoom` by a rem scale (zoom relayouts everything on each size change; needs a visual check).
