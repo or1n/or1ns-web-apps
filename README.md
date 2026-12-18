@@ -1,88 +1,107 @@
 # or1n's web apps
 
+**Local web apps on one shared design system: MapleStory Classic tools, personal tools and a studio site**
+
 <!-- shared:begin -->
 > **How this is made.** I'm a software developer (or1n). I build and learn in the open and use AI coding assistants, mainly Claude (Anthropic), to draft, review and explain code. I design, test and decide every change myself. This is stated openly.
 <!-- shared:end -->
 
-One shared design and code base (`shared/`) and three suites of local web apps. Each suite is one server on one port with its apps mounted by path; each app keeps its own data. Nothing needs a build step or installed packages to run (dev tools for tests, types and lint are in the root `package.json` only).
+[![Open repo](https://img.shields.io/badge/Open%20repo-or1ns--web--apps-2ea043?style=for-the-badge&logo=github)](https://github.com/or1n/or1ns-web-apps)
 
-Repos hold the methods (code, algorithms, parsers, tests). Game data and formulas live in the Wiki repo (`msclassic/apps/hub`). Personal data (profiles, holdings, databases, raw captures of other sites) stays on the PC and is never committed. `MAP.md` says where to change what; `docs/` holds the roadmap and API overview.
+One shared design and code base and three suites of local web apps. Each suite is one server on one port with its apps mounted by path; each app keeps its own data. Nothing needs a build step or installed packages to run (dev tools for tests, types and lint are in the root `package.json` only). Repos hold the methods (code, algorithms, parsers, tests); personal data stays on the PC and is never committed. `MAP.md` says where to change what.
 
-## What it looks like
+**Theme.** The library has two styles: `maple-pixel` (only for the MapleStory Classic web apps, MWatch and the Chrome extension) and `standard` (flat, no pixel art, for Personal and Monoframe). Both show a loading screen.
 
-Local web apps on one shared design system. Screenshots use public data only.
+![How the web apps fit together](docs/diagrams/architecture.svg)
 
-![Wiki: every item, price and sale](docs/screenshots/wiki-01-items.webp)
+## MSClassic: tools for the MapleStory Classic World MMORPG
 
-| App | Screenshot |
-| --- | --- |
-| Sin Builder: gear, damage, budget | ![Sin Builder](msclassic/apps/sin-builder/docs/screenshots/01-hero.webp) |
-| Scroll Lab: buy, scroll, resell maths | ![Scroll Lab](msclassic/apps/scroll-lab/docs/screenshots/01-hero.webp) |
-| Market: inflation and timing | ![Market](msclassic/apps/market/docs/screenshots/01-hero.webp) |
-| NX Portfolio: cash items in meso and money (demo data) | ![NX Portfolio](msclassic/apps/nx-portfolio/docs/screenshots/01-hero.webp) |
+Port 8770. Pixel-art style (only these apps, MWatch and the extension use it). Game data and formulas live in the hub.
 
-### The Wiki and hub pages
+| App | What it does | Screenshot |
+| --- | --- | --- |
+| Hub (Wiki) (public after history clean-up) | Database, API and the Wiki: every item, buff, cash entry and skill, prices and sales, data health, algorithms, Maple Watch | `docs/screenshots/01-items.png` (planned) |
+| [Sin Builder](https://github.com/or1n/or1ns-web-msclassic-sin-builder) | Plans the cheapest gear for an assassin's damage target | `docs/screenshots/01-hero.png` (planned) |
+| [Scroll Lab](https://github.com/or1n/or1ns-web-msclassic-scroll-lab) | Buy, scroll and resell maths | `docs/screenshots/01-hero.png` (planned) |
+| [Market](https://github.com/or1n/or1ns-web-msclassic-market) | Reads the player market: inflation, timing, history | `docs/screenshots/01-hero.png` (planned) |
+| NX Portfolio (public after history clean-up) | Cash items in meso and money | `docs/screenshots/01-hero.png` (planned) |
+| [Chrome extension](https://github.com/or1n/or1ns-web-msclassic-market-chromium-extension) | Chrome extension that reads public market pages into the hub | `docs/screenshots/01-panel.png` (planned) |
+| [Tray](https://github.com/or1n/or1ns-web-msclassic-tray) | Windows tray that starts and stops the servers | `docs/screenshots/01-menu.png` (planned) |
+| Potion Market (archived, or1ns-web-msclassic-potion-market public after history clean-up) | Potion prices per HP and MP, discontinued December 2026 | not planned |
+| MWatch (in this repo, `msclassic/apps/buff-watch`) | Windows companion of Maple Watch: overlay, start key, recording | `docs/screenshots/mwatch-01.png` (planned) |
 
-**Game data**: every item, buff, cash shop entry and skill from the game extract.
+Existing screenshots: [Wiki](docs/screenshots/wiki-01-items.webp), [Sin Builder](msclassic/apps/sin-builder/docs/screenshots/01-hero.webp), [Scroll Lab](msclassic/apps/scroll-lab/docs/screenshots/01-hero.webp), [Market](msclassic/apps/market/docs/screenshots/01-hero.webp), [NX Portfolio](msclassic/apps/nx-portfolio/docs/screenshots/01-hero.webp) (webp, to be replaced by the dark transparent PNG set).
 
-![Wiki game page](docs/screenshots/wiki-02-game.webp)
+## Personal: everyday tools
 
-**Nexon patch tracker**: patch notes and posts saved from the official site, filtered by change kind (buff, nerf, new, fix).
+Port 8780. Flat non-pixel theme with its own loading screen. Each app has its own JSON files in the user data folder.
 
-![Nexon patch tracker](docs/screenshots/wiki-03-nexon-patch-tracker.webp)
+| App | What it does | Screenshot |
+| --- | --- | --- |
+| [Planner](https://github.com/or1n/or1ns-web-personal-planner) | Lists, a day plan and a week plan | `docs/screenshots/01-hero.png` (planned) |
+| Resume Builder (public after history clean-up) | CV builder with A4 layout and ATS-readable output | `docs/screenshots/01-hero.png` (planned) |
+| [Invoices](https://github.com/or1n/or1ns-web-personal-invoices) | Invoices and quotes with a live A4 preview and PDF | `docs/screenshots/01-hero.png` (planned) |
+| [Expense Splitter](https://github.com/or1n/or1ns-web-personal-splitter) | Splits trip and event costs fairly, in any currency | `docs/screenshots/01-hero.png` (planned) |
+| [App Inventory](https://github.com/or1n/or1ns-web-personal-app-inventory) | Inventory of the programs on a PC, with a reviewable clean-up script | `docs/screenshots/01-hero.png` (planned) |
+| [Tray](https://github.com/or1n/or1ns-web-personal-tray) | Windows tray and one local server for the apps | `docs/screenshots/01-menu.png` (planned) |
 
-**Data health and scanning**: coverage per kind of item and how fresh each source is, with a click to see what is missing.
+## Monoframe: studio site
 
-![Data health](docs/screenshots/wiki-04-data-health.webp)
+Port 8790. Flat non-pixel theme with a loading screen.
 
-**Algorithms**: the maths behind the numbers, with the hub as the single place for it.
+| App | What it does | Screenshot |
+| --- | --- | --- |
+| [Monoframe site](https://github.com/or1n/or1ns-web-monoframe) | Bilingual business card for a design and photography studio | `docs/screenshots/01-hero.png` (planned) |
 
-![Algorithms](docs/screenshots/wiki-05-algorithms.webp)
+Data repos or1ns-web-personal-hub and or1ns-web-monoframe-hub hold the saved data of those suites (public after history clean-up). The shared base is Shared UI/UX library (public after history clean-up).
 
-### How it is built
+## How it works
 
-- **Server**: the hub is a Node 26 server using built-ins only (`node:http`, `node:sqlite`, `node:crypto`); the database, API and all maths live there, apps only draw.
-- **Front end**: vanilla JavaScript drawn with lit-html through one helper, a shared design system, Trusted Types enforced.
-- **Speed and caching**: fingerprinted assets cached for a year, ETag and 304 on pages, gzip/brotli, memoised endpoints. Measured this session: Sin Builder DOM ready about 0.5 s, NX Portfolio about 120 ms, Wiki and Scroll Lab about 100 ms.
-- **Security**: local-only, shared guard with rate limits and blocking, strict CSP, secret scan in the checks, no personal data in repos.
-- **Quality gates**: `node scripts/check.mjs` (tests, types, lint, raw HTML, secrets, docs, ratchets).
+**Server holds, browser draws.** The database, API and all maths are on the server (plain Node: `node:http`, `node:sqlite`, `node:crypto`; pure modules in `formulas/` tested with `node:test`; no Python). Pages draw with lit-html under Trusted Types and keep only layout and theme caches.
 
-```mermaid
-flowchart LR
-  X[Chrome extension] --> H[(Hub: node:sqlite)]
-  G[Game extract] --> H
-  H --> W[Wiki]
-  H --> S[Sin Builder]
-  H --> L[Scroll Lab]
-  H --> M[Market]
-  H --> N[NX Portfolio]
-  D[shared/ design + guard] -.-> W & S & L & M & N
-```
+![Server holds vs browser holds](docs/diagrams/server-vs-browser.svg)
 
-The extension panel, Maple Watch and the tray have their own repos and pages.
+**Ingest.** The extension asks the hub what it still needs, reads only declared fields politely, and the hub validates every write against a declared shape before storing.
+
+![Ingest flow](docs/diagrams/ingest-flow.svg)
+
+**Safety.** Loopback guard, CSP with Trusted Types, cross-site write check, write token, shape gate, secret-free exports.
+
+![Safety measures](docs/diagrams/safety.svg)
+
+**Backup, export, import.** Atomic writes, daily backups, exports without secrets.
+
+![Backup, export and import](docs/diagrams/backup-export-import.svg)
+
+![Three suites](docs/diagrams/suites.svg)
+
+### How the maths is calculated
+Everything numeric is computed on the server in pure modules under `msclassic/apps/hub/formulas/` (scroll engine, Sin damage and optimiser, inflation, market model, kill odds, countdown reading), each with a `node:test` file next to it. Routes return only declared fields, paged and capped, memoised with content-hash ETags. Apps only draw the answers. Details: hub README (public after history clean-up).
+
+### Maple Watch
+One Wiki page that merged the vitals overlay and the buff watch: it reads buff icons, countdown digits and HP, MP, EXP from the window you share, and applies recast rules. **MWatch** is its Windows companion (overlay, start key, recording). It reads pixels only and never touches the game process.
+
+![Maple Watch](docs/diagrams/maple-watch.svg)
+
+### Desktop apps (first version)
+| App | What it does | How it works | How it is coded |
+| --- | --- | --- | --- |
+| MWatch | Overlay, start key, recording and status for Maple Watch | Listens to the hub's event stream, draws click-through alerts, gets your key through Raw Input | C# on .NET 10, WinUI 3, MVVM, source-generated JSON, `LibraryImport`; `msclassic/apps/buff-watch` |
+| MSClassic tray | Starts, stops and watches the MSClassic server | Reads `config.json`, runs `node`, restarts on folder changes | One shared C# tray program (`shared/tray`), WinUI 3 |
+| Personal tray | The same for the Personal suite on 8780 | Same program, other config | Same program |
+
+![Desktop apps](docs/diagrams/desktop-apps.svg)
+
+## Screenshots still needed
+Dark theme, transparent PNG, one isolated element, rounded corners, tight crop, plus one light shot per repo. The planned file names are in the table above and in each repo README (`docs/screenshots/`).
 
 ## How the repos relate
-- **`shared`** is the base: design CSS, browser parts and the server parts (guard, suite server, caching). Every other repo imports it by path (`/shared/...` in pages, `../shared/node/...` in servers).
-- **MSClassic suite (port 8770)**: the hub owns the database, the API and all game maths; Sin Builder, Scroll Lab, Market, NX Portfolio and the extension only draw hub answers and send data to it. The tray starts and watches the server.
-- **Personal suite (port 8780)**: Planner, Resume, Invoices, Splitter and App Inventory are independent apps, each with its own JSON files in the user data folder, served by one tray-managed server.
-- **Monoframe (port 8790)**: a static business card on the shared site kit.
+- **Shared base** is imported by path by every other repo (`/shared/...` in pages, `../shared/node/...` in servers).
+- **MSClassic:** the hub owns the database, API and maths; the apps and the extension draw hub answers and send data to it; the tray starts the server.
+- **Personal:** independent apps with their own JSON files, served by one tray-managed server.
+- **Monoframe:** a static site on the shared site kit.
 
-| Repo | What |
-| --- | --- |
-| `or1ns-web-shared` | Shared UI and UX, design tokens, server helpers, tray program (no game logic) |
-| `or1ns-web-msclassic-hub` | MSClassic Hub (the Wiki): database, API, wiki browser, MapleStory game data and formulas |
-| `or1ns-web-msclassic-sin-builder` | Sin Builder |
-| `or1ns-web-msclassic-scroll-lab` | Scroll Lab |
-| `or1ns-web-msclassic-market` | Market (Compass) |
-| `or1ns-web-msclassic-nx-portfolio` | NX Portfolio |
-| `or1ns-web-msclassic-potion-market` | Potion Market (archived, discontinued December 2026) |
-| `or1ns-web-msclassic-tray` | Windows tray launcher for MSClassic |
-| `or1ns-web-msclassic-market-chromium-extension` | Chrome extension that captures market data and pages |
-| `or1ns-web-personal-planner`, `-resume`, `-invoices`, `-splitter`, `-app-inventory` | Personal apps |
-| `or1ns-web-personal-tray` | Windows tray launcher for the Personal suite |
-| `or1ns-web-monoframe` | Monoframe front page |
-
-This umbrella repo links `shared` and the MSClassic repos as submodules: `git clone --recurse-submodules`. The personal apps and Monoframe are their own repos checked out under `personal/` and `monoframe/` (ignored by the umbrella).
+This umbrella repo links the MSClassic repos as submodules (`git clone --recurse-submodules`); the personal apps and Monoframe are their own repos under `personal/` and `monoframe/` (ignored by the umbrella).
 
 ## Thanks and credits
 
