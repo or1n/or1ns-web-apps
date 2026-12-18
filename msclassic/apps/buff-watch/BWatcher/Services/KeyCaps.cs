@@ -1,7 +1,7 @@
 using System.Collections.Concurrent;
 using System.Drawing;
 
-namespace BWatcher.Services;
+namespace MWatch.Services;
 
 /// <summary>
 /// The game's own key pictures for {key} (made by hub/tools/keycaps/make-keycaps.mjs, served at /data/sprites/keycaps/). The 1x picture is the

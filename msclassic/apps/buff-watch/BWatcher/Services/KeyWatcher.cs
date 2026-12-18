@@ -1,7 +1,7 @@
-namespace BWatcher.Services;
+namespace MWatch.Services;
 
 /// <summary>
-/// The Buff Watch start key, received with Raw Input (RIDEV_INPUTSINK): Windows sends BWatcher's own window a copy of each keyboard
+/// The Maple Watch start key, received with Raw Input (RIDEV_INPUTSINK): Windows sends MWatch's own window a copy of each keyboard
 /// event, also while the game has focus. This is how ordinary programs such as recorders and launchers see hotkeys. Nothing is hooked,
 /// blocked, changed or sent; the game receives its keys exactly as before.
 /// </summary>

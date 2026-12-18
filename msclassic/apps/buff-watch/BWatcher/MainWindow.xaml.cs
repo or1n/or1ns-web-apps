@@ -1,12 +1,12 @@
-using BWatcher.Services;
-using BWatcher.ViewModels;
+using MWatch.Services;
+using MWatch.ViewModels;
 using H.NotifyIcon;
 using Microsoft.UI;
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml.Media;
 using WinRT.Interop;
 
-namespace BWatcher;
+namespace MWatch;
 
 public sealed partial class MainWindow : Window
 {
@@ -37,7 +37,7 @@ public sealed partial class MainWindow : Window
 
         // tray icon with a native menu at the pointer
         var menu = new Cmd(ShowMenu);
-        _tray = new TaskbarIcon { ToolTipText = "BWatcher", NoLeftClickDelay = true, LeftClickCommand = new Cmd(ShowWindow), RightClickCommand = menu };
+        _tray = new TaskbarIcon { ToolTipText = "MWatch", NoLeftClickDelay = true, LeftClickCommand = new Cmd(ShowWindow), RightClickCommand = menu };
         var ico = Path.Combine(AppContext.BaseDirectory, "Assets", "bwatcher.ico");
         if (File.Exists(ico)) _tray.Icon = new System.Drawing.Icon(ico);
         _tray.ForceCreate();
@@ -158,11 +158,11 @@ public sealed partial class MainWindow : Window
     {
         var items = new (string Text, Action Run)[]
         {
-            ("Show BWatcher", ShowWindow),
-            ("Open Buff Watch page", () => Vm.OpenPageCommand.Execute(null)),
+            ("Show MWatch", ShowWindow),
+            ("Open Maple Watch page", () => Vm.OpenPageCommand.Execute(null)),
             ("Test alert", () => Vm.TestAlertCommand.Execute(null)),
             ("Open recordings", () => Vm.OpenRecordingsCommand.Execute(null)),
-            ("Report bug", () => System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("https://github.com/or1n/or1ns-web-apps/issues/new?labels=bug&title=BWatcher%3A%20") { UseShellExecute = true })),
+            ("Report bug", () => System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("https://github.com/or1n/or1ns-web-apps/issues/new?labels=bug&title=MWatch%3A%20") { UseShellExecute = true })),
             ("", () => { }),
             ("Exit", ExitApp),
         };
@@ -178,7 +178,7 @@ public sealed partial class MainWindow : Window
     }
 
     // Native popup menus follow dark mode only when the process opts in (uxtheme SetPreferredAppMode #135, FlushMenuThemes #136),
-    // the same as the MSClassic tray. Follows BWatcher's theme setting, or Windows.
+    // the same as the MSClassic tray. Follows MWatch's theme setting, or Windows.
     [System.Runtime.InteropServices.DllImport("uxtheme.dll", EntryPoint = "#135")] private static extern int SetPreferredAppMode(int mode);
     [System.Runtime.InteropServices.DllImport("uxtheme.dll", EntryPoint = "#136")] private static extern void FlushMenuThemes();
     private void ApplyMenuTheme()

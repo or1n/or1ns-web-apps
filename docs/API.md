@@ -14,14 +14,14 @@ this PC can reach it. `GET /ready` and `GET /health` say whether it is up.
 | Game data from the client (`routes-game.mjs`) | `/api/game/...` (items, maps, mobs, NPCs, quests, scrolls, skills, health) |
 | Market (`routes-market.mjs`) | `/api/listings`, `/api/sales`, `/api/history`, `/api/history-batch`, `/api/price-points`, `/api/prices/list`, `/api/market-snapshot`, `/api/market-by-type`, `/api/market-calibration`, `/api/inflation`, `/api/forecast`, `/api/overview`, `/api/cash-insights`, `/api/scroll-prices`, `/api/scroll-usage`, `/api/price-by-stat`, `/api/variants`, `/api/item-detail`, `/api/item-places`, `/api/item-stats`, `/api/items/lookup`, `/api/items/relink`, `/api/listing-flags`, `/api/hunt`, `/api/equip`, `/api/worn`, `/api/meso-prices`, `/api/megaphone`, `/api/external-ids`, `/api/classicrank/...`, `/api/icons/...`, `/api/icon`, `/api/jobs`, `/api/pace`, `/api/rate-limits`, `/api/prefs`, `/api/prefs/doc/:app` (per-app, per-profile settings document: GET with ETag, PUT with newest-wins and a 512 KB cap; `routes-prefs.mjs`), `/api/export`, `/api/export/status`, `/api/export/verify` (backup file with manifest, this PC only; `routes-export.mjs`), `/api/appstate`, `/api/scanned-items`, `/api/ext-log` |
 | Reference and wiki data (`routes-data.mjs`) | `/api/reference`, `/api/coverage`, `/api/coverage-of`, `/api/data-gaps`, `/api/gap-ids`, `/api/scan-plan`, `/api/crate-index`, `/api/crate-queue`, `/api/crates`, `/api/crafting`, `/api/npc-shops`, `/api/skills`, `/api/skill-build`, `/api/fashion`, `/api/fashion-items`, `/api/looks-catalog`, `/api/looks-available`, `/api/aliases`, `/api/rules`, `/api/alerts`, `/api/meowdb/card`, `/api/meowdb/api-capture`, `/api/mesowatch/item` |
-| BWatcher and overlay (`routes-data.mjs`) | `/api/buffs`, `/api/buffwatch/...` (state, events, sessions, frames, commands), `/api/overlay`, `/api/overlay/live`, `/api/overlay/alert` |
+| MWatch and overlay (`routes-data.mjs`) | `/api/buffs`, `/api/buffwatch/...` (state, events, sessions, frames, commands), `/api/overlay`, `/api/overlay/live`, `/api/overlay/alert` |
 | Extension ingest (`server.mjs`, `routes-extension.mjs`) | `/api/ingest`, `/api/catalog`, `/api/research/capture`, `/api/extension/build`, `/api/db/summary`, `/api/db/latest`, `/api/market/latest`, `/api/storage` |
 
 `node scripts/doctor.mjs` lists every endpoint with ok or FAIL.
 
 ## Why the suite uses it
 One database (`hub/data/msclassic.db`) serves every app. The Chrome extension posts what it reads on cozy.markets, meowdb,
-meso.watch, ClassicRank, kerning.gg and msclassicfashion; BWatcher posts buff state; the wiki and the apps read prices,
+meso.watch, ClassicRank, kerning.gg and msclassicfashion; MWatch posts buff state; the wiki and the apps read prices,
 items and game data. Because they all go through the same routes, the server does the checks (validation, item-id
 resolution, merges, parameterized SQL, DTOs instead of raw rows) once, and no app opens the database file itself.
 

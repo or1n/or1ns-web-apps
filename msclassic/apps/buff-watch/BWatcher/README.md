@@ -1,10 +1,10 @@
-# BWatcher
+# MWatch
 
-The Windows companion of **Maple Watch** (the web app that merged Buff Watch and Vitals) (`hub/web/maple-watch.html`). The web app does the watching: it reads the MapleStory window you share, recognises buff icons and learns their countdown. BWatcher adds what a browser cannot do:
+The Windows companion of **Maple Watch** (the web app that merged Maple Watch and Vitals) (`hub/web/maple-watch.html`). The web app does the watching: it reads the MapleStory window you share, recognises buff icons and learns their countdown. MWatch adds what a browser cannot do:
 
 | | |
 |---|---|
-| Live status | Hub, Buff Watch page, game window and start key, updated instantly |
+| Live status | Hub, Maple Watch page, game window and start key, updated instantly |
 | Buffs | The page's buff list with live status and recorded length |
 | Recording | Record the selected buff, stop or cancel, open the recordings folder |
 | Start key | Starts a recording when you press your key in the game |
@@ -16,9 +16,9 @@ Every overlay (alert, HP / MP / EXP) draws its pictures through `Services/SharpS
 ## How it stays safe
 
 - The screen is captured by the web page from the window you choose to share (Windows screen capture, with your consent).
-- BWatcher never opens, reads or writes the game process, never injects or hooks, and never sends keys or clicks.
-- The start key comes from **Raw Input**: Windows gives BWatcher a copy of your own key presses. The game receives them unchanged.
-- Alerts are drawn in BWatcher's own see-through, click-through window that never takes focus.
+- MWatch never opens, reads or writes the game process, never injects or hooks, and never sends keys or clicks.
+- The start key comes from **Raw Input**: Windows gives MWatch a copy of your own key presses. The game receives them unchanged.
+- Alerts are drawn in MWatch's own see-through, click-through window that never takes focus.
 - It talks only to the local hub on 127.0.0.1:8770.
 
 ## How it is built
@@ -36,7 +36,7 @@ Every overlay (alert, HP / MP / EXP) draws its pictures through `Services/SharpS
 | `Services/HubClient.cs` | Event stream and POSTs to the hub |
 | `Services/KeyWatcher.cs` | Raw Input start key |
 | `Services/AlertOverlay.cs` | The click-through alert window |
-| `Services/AppSettings.cs` | Settings in `%APPDATA%\BWatcher\settings.json`, start with Windows |
+| `Services/AppSettings.cs` | Settings in `%APPDATA%\MWatch\settings.json`, start with Windows |
 
 ## Build and install
 
@@ -44,4 +44,4 @@ Every overlay (alert, HP / MP / EXP) draws its pictures through `Services/SharpS
 .\publish.ps1
 ```
 
-Installs to `%LOCALAPPDATA%\Programs\BWatcher` with a Start menu shortcut, and starts it. Needs the .NET 10 SDK to build.
+Installs to `%LOCALAPPDATA%\Programs\MWatch` with a Start menu shortcut, and starts it. Needs the .NET 10 SDK to build.

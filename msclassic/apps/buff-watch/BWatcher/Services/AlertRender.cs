@@ -3,7 +3,7 @@ using System.Drawing.Drawing2D;
 using System.Drawing.Text;
 using System.Text.RegularExpressions;
 
-namespace BWatcher.Services;
+namespace MWatch.Services;
 
 /// <summary>
 /// Draws the alert exactly as the Alert design tab previews it (hub/web/overlay-render.mjs follows the same steps):

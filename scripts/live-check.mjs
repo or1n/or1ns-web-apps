@@ -1,7 +1,7 @@
 // Live check: is the running stack healthy right now? Run after every change:  node scripts/live-check.mjs
-// It only READS. It uses "localhost" (not 127.0.0.1) so it never counts as the Buff Watch page you may have open, and it never opens
+// It only READS. It uses "localhost" (not 127.0.0.1) so it never counts as the Maple Watch page you may have open, and it never opens
 // /hub/timers.html. Checks the hub (health, version, metrics, key API routes, every page), the Personal and Monoframe suites when they
-// listen, and that the tray and BWatcher processes are running. Exit code 1 when something that should work does not.
+// listen, and that the tray and MWatch processes are running. Exit code 1 when something that should work does not.
 import { execFileSync } from "node:child_process";
 import { request } from "node:http";
 import fs from "node:fs";
@@ -17,7 +17,7 @@ async function get(url, ms = 8000) {
 }
 
 const procs = (() => { try { return execFileSync("tasklist", ["/fo", "csv", "/nh"], { encoding: "utf8" }).toLowerCase(); } catch { return ""; } })();
-for (const [name, label] of [["msclassictray.exe", "MSClassic tray"], ["bwatcher.exe", "BWatcher"]]) say(procs.includes(`"${name}"`), `${label} is running`);
+for (const [name, label] of [["msclassictray.exe", "MSClassic tray"], ["bwatcher.exe", "MWatch"]]) say(procs.includes(`"${name}"`), `${label} is running`);
 
 const health = await get(`${HUB}/__health`);
 say(health.status === 200 && /"ok":true/.test(health.text), "hub /__health", health.status === 200 ? "" : `status ${health.status}`);
@@ -35,7 +35,7 @@ if (health.status === 200) {
   const dead = await get(`${HUB}/api/shutdown`); say(dead.status !== 200, "GET /api/shutdown does nothing", `status ${dead.status}`);
 }
 
-// every app in shared/apps.json, on its own suite's port, by the machine name "localhost" (timers.html, the live Buff Watch page, is never opened)
+// every app in shared/apps.json, on its own suite's port, by the machine name "localhost" (timers.html, the live Maple Watch page, is never opened)
 const apps = JSON.parse(fs.readFileSync(new URL("../shared/apps.json", import.meta.url), "utf8")).apps;
 for (const suite of ["personal", "monoframe"]) {
   const port = JSON.parse(fs.readFileSync(new URL("../shared/apps.json", import.meta.url), "utf8")).suites[suite].port;

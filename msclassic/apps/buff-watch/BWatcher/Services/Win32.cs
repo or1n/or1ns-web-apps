@@ -1,10 +1,10 @@
 using System.Runtime.InteropServices;
 
-namespace BWatcher.Services;
+namespace MWatch.Services;
 
 /// <summary>
-/// The Windows functions BWatcher uses. None of them touch another program: no memory reads, no hooks, no input sent.
-/// Windows are only listed and measured, keys are only received (Raw Input), and the overlay is BWatcher's own window.
+/// The Windows functions MWatch uses. None of them touch another program: no memory reads, no hooks, no input sent.
+/// Windows are only listed and measured, keys are only received (Raw Input), and the overlay is MWatch's own window.
 /// </summary>
 internal static partial class Win32
 {

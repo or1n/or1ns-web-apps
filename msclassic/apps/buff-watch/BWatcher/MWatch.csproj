@@ -1,11 +1,11 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <!-- BWatcher: the Windows companion of the Buff Watch web app. WinUI 3 (Windows App SDK), .NET 10, unpackaged and self-contained. -->
+  <!-- MWatch: the Windows companion of the Maple Watch web app. WinUI 3 (Windows App SDK), .NET 10, unpackaged and self-contained. -->
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <TargetFramework>net10.0-windows10.0.26100.0</TargetFramework>
     <TargetPlatformMinVersion>10.0.19041.0</TargetPlatformMinVersion>
-    <RootNamespace>BWatcher</RootNamespace>
-    <AssemblyName>BWatcher</AssemblyName>
+    <RootNamespace>MWatch</RootNamespace>
+    <AssemblyName>MWatch</AssemblyName>
     <Platforms>x64;ARM64</Platforms>
     <RuntimeIdentifiers>win-x64;win-arm64</RuntimeIdentifiers>
     <UseWinUI>true</UseWinUI>
@@ -23,7 +23,7 @@
     <DefaultItemExcludes>$(DefaultItemExcludes);obj/**;bin/**;dist/**</DefaultItemExcludes>
     <Version>2.0.3</Version>
     <Company>or1n</Company>
-    <Product>BWatcher</Product>
+    <Product>MWatch</Product>
     <AnalysisLevel>latest-recommended</AnalysisLevel>
     <NoWarn>$(NoWarn);CA1515;CA1031;CA2007;CA1303;CA1305;CA1848</NoWarn>
   </PropertyGroup>

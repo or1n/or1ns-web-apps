@@ -18,8 +18,8 @@ Log: `web-apps/data/logs/wz-hud.log`.
   - StatusBar3: `mainBar/status/backgrnd`, 198x37;
   - inventory window: `Item.img/backgrnd`, 209x289.
 
-  Each glyph or gauge is then scaled by `k` before matching. This is the same idea as Buff Watch's `ICON_PX`, applied to fixed UI art instead of guessed icon sizes.
-- **Bitmap fonts versus text.** HUD numbers use bitmap digit fonts, and `hud.json fonts` holds 15 sets with 168 glyphs. Those can be read exactly by per-glyph template matching. Text is drawn with the client font instead: names, job, meso amount, the buff countdown and tooltips. That font is `UI/Font/NotoSansKRMedium.img`, a raw OpenType font extracted to `sprites/hud/font/NotoSansKRMedium.ttf` (6.2 MB). Text needs glyphs rendered from that font at the client size, or learned glyphs as Buff Watch does now.
+  Each glyph or gauge is then scaled by `k` before matching. This is the same idea as Maple Watch's `ICON_PX`, applied to fixed UI art instead of guessed icon sizes.
+- **Bitmap fonts versus text.** HUD numbers use bitmap digit fonts, and `hud.json fonts` holds 15 sets with 168 glyphs. Those can be read exactly by per-glyph template matching. Text is drawn with the client font instead: names, job, meso amount, the buff countdown and tooltips. That font is `UI/Font/NotoSansKRMedium.img`, a raw OpenType font extracted to `sprites/hud/font/NotoSansKRMedium.ttf` (6.2 MB). Text needs glyphs rendered from that font at the client size, or learned glyphs as Maple Watch does now.
 - **Glyph reader.** Use one algorithm for every bitmap font:
   1. Crop the number box from the layout vector.
   2. Binarise on the glyph colour: the alpha mask of the atlas glyph gives the expected pixels.
@@ -51,7 +51,7 @@ Log: `web-apps/data/logs/wz-hud.log`.
 
 The `CoolTime` frames are a dark mask that fills the icon from one edge (frame 8 covers about half). So the greyed share reads the elapsed fraction in 1/16 steps: `left ≈ duration * (1 - k/16)`. That gives ±6% of the duration even when no digits show.
 
-No digit sprites for buff time exist in `UI/*.img`. I searched every UI image for buff, cool, remain and time nodes, and the only digit sets are the quick-slot cooldown, item count, level, gauge and event-timer fonts. That matches what Buff Watch sees: whole minutes small in the bottom-left over 60 s, and big seconds in the middle from 59 to 5 s. The client renders both as text.
+No digit sprites for buff time exist in `UI/*.img`. I searched every UI image for buff, cool, remain and time nodes, and the only digit sets are the quick-slot cooldown, item count, level, gauge and event-timer fonts. That matches what Maple Watch sees: whole minutes small in the bottom-left over 60 s, and big seconds in the middle from 59 to 5 s. The client renders both as text.
 
 ### Buff catalogue (`hud.json buffs`)
 
@@ -73,14 +73,14 @@ No digit sprites for buff time exist in `UI/*.img`. I searched every UI image fo
 
   The shared cooldown is in `info.useCooldown` and `useCooldownSharedItemID`. For example, Power Elixir has 30 s shared with 2000004.
 
-### How it works today (hub `web/js/timers-page.mjs`, not BWatcher)
+### How it works today (hub `web/js/timers-page.mjs`, not MWatch)
 
 - The browser page captures the game with `getDisplayMedia`.
 - It matches each buff as a 24x24 grey NCC template inside a user-set area. The icon size is searched from 16 to 72 px.
 - Templates come from a recording of each buff, one look per second, or from the skill/item icon file until a recording exists.
 - The remaining time comes from learned digit glyphs. These are the difference from the fresh icon, in `MINBOX` (bottom-left 50%) and `SECBOX` (centre 64%), learned per icon size and shared across buffs.
 - The page posts its state to `/api/buffwatch/state`.
-- BWatcher (C# WinUI 3) only does three things: it watches the start key (Raw Input plus `GetAsyncKeyState`), it reads the state and alerts from the hub (`HubClient`, `http://127.0.0.1:8770/`), and it draws the alert overlay (`AlertOverlay`, `AlertRender`). BWatcher itself reads nothing from the screen.
+- MWatch (C# WinUI 3) only does three things: it watches the start key (Raw Input plus `GetAsyncKeyState`), it reads the state and alerts from the hub (`HubClient`, `http://127.0.0.1:8770/`), and it draws the alert overlay (`AlertOverlay`, `AlertRender`). MWatch itself reads nothing from the screen.
 
 ### Improvements
 
@@ -252,17 +252,17 @@ See section 1. The current hub implementation stays. The improvements are file-s
 | Event or map timer | `Event.img/timer1` (83x76, digits 6–10x12, `offsetMin` (21,18), `offsetSec` (45,18); atlas `event-timer.png`) | exact time left | 90% | Bitmap digits, exact. | Only on timed maps. |
 | Death and EXP loss | EXP drop plus HP 0 | `deathExpLoss(level, luk)` | 85% | Explains a bad EXP/h. | Rare event. |
 
-## 5. Extending BWatcher (not changed here)
+## 5. Extending MWatch (not changed here)
 
-BWatcher today is an input watcher plus an overlay. The screen reading happens in the hub page. Two options:
+MWatch today is an input watcher plus an overlay. The screen reading happens in the hub page. Two options:
 
 1. **Keep reading in the browser.** Recommended, about 70% confidence.
    - Add a HUD reader module next to `timers-page.mjs`, for example `web/js/hud-reader.mjs`, that loads `hud.json` and the atlases and reads the status bar from the same shared stream.
    - It posts to `/api/trackers/*`.
-   - BWatcher only gains new alert kinds in `Models.cs` (`OverlayAlert` with a `Kind`: vitals, cooldown, stock) and a persistent panel in `AlertOverlay`.
+   - MWatch only gains new alert kinds in `Models.cs` (`OverlayAlert` with a `Kind`: vitals, cooldown, stock) and a persistent panel in `AlertOverlay`.
    - Pros: one capture, the same code path that already works, testable maths in `.mjs`.
    - Cons: the browser tab must stay open and shared.
-2. **Read in BWatcher.** About 30% confidence.
+2. **Read in MWatch.** About 30% confidence.
    - Add `Services/ScreenReader.cs` using Windows.Graphics.Capture on the game window: no injection, the same API OBS uses.
    - Load `hud.json` and the atlases.
    - Run the glyph reader and gauge fill in C#, and post to the hub with `HubClient.PostAsync`.
@@ -308,7 +308,7 @@ Relative anchors: find the LV badge or the CASH SHOP button by template, then ev
 - [ ] Template set from `data/sprites/hud`: LV digits, status digits, gauge ends, tab on/off, A/C marks, coin, MESOS label, quick menu icons, big buttons, menu rows.
 - [ ] `hud-reader.mjs`: anchor search, then read LV, job, IGN, HP/MP/EXP (digits plus gauge fill), mesos and quick-slot counts.
 - [ ] Inventory reader: active tab, slot icons matched to `data/icons/game`, counts, and A/C state, written to the hub item records.
-- [ ] Trackers 4.1 to 4.7 on top of the reader, in the hub timers page and BWatcher alerts.
+- [ ] Trackers 4.1 to 4.7 on top of the reader, in the hub timers page and MWatch alerts.
 - [ ] Maple-look UI kit in `shared`: game window frames, tabs, buttons, digit fonts, gauges, cursors and colours from the sprites, for web apps, C# trays and overlays.
 - [ ] Use game icons and sprites in every app (items, skills, buffs, mobs, maps), credited to Nexon.
 - [ ] Later: other resolutions and UI sizes.

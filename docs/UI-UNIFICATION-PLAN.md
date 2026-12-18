@@ -1,7 +1,7 @@
 # UI unification plan: one MapleStory-looking UI for every MSClassic surface
 
 Status: audit only (nothing was changed). Date: 2026-12-18.
-Surfaces: hub web, Market, Scroll Lab, Sin Builder, NX Portfolio, Potion Market, Wiki, Chrome extension panel/dock, BWatcher (+ overlays), tray.
+Surfaces: hub web, Market, Scroll Lab, Sin Builder, NX Portfolio, Potion Market, Wiki, Chrome extension panel/dock, MWatch (+ overlays), tray.
 Rules that bind this plan: all pictures come only from the hub's own extract (`msclassic/apps/hub/data/sprites`, `data/icons/game`); whole-number nearest-neighbour scaling only, never anti-aliased; build at 1x then scale; draw with lit-html only (Trusted Types); no new hard-coded ports; Nexon credit stays in the private data repo.
 
 ## 1. Inventory per surface (what each uses now, and where they differ)
@@ -29,7 +29,7 @@ Rules that bind this plan: all pictures come only from the hub's own extract (`m
 - `banner.js` (45 lines) has its own small inline styling.
 - Constraints: CSP `script-src 'self'` for extension pages (manifest.json:180); the panel is injected by content script into third-party pages, so sprite URLs must come from `chrome.runtime.getURL` (needs `web_accessible_resources` for the asset folder, which widens `matches`: owner approval per `msclassic/AGENTS.md`) or be inlined as data URIs in the generated stylesheet.
 
-### 1.4 BWatcher (WinUI 3, .NET 10) and its overlays
+### 1.4 MWatch (WinUI 3, .NET 10) and its overlays
 - Main window: stock Fluent/WinUI 3: `XamlControlsResources`, Mica backdrop (`MainWindow.xaml:11`), cards `CardBackgroundFillColorDefaultBrush` with `CornerRadius OverlayCornerRadius` (`App.xaml:11-16`), three hard-coded status brushes `#3FB97A, #E5484D, #8A8F98` (App.xaml:19-21), `Viewbox` scaling (MainWindow.xaml:36). Theme toggle follows Windows, not the web theme. Looks nothing like the MapleStory web apps.
 - Overlays are GDI+ (`System.Drawing`): `VitalsOverlay.cs` hard-codes cream `216,200,143`, gold `255,216,74`, ink `10,13,23`, HP/MP/XP 4-band colour arrays (:256-259), frame colours `58,74,107`, `106,90,52`, `143,126,82` (:271-292), font `Tahoma` bold in pixels (:304, :328; AlertRender.cs:137) and user-chosen font in `AlertRender.cs:62-63` (falls back to Segoe UI). `fonts[]` built from `vitals-fonts.json` bitmap digits (`VitalsOverlay.cs:128`): this is the one place already using game glyphs.
 - `Services/MapleCursor.cs` already renders the game cursor. `Assets/` holds only `bwatcher.ico` and `haste.png`.
@@ -39,7 +39,7 @@ Rules that bind this plan: all pictures come only from the hub's own extract (`m
 - `shared/tray` is WinUI 3 (`App.xaml`, `NativeMenu.cs`, `TrayHost.cs`); native context menu, icon `maplestory.ico`. Menus are OS-drawn: only icons and strings are brandable. Low priority; give it the same icon set and accent only.
 
 ### 1.6 Summary of divergences
-| Concern | Web shared | Extension | BWatcher/overlay | Tray |
+| Concern | Web shared | Extension | MWatch/overlay | Tray |
 |---|---|---|---|---|
 | Palette | tokens.css + maplestory.css | own copy panel.js:25-30 | hard-coded RGB in C# | OS |
 | Radius | 0 | 6-999 px in places | WinUI rounded cards | OS |
@@ -88,17 +88,17 @@ Take each at game scale 100% (800x600, no resize) as PNG, no recording needed.
 Single source: `shared/design/tokens/maple.tokens.json` (new; W3C design-tokens format, light and dark values side by side). A build script `scripts/build-tokens.mjs` (Node built-ins only) writes:
 1. `shared/design/tokens.css` (web), in `@layer tokens`.
 2. `msclassic/apps/chrome-extensions/msclassic-market/ui.generated.js` exporting a CSS string (shadow DOM then calls `sheet = new CSSStyleSheet(); sheet.replaceSync(css); root.adoptedStyleSheets = [sheet]`; one parsed sheet, no per-panel `<style>` copy, and it also works with constructed-sheet Trusted Types since no HTML is parsed).
-3. `msclassic/apps/buff-watch/BWatcher/Theme/MapleTokens.xaml` (`ResourceDictionary` of `Color`, `SolidColorBrush`, `x:Double` sizes, `CornerRadius 0`) plus `MapleTokens.cs` constants and `maple.tokens.json` for the GDI+ overlay (overlay reads it at start; replaces the RGB literals in `VitalsOverlay.cs:256-292`).
+3. `msclassic/apps/buff-watch/MWatch/Theme/MapleTokens.xaml` (`ResourceDictionary` of `Color`, `SolidColorBrush`, `x:Double` sizes, `CornerRadius 0`) plus `MapleTokens.cs` constants and `maple.tokens.json` for the GDI+ overlay (overlay reads it at start; replaces the RGB literals in `VitalsOverlay.cs:256-292`).
 
 Contract (names stable across surfaces; `--ms-` prefix is the public API):
 - Colour (semantic): `--ms-surface`, `--ms-surface-2`, `--ms-surface-sunken`, `--ms-ink`, `--ms-ink-muted`, `--ms-line`, `--ms-accent`, `--ms-accent-ink`, `--ms-link`, `--ms-good/-warn/-bad/-info` (+ `-bg` via `color-mix`), `--ms-gold`, `--ms-hp/--ms-mp/--ms-exp` and the 4 gauge bands. Authored in oklch for dark/light pairs, with `light-dark()` selecting by `color-scheme`; a fallback `:root[data-theme]` block stays until the support floor allows deletion.
 - Space: `--ms-space-1..6` (4 px grid) and `--ms-unit` = 1 game pixel (default 1 CSS px x integer `--ms-scale`); all sprite sizes are `calc(var(--ms-scale) * Npx)` with integer scale (1, 2, 3).
 - Shape: `--ms-radius: 0`, `--ms-border: 1px`, and sprite frame tokens `--ms-frame-window`, `--ms-frame-tip`, `--ms-title-bar` as `border-image: url(...) <slice> / <width> round` with `image-rendering: pixelated`. Slices come from Frame2 (13 px corners) and DragBar (8 px caps). Always `border-image-repeat: round` or `stretch` so no half pixels, `border-image-width` an integer multiple of the slice.
-- Sprite parts: `--ms-btn-*` (normal/hover/pressed/disabled/focus), `--ms-tab-*`, `--ms-scroll-*`, `--ms-check-*`, `--ms-combo-*`, `--ms-cursor-*`, digit atlases. Paths are variables so the extension can swap in `chrome.runtime.getURL` or data URIs and BWatcher can swap in file paths.
+- Sprite parts: `--ms-btn-*` (normal/hover/pressed/disabled/focus), `--ms-tab-*`, `--ms-scroll-*`, `--ms-check-*`, `--ms-combo-*`, `--ms-cursor-*`, digit atlases. Paths are variables so the extension can swap in `chrome.runtime.getURL` or data URIs and MWatch can swap in file paths.
 - Focus: `--ms-focus-ring: 2px solid` in a colour with at least 3:1 against both neighbours, offset 2 px; also `:focus-visible` only; in `forced-colors` use `Highlight`.
 - Motion: `--ms-dur-press 70ms`, `-hover 140ms`, `-enter 200ms`, `--ms-ease`; sprite animations step with `steps()`; a single reduced-motion switch sets all durations to 0 and disables animated cursor.
 - Density: `data-density="compact|cozy|touch"` sets `--ms-control-h` (24 / 32 / 44 px) and `--ms-space-*` multipliers.
-- Themes: `data-theme="dark|light|auto"`; the extension maps the page-independent choice to its own host attribute; BWatcher maps to `RequestedTheme`.
+- Themes: `data-theme="dark|light|auto"`; the extension maps the page-independent choice to its own host attribute; MWatch maps to `RequestedTheme`.
 - Typography: `--ms-font-ui`, `--ms-font-num`, `--ms-font-mono`, sizes `--ms-text-xs..xl`.
 - Compatibility: old names (`--bg`, `--panel`, `--accent`, ...) become aliases to `--ms-*` for one release, so apps migrate gradually; a check in `scripts/check.mjs` counts raw colour literals in app CSS and only lets the number fall (a ratchet like the existing ones).
 
@@ -114,7 +114,7 @@ Evidence is mostly secondary (blogs and caniuse summaries returned by search); v
 | Container queries | Use now | Baseline (state-of-CSS 2026 overview): window parts resize by their own width (extension panel scale, narrow tiles). |
 | `light-dark()` | Use now for colours | caniuse: Chrome 123+, Firefox 120+, Safari 17.5+ (extension floor 120 would need the `data-theme` fallback; keep both). Image form (swap sprite sets) is newer: later. |
 | `color-mix()` | Use now | Already used (maple-ui.css, panel.js:53). |
-| `oklch()` | Use now for authoring | Perceptually even ramps for hover/press tints; compile to hex in generated outputs for BWatcher. |
+| `oklch()` | Use now for authoring | Perceptually even ramps for hover/press tints; compile to hex in generated outputs for MWatch. |
 | `:has()` | Use now | Already used (panel.js:53); keep to cheap selectors. |
 | `<dialog>` and popover API | Use now | Native focus trap, Esc, top layer; replaces custom modals. Popover reported Baseline (one source gives Jan 2025); fine in Chrome 120 for `popover`; check `popover=hint` later. |
 | View Transitions (same document) | Use now with guard | Baseline "newly available"; wrap in `@media (prefers-reduced-motion: no-preference)` and feature-test. Cross-document: later (secondary source says Firefox 162 in Dec 2026; unverified). |
@@ -141,10 +141,10 @@ Evidence is mostly secondary (blogs and caniuse summaries returned by search); v
 6. M: Migrate Market, Scroll Lab, Potion Market (remove its own `:root`, `styles.css:4`), Wiki and hub pages; loader switches to the game gauge sprite (`shell.css:298`). Check: same.
 7. L: Extension panel. Generate `ui.generated.js`; replace the inline `STYLE` (`panel.js:20-113`) with a constructed `CSSStyleSheet` + `adoptedStyleSheets`; map `--u` scale to `--ms-scale`; remove pill and rounded radii (`panel.js:22, 40, 53-55, 95`); sprites as data URIs in the generated sheet (no new permissions; size budget below). Files: `panel.js`, `banner.js`, new `ui.generated.js`, manifest only if resources are exposed (needs owner OK). Test: extension unit tests plus a Chrome screenshot of the panel and dock on cozy.markets/meso.watch/meowdb.com in dark/light.
 8. M: Dock and dialogs in the extension use `<dialog>`/popover and the same `.ms-window`; `prefers-contrast`, `forced-colors`, reduced motion. Screenshots as in 7.
-9. L: BWatcher theme. Add `Theme/MapleTokens.xaml` (generated), merge in `App.xaml`, restyle `Card` (radius 0, game frame via 9-slice `NineGrid` Image with `NearestNeighbor`), buttons with sprite states (custom `ControlTemplate` using `Image` + `BitmapInterpolationMode`/`RenderOptions.BitmapScalingMode=NearestNeighbor`), tabs, `ScrollBar` template, custom focus visual; keep Mica optional. Test: `dotnet build`, unit test of the token loader, screenshots via the existing publish script run.
+9. L: MWatch theme. Add `Theme/MapleTokens.xaml` (generated), merge in `App.xaml`, restyle `Card` (radius 0, game frame via 9-slice `NineGrid` Image with `NearestNeighbor`), buttons with sprite states (custom `ControlTemplate` using `Image` + `BitmapInterpolationMode`/`RenderOptions.BitmapScalingMode=NearestNeighbor`), tabs, `ScrollBar` template, custom focus visual; keep Mica optional. Test: `dotnet build`, unit test of the token loader, screenshots via the existing publish script run.
 10. M: Overlays (`VitalsOverlay.cs`, `AlertRender.cs`) read generated tokens instead of RGB literals, draw frames from the atlas with `InterpolationMode.NearestNeighbor` and `PixelOffsetMode.Half`, integer scale only. Test: pixel-compare existing overlay render to a golden PNG (add test harness), re-capture with the overlay preview endpoint.
 11. S: Tray: same icon set and accent, README; nothing else (OS menu).
-12. M: Docs and README screenshots: re-capture all surfaces with one script (`scripts/capture-ui.mjs` driving the Browser pane for web pages, the extension on its three sites, BWatcher via window capture), update each repo README per the "README every commit" rule, including the component gallery and a token table.
+12. M: Docs and README screenshots: re-capture all surfaces with one script (`scripts/capture-ui.mjs` driving the Browser pane for web pages, the extension on its three sites, MWatch via window capture), update each repo README per the "README every commit" rule, including the component gallery and a token table.
 
 Top priority order (most helpful first): 1, 2, 3, 4, then 7 (extension, biggest visible gap), 5/6, 9, 10.
 
@@ -153,7 +153,7 @@ Top priority order (most helpful first): 1, 2, 3, 4, then 7 (extension, biggest 
 - Extension permissions: exposing sprite files requires `web_accessible_resources` for the three host patterns, which makes them fingerprintable by those sites. Prefer data URIs for a small atlas (about 10-30 KB for buttons/tabs/scroll/frames only). Any manifest change needs the owner's OK (`msclassic/AGENTS.md`).
 - Nexon credit and licensing: sprites are Nexon's. Keep the atlas and extract in the private data repo, credit Nexon in each README and `CREDITS.md`, never publish the full extract; public repos get screenshots only (owner decision on which atlas parts may be committed).
 - File size: atlas must be one small PNG (indexed) per suite, cached `immutable` by hash (but shared server answers stay `private, no-cache`, so serve atlas with ETag); the extension sheet must stay under about 100 KB; the full extract (20,884 PNGs) must never be bundled. Add a size ratchet.
-- Pixel perfection: browser zoom and Windows DPI (125/150%) cause fractional scaling and blur; use integer `--ms-scale`, snap to device pixels, and show a note at fractional DPR. WinUI `Viewbox` in BWatcher (MainWindow.xaml:36) scales fractional values: replace with integer steps for sprite regions.
+- Pixel perfection: browser zoom and Windows DPI (125/150%) cause fractional scaling and blur; use integer `--ms-scale`, snap to device pixels, and show a note at fractional DPR. WinUI `Viewbox` in MWatch (MainWindow.xaml:36) scales fractional values: replace with integer steps for sprite regions.
 - Accessibility: sprites carry no text or contrast; keep real text on top, 4.5:1 contrast, forced-colors fallback, and avoid text inside bitmaps.
-- Scope creep: BWatcher XAML restyling is the largest work item and gives fragile templates; do it after the web and extension pieces are proven.
+- Scope creep: MWatch XAML restyling is the largest work item and gives fragile templates; do it after the web and extension pieces are proven.
 - Browser support claims above come from secondary web sources and need confirmation on MDN before they are relied on.

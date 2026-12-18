@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Window
-    x:Class="BWatcher.MainWindow"
+    x:Class="MWatch.MainWindow"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    xmlns:vm="using:BWatcher.ViewModels"
-    xmlns:local="using:BWatcher"
-    Title="BWatcher">
+    xmlns:vm="using:MWatch.ViewModels"
+    xmlns:local="using:MWatch"
+    Title="MWatch">
     <Window.SystemBackdrop>
         <MicaBackdrop />
     </Window.SystemBackdrop>
@@ -16,8 +16,8 @@
             <!-- drag area -->
             <Grid x:Name="TitleBar" Padding="16,0,0,0" ColumnSpacing="12" ColumnDefinitions="Auto,Auto,*" Background="Transparent">
                 <Image Source="ms-appx:///Assets/haste.png" Width="18" Height="18" VerticalAlignment="Center" />
-                <TextBlock Grid.Column="1" Text="BWatcher" Style="{StaticResource BodyStrongTextBlockStyle}" VerticalAlignment="Center" />
-                <TextBlock Grid.Column="2" Text="Companion for Buff Watch" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" VerticalAlignment="Center" />
+                <TextBlock Grid.Column="1" Text="MWatch" Style="{StaticResource BodyStrongTextBlockStyle}" VerticalAlignment="Center" />
+                <TextBlock Grid.Column="2" Text="Companion for Maple Watch" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" VerticalAlignment="Center" />
             </Grid>
             <!-- layout: scale and light / dark, always at hand -->
             <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
@@ -36,13 +36,13 @@
                 <InfoBar IsOpen="{x:Bind Vm.NeedsSharing, Mode=OneWay}" IsClosable="False" Severity="Informational"
                          Title="Get started" Message="{x:Bind Vm.SetupMessage, Mode=OneWay}">
                     <InfoBar.ActionButton>
-                        <Button Content="Open Buff Watch" Command="{x:Bind Vm.OpenPageCommand}" Visibility="{x:Bind Vm.PageClosed, Mode=OneWay}" />
+                        <Button Content="Open Maple Watch" Command="{x:Bind Vm.OpenPageCommand}" Visibility="{x:Bind Vm.PageClosed, Mode=OneWay}" />
                     </InfoBar.ActionButton>
                 </InfoBar>
 
                 <InfoBar IsOpen="{x:Bind Vm.NeedsElevation, Mode=OneWay}" IsClosable="False" Severity="Warning"
-                         Title="Your key presses are hidden from BWatcher"
-                         Message="MapleStory runs as administrator, so Windows hides its key presses from programs that do not. Restart BWatcher as administrator so it can see your start key. It still only reads the key; it never sends anything to the game.">
+                         Title="Your key presses are hidden from MWatch"
+                         Message="MapleStory runs as administrator, so Windows hides its key presses from programs that do not. Restart MWatch as administrator so it can see your start key. It still only reads the key; it never sends anything to the game.">
                     <InfoBar.ActionButton>
                         <Button Content="Restart as administrator" Command="{x:Bind Vm.RestartElevatedCommand}" />
                     </InfoBar.ActionButton>
@@ -63,7 +63,7 @@
                         <StackPanel Spacing="4">
                             <StackPanel Orientation="Horizontal" Spacing="8">
                                 <Ellipse Width="10" Height="10" Fill="{x:Bind local:MainWindow.Light(Vm.PageOk), Mode=OneWay}" />
-                                <TextBlock Text="Buff Watch page" Style="{StaticResource BodyStrongTextBlockStyle}" />
+                                <TextBlock Text="Maple Watch page" Style="{StaticResource BodyStrongTextBlockStyle}" />
                             </StackPanel>
                             <TextBlock Text="{x:Bind Vm.PageText, Mode=OneWay}" Style="{StaticResource CaptionTextBlockStyle}" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                         </StackPanel>
@@ -109,7 +109,7 @@
                                 </DataTemplate>
                             </ListView.ItemTemplate>
                         </ListView>
-                        <TextBlock Grid.Row="2" Text="Buffs, their pictures and countdowns are set on the Buff Watch page; this list follows it live." Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
+                        <TextBlock Grid.Row="2" Text="Buffs, their pictures and countdowns are set on the Maple Watch page; this list follows it live." Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
                     </Grid>
                 </Border>
 
@@ -156,14 +156,14 @@
                 <!-- app -->
                 <Expander Header="App settings" IsExpanded="True" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
                     <StackPanel Spacing="8">
-                        <HyperlinkButton NavigateUri="https://github.com/or1n/or1ns-web-apps/issues/new?labels=bug&amp;title=BWatcher%3A%20" ToolTipService.ToolTip="Opens a new GitHub issue">
+                        <HyperlinkButton NavigateUri="https://github.com/or1n/or1ns-web-apps/issues/new?labels=bug&amp;title=MWatch%3A%20" ToolTipService.ToolTip="Opens a new GitHub issue">
                             <StackPanel Orientation="Horizontal" Spacing="8"><FontIcon Glyph="&#xEBE8;" FontSize="14" /><TextBlock Text="Report bug" /></StackPanel>
                         </HyperlinkButton>
                         <ToggleSwitch Header="MapleStory cursor" IsOn="{x:Bind Vm.MapleCursorOn, Mode=TwoWay}" />
                         <ToggleSwitch Header="Start with Windows (in the tray)" IsOn="{x:Bind Vm.StartWithWindows, Mode=TwoWay}" />
-                        <ToggleSwitch Header="Closing the window keeps BWatcher in the tray" IsOn="{x:Bind Vm.CloseToTray, Mode=TwoWay}" />
+                        <ToggleSwitch Header="Closing the window keeps MWatch in the tray" IsOn="{x:Bind Vm.CloseToTray, Mode=TwoWay}" />
                         <TextBlock TextWrapping="Wrap" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                   Text="How it stays safe: the screen is read by the Buff Watch page from the window you share (Windows screen capture, with your consent). BWatcher never opens or reads the game process, never injects, hooks or sends keys or clicks. It only receives a copy of your own key presses (Raw Input) to start a recording, and draws alerts in its own click-through window." />
+                                   Text="How it stays safe: the screen is read by the Maple Watch page from the window you share (Windows screen capture, with your consent). MWatch never opens or reads the game process, never injects, hooks or sends keys or clicks. It only receives a copy of your own key presses (Raw Input) to start a recording, and draws alerts in its own click-through window." />
                     </StackPanel>
                 </Expander>
             </StackPanel>

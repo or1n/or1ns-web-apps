@@ -2,7 +2,7 @@ using Image = System.Drawing.Image;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 
-namespace BWatcher.Services;
+namespace MWatch.Services;
 
 /// <summary>
 /// One way every overlay draws game pictures (icons, key caps, gauge parts, number glyphs) at ANY scale, sharp.

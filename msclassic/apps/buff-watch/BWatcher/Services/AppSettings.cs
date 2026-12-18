@@ -2,9 +2,9 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using Microsoft.Win32;
 
-namespace BWatcher.Services;
+namespace MWatch.Services;
 
-/// <summary>BWatcher's own settings, in %APPDATA%\BWatcher\settings.json. Everything about buffs and recordings lives in the web app.</summary>
+/// <summary>MWatch's own settings, in %APPDATA%\MWatch\settings.json. Everything about buffs and recordings lives in the web app.</summary>
 public sealed class AppSettings
 {
     public string WindowTitle { get; set; } = "MapleStory";
@@ -17,10 +17,10 @@ public sealed class AppSettings
     public int Theme { get; set; }
     /// <summary>Extra zoom on top of the Windows display scale: 90, 100, 115 or 130 (%).</summary>
     public int Zoom { get; set; } = 100;
-    /// <summary>The MapleStory cursor inside BWatcher, like in the web apps.</summary>
+    /// <summary>The MapleStory cursor inside MWatch, like in the web apps.</summary>
     public bool MapleCursor { get; set; } = true;
 
-    private static string Dir => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "BWatcher");
+    private static string Dir => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "MWatch");
     private static string File_ => Path.Combine(Dir, "settings.json");
 
     public static AppSettings Load()
@@ -40,13 +40,13 @@ public sealed class AppSettings
     /// <summary>Start with Windows, for this user only (HKCU Run), minimised to the tray.</summary>
     public static bool StartWithWindows
     {
-        get { using var k = Registry.CurrentUser.OpenSubKey(RunKey); return k?.GetValue("BWatcher") is string; }
+        get { using var k = Registry.CurrentUser.OpenSubKey(RunKey); return k?.GetValue("MWatch") is string; }
         set
         {
             using var k = Registry.CurrentUser.OpenSubKey(RunKey, writable: true);
             if (k is null) return;
-            if (value) k.SetValue("BWatcher", $"\"{Environment.ProcessPath}\" --tray");
-            else k.DeleteValue("BWatcher", throwOnMissingValue: false);
+            if (value) k.SetValue("MWatch", $"\"{Environment.ProcessPath}\" --tray");
+            else k.DeleteValue("MWatch", throwOnMissingValue: false);
         }
     }
 }

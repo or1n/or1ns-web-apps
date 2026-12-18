@@ -2,10 +2,10 @@ using System.Net.Http.Json;
 using System.Text;
 using System.Text.Json;
 
-namespace BWatcher.Services;
+namespace MWatch.Services;
 
 /// <summary>
-/// The link to the local MSClassic hub (127.0.0.1 only). One long Server-Sent Events stream brings every change of the Buff Watch page,
+/// The link to the local MSClassic hub (127.0.0.1 only). One long Server-Sent Events stream brings every change of the Maple Watch page,
 /// the start-key arming and the alerts at once; small POSTs send commands back. If the hub is not running it retries every second.
 /// </summary>
 public sealed class HubClient : IAsyncDisposable

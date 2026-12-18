@@ -1,9 +1,9 @@
 using System.Runtime.InteropServices;
 
-namespace BWatcher.Services;
+namespace MWatch.Services;
 
 /// <summary>
-/// BWatcher's own see-through, click-through window laid over the game's client area, on its own thread. It draws the alert with
+/// MWatch's own see-through, click-through window laid over the game's client area, on its own thread. It draws the alert with
 /// per-pixel transparency (smooth outlines and glows), using AlertRender, the same steps as the Alert design tab's preview.
 /// It never takes focus, never receives clicks and does not touch the game.
 /// </summary>
@@ -32,7 +32,7 @@ public sealed class AlertOverlay : IDisposable
     public AlertOverlay()
     {
         _proc = WndProc;
-        _thread = new Thread(Run) { IsBackground = true, Name = "BWatcher overlay" };
+        _thread = new Thread(Run) { IsBackground = true, Name = "MWatch overlay" };
         _thread.SetApartmentState(ApartmentState.STA);
         _thread.Start();
     }
@@ -94,11 +94,11 @@ public sealed class AlertOverlay : IDisposable
     private void Run()
     {
         var inst = Win32.GetModuleHandle(null);
-        var wc = new Win32.WNDCLASSEX { Size = (uint)Marshal.SizeOf<Win32.WNDCLASSEX>(), WndProc = Marshal.GetFunctionPointerForDelegate(_proc), Instance = inst, ClassName = "BWatcherOverlay2" };
+        var wc = new Win32.WNDCLASSEX { Size = (uint)Marshal.SizeOf<Win32.WNDCLASSEX>(), WndProc = Marshal.GetFunctionPointerForDelegate(_proc), Instance = inst, ClassName = "MWatchOverlay2" };
         Win32.RegisterClassExW(ref wc);
         _hwnd = Win32.CreateWindowExW(
             Win32.WS_EX_LAYERED | Win32.WS_EX_TRANSPARENT | Win32.WS_EX_TOOLWINDOW | Win32.WS_EX_NOACTIVATE | Win32.WS_EX_TOPMOST,
-            wc.ClassName, "BWatcher overlay", Win32.WS_POPUP, 0, 0, 1, 1, IntPtr.Zero, IntPtr.Zero, inst, IntPtr.Zero);
+            wc.ClassName, "MWatch overlay", Win32.WS_POPUP, 0, 0, 1, 1, IntPtr.Zero, IntPtr.Zero, inst, IntPtr.Zero);
         Win32.SetTimer(_hwnd, TIMER_FOLLOW, 500, IntPtr.Zero);
         while (Win32.GetMessageW(out var msg, IntPtr.Zero, 0, 0) > 0) { Win32.TranslateMessage(ref msg); Win32.DispatchMessageW(ref msg); }
     }
@@ -225,7 +225,7 @@ internal static class Icons
 {
     private static readonly Dictionary<string, System.Drawing.Image?> Cache = [];
     private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromSeconds(5) };
-    private static readonly string Dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "BWatcher", "icons");
+    private static readonly string Dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "MWatch", "icons");
     /// <summary>The picture if it was downloaded before (known = true), without waiting.</summary>
     public static System.Drawing.Image? Cached(string? src, out bool known)
     {
@@ -234,8 +234,8 @@ internal static class Icons
         lock (Cache) if (Cache.TryGetValue(src, out var hit)) return hit;
         known = false; return null;
     }
-    /// <summary>Downloads pictures ahead of time (each buff's icon when the Buff Watch page changes), so alerts never wait.</summary>
-    /// <summary>Every skill picture the hub knows goes into BWatcher's own icon folder (each only once).</summary>
+    /// <summary>Downloads pictures ahead of time (each buff's icon when the Maple Watch page changes), so alerts never wait.</summary>
+    /// <summary>Every skill picture the hub knows goes into MWatch's own icon folder (each only once).</summary>
     public static async Task WarmAllSkillsAsync()
     {
         try
@@ -256,7 +256,7 @@ internal static class Icons
         try
         {
             byte[] bytes;
-            // BWatcher keeps every buff picture in its own folder (%LOCALAPPDATA%\BWatcher\icons): downloaded once, then read from disk
+            // MWatch keeps every buff picture in its own folder (%LOCALAPPDATA%\MWatch\icons): downloaded once, then read from disk
             var file = src.StartsWith("data:", StringComparison.Ordinal) ? null : Path.Combine(Dir, Convert.ToHexString(System.Security.Cryptography.SHA1.HashData(System.Text.Encoding.UTF8.GetBytes(src)))[..16] + ".png");
             if (src.StartsWith("data:", StringComparison.Ordinal)) bytes = Convert.FromBase64String(src[(src.IndexOf(',') + 1)..]);
             else if (file is not null && File.Exists(file)) bytes = File.ReadAllBytes(file);

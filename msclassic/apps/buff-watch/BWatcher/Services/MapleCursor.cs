@@ -1,12 +1,12 @@
 using System.Runtime.InteropServices;
 using System.Text.Json;
 
-namespace BWatcher.Services;
+namespace MWatch.Services;
 
 /// <summary>
-/// The MapleStory cursor inside BWatcher, with the same frames, states and animation timing as the web apps
+/// The MapleStory cursor inside MWatch, with the same frames, states and animation timing as the web apps
 /// (shared/design/cursors/maplestory/frames/cursors.json): point, clickable (hover on buttons), press, pickup (drag),
-/// scroll_v / scroll_h, busy. Each frame becomes a Windows cursor; BWatcher's own windows answer WM_SETCURSOR with it.
+/// scroll_v / scroll_h, busy. Each frame becomes a Windows cursor; MWatch's own windows answer WM_SETCURSOR with it.
 /// </summary>
 public sealed partial class MapleCursor : IDisposable
 {

@@ -5,7 +5,7 @@ using System.Globalization;
 using System.Runtime.InteropServices;
 using System.Text.Json;
 
-namespace BWatcher.Services;
+namespace MWatch.Services;
 
 /// <summary>One gauge: current, maximum and percent.</summary>
 public sealed record VitalsBar(double Cur, double Max, double Pct);
@@ -155,8 +155,8 @@ internal static class GameFonts
 }
 
 /// <summary>
-/// HP, MP and EXP drawn over the game: BWatcher's own see-through, click-through window on its own thread, the same kind as the alert.
-/// The numbers come from the Vitals web page through the local hub (BWatcher reads nothing from the game); where each part goes, what shows and the look
+/// HP, MP and EXP drawn over the game: MWatch's own see-through, click-through window on its own thread, the same kind as the alert.
+/// The numbers come from the Vitals web page through the local hub (MWatch reads nothing from the game); where each part goes, what shows and the look
 /// come from the overlay design saved on the Vitals page (the hub lays it out for this window's size). It shows only while the page is sharing the game window.
 /// </summary>
 public sealed class VitalsOverlay : IDisposable
@@ -181,7 +181,7 @@ public sealed class VitalsOverlay : IDisposable
     public VitalsOverlay()
     {
         _proc = WndProc;
-        _thread = new Thread(Run) { IsBackground = true, Name = "BWatcher vitals overlay" };
+        _thread = new Thread(Run) { IsBackground = true, Name = "MWatch vitals overlay" };
         _thread.SetApartmentState(ApartmentState.STA);
         _thread.Start();
         GameFonts.Load(); GaugeSprites.Load();
@@ -190,10 +190,10 @@ public sealed class VitalsOverlay : IDisposable
     private void Run()
     {
         var inst = Win32.GetModuleHandle(null);
-        var wc = new Win32.WNDCLASSEX { Size = (uint)Marshal.SizeOf<Win32.WNDCLASSEX>(), WndProc = Marshal.GetFunctionPointerForDelegate(_proc), Instance = inst, ClassName = "BWatcherVitalsOverlay" };
+        var wc = new Win32.WNDCLASSEX { Size = (uint)Marshal.SizeOf<Win32.WNDCLASSEX>(), WndProc = Marshal.GetFunctionPointerForDelegate(_proc), Instance = inst, ClassName = "MWatchVitalsOverlay" };
         Win32.RegisterClassExW(ref wc);
         _hwnd = Win32.CreateWindowExW(Win32.WS_EX_LAYERED | Win32.WS_EX_TRANSPARENT | Win32.WS_EX_TOOLWINDOW | Win32.WS_EX_NOACTIVATE | Win32.WS_EX_TOPMOST,
-            wc.ClassName, "BWatcher vitals", Win32.WS_POPUP, 0, 0, 1, 1, IntPtr.Zero, IntPtr.Zero, inst, IntPtr.Zero);
+            wc.ClassName, "MWatch vitals", Win32.WS_POPUP, 0, 0, 1, 1, IntPtr.Zero, IntPtr.Zero, inst, IntPtr.Zero);
         Win32.SetTimer(_hwnd, TIMER_POLL, 500, IntPtr.Zero);
         Win32.SetTimer(_hwnd, TIMER_FOLLOW, 500, IntPtr.Zero);
         while (Win32.GetMessageW(out var msg, IntPtr.Zero, 0, 0) > 0) { Win32.TranslateMessage(ref msg); Win32.DispatchMessageW(ref msg); }

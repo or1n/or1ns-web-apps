@@ -1,9 +1,9 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
-namespace BWatcher.Services;
+namespace MWatch.Services;
 
-// What the Buff Watch page reports (POST /api/buffwatch/state), as the hub relays it.
+// What the Maple Watch page reports (POST /api/buffwatch/state), as the hub relays it.
 public sealed record BuffInfo(int I, string Name, bool Learned, int Duration, string? Cls, string? Status, string? Hotkey = null, string? Icon = null);
 public sealed record RecInfo(int I, string? Name, bool Armed, int Secs, int Frames, string? Session);
 public sealed record ReviewInfo(string? Name, int Frames, int Kept, string? Session);
@@ -12,7 +12,7 @@ public sealed record ArmInfo(string? Key, bool Armed);
 public sealed record PageState(string? Preset, bool Sharing, string? Count, List<BuffInfo>? Buffs, RecInfo? Rec, ReviewInfo? Review, RecConfig? Cfg, long At, long Seq, ArmInfo? Arm);
 public sealed record OverlayAlert(long Id, string? Text, long At, string? Buff = null, string? Icon = null, string? Key = null, bool Hold = false, bool Clear = false);
 
-/// <summary>The alert design from Buff Watch's Alert design tab (data/overlay.json). Same fields as hub/web/overlay-render.mjs.</summary>
+/// <summary>The alert design from Maple Watch's Alert design tab (data/overlay.json). Same fields as hub/web/overlay-render.mjs.</summary>
 public sealed record OverlayDesign
 {
     public int V { get; init; } = 2;

@@ -85,7 +85,7 @@ From `AGENTS.md` (root). They apply to every item, so the items do not repeat th
 | `msclassic/apps/hub` | Hub server (port 8770): `server.mjs`, `routes-*.mjs`, `lib/`, `formulas/`, `web/` (wiki pages), `tools/wz/` (game extractors), `scripts/`, `data/`, `TODO.md` |
 | `msclassic/apps/{market,nx-portfolio,scroll-lab,sin-builder}` (potion-market is archived and no longer served) | MSClassic apps (paths `/compass/`, `/nx-portfolio/`, `/potions/`, `/scroll-lab/`, `/sin-builder/`) |
 | `msclassic/apps/chrome-extensions/msclassic-market` | Chrome extension (`manifest.json`, `background.js`, `jobs.js`, `site-*.js`, `panel.js`, ...) |
-| `msclassic/apps/buff-watch/BWatcher` | C# WinUI 3 alert overlay (part of the root repo) |
+| `msclassic/apps/buff-watch/MWatch` | C# WinUI 3 alert overlay (part of the root repo) |
 | `msclassic/apps/tray`, `personal/tray`, `shared/tray` | Tray settings per suite, and the shared C# tray program |
 | `personal/{planner,resume,invoices,splitter,app-inventory}` | Personal suite apps (port 8780) |
 | `monoframe` | Monoframe (port 8790) |
@@ -126,7 +126,7 @@ cozy.markets (prices, history; never guess endpoints, a guess got 403), meowdb.c
 | `hub/tools/wz/scan-trade-flags.mjs` | Counts trade flags over all items and equips. |
 | `hub/tools/wz/{extract-all,extract-items,extract-sprites}.mjs`, `wz-reader.mjs`, `ms-file.mjs`, `image.mjs`, `sprites-lib.mjs`, `snow2-tables.mjs`, `game-rules.mjs` | Other extractors and readers; tests: `wz-reader.test.mjs`, `sprites.test.mjs`. |
 | `hub/scripts/test-restore.mjs`, `hub/scripts/db-audit.mjs` | Restore proof; database audit (`--fix` backs up first). |
-| Hub API | Overview in `docs/API.md`. Groups: items and prices, hub database browser, game data, market, reference and wiki data, BWatcher and overlay, extension ingest. |
+| Hub API | Overview in `docs/API.md`. Groups: items and prices, hub database browser, game data, market, reference and wiki data, MWatch and overlay, extension ingest. |
 
 ---
 
@@ -161,7 +161,7 @@ Checked on 13 Dec 2026:
 | F | F1 to F9 | all `proposed` |
 | G | G1 to G14 | from the audit of 2026-12-15; done: G1 to G11, G13, G14; G12 under way (routes move over as they are touched); open: the wider type check (plain-words list: Appendix E) |
 | H | H1 to H8 | PARKED 2026-12-16 (no NAS, no work platform for now) |
-| W | W1 to W5 | One Watcher: Vitals + Buff Watch (new, Appendix F) |
+| W | W1 to W5 | One Watcher: Vitals + Maple Watch (new, Appendix F) |
 | P | P1 | Home Inventory, a Personal app (new) |
 
 ---
@@ -186,8 +186,8 @@ This follows the repo rule: tokens 60 %, quality 30 %, speed 10 % (benefit stand
 |---|---|---|---|---|---|
 | 1 | G4 Pin extension ids (R3) | 5 | 4 | 4.6 | one config line plus a test; closes "any extension may call the hub". Needs the extension id from you |
 | 2 | G5 One CSP source (R6) | 4 | 3 | 3.6 | removes a drift risk before the stricter CSP in B7 |
-| 3 | G6 Hub origin from config (R14) | 4 | 4 | 4.0 | needed for every later domain, NAS or Cloudflare name; also removes the last hard-coded port in pages and BWatcher |
-| 4 | G7 Write token for non-page clients (R2, R4) | 3 | 5 | 3.8 | closes the no-Origin write hole (shutdown, issue report). One token file read by tray, extension, BWatcher |
+| 3 | G6 Hub origin from config (R14) | 4 | 4 | 4.0 | needed for every later domain, NAS or Cloudflare name; also removes the last hard-coded port in pages and MWatch |
+| 4 | G7 Write token for non-page clients (R2, R4) | 3 | 5 | 3.8 | closes the no-Origin write hole (shutdown, issue report). One token file read by tray, extension, MWatch |
 | 5 | H1 Containerfile + compose on this PC | 3 | 5 | 3.8 | first step of the BCP-style stack; proves the app runs without your PC's paths |
 | 6 | G8 Widen type checks (R9) | 3 | 3 | 3.0 | type checks reach about 15 % of the code today |
 | 7 | G9 CI as a local pipeline (R8) | 3 | 4 | 3.4 | same checks run in a container, then the same file works on GitLab/GitHub later |
@@ -211,8 +211,8 @@ and per-user rules (C1) before anything is reachable from outside, (5) only then
 - [x] G3 Docs match the code (R7) · SECURITY.md, shared/AGENTS.md
 - [x] G4 (done 2026-12-15, hub server.mjs, id fnpfhjijmfndeijgpllfjjjoihepbcoi) Pin extension ids: set `MSC_EXTENSION_IDS` at install, default deny when unset (`hub/server.mjs allowedOrigin`). Done when: an unknown `chrome-extension://` origin gets no CORS header (test).
 - [x] G5 (done 2026-12-15: http.mjs reads guard config; test in http.test.mjs; narrowing connect-src/img-src still open, see B7) One CSP source in `shared/security.json`; delete the copy in `shared/node/http.mjs`; narrow `connect-src` and `img-src` to named hosts. Done when: one header test covers both servers.
-- [x] G6 (done 2026-12-15: shared/js/hub-origin.mjs with a meta override and a port-vs-apps.json test; BWatcher reads MSC_HUB_ORIGIN; the extension already reads its manifest) Hub origin injected by the server (`central-store.mjs`, BWatcher `HubClient.cs`, `apps.json`) instead of 8770 in code.
-- [x] G7 (done 2026-12-15: shared/node/write-token.mjs, token file in the user data folder, BWatcher sends it; covers /api/shutdown, /api/buffwatch/open, /api/feedback for Origin-less writes only; it does not stop malware running as you) Per-process write token (file in the user data folder) for clients that send no Origin; protects `/api/shutdown`, issue report, `/api/buffwatch/open`.
+- [x] G6 (done 2026-12-15: shared/js/hub-origin.mjs with a meta override and a port-vs-apps.json test; MWatch reads MSC_HUB_ORIGIN; the extension already reads its manifest) Hub origin injected by the server (`central-store.mjs`, MWatch `HubClient.cs`, `apps.json`) instead of 8770 in code.
+- [x] G7 (done 2026-12-15: shared/node/write-token.mjs, token file in the user data folder, MWatch sends it; covers /api/shutdown, /api/buffwatch/open, /api/feedback for Origin-less writes only; it does not stop malware running as you) Per-process write token (file in the user data folder) for clients that send no Origin; protects `/api/shutdown`, issue report, `/api/buffwatch/open`.
 - [x] G8 (done 2026-12-15: the hub server, lib and formulas are in jsconfig.json with 0 errors; personal/, monoframe/ and the other apps are still outside, next step) Extend `jsconfig.json` to the hub, apps and personal servers with a ratchet.
 - [~] G9 (written 2026-12-15: .github/workflows/check.yml, scripts/install-hooks.mjs as `prepare`; not yet run on GitHub: needs the SUBMODULE_TOKEN secret and branch protection set by you) CI pipeline file that runs `node scripts/check.mjs`, secret scan and `npm audit`; self-installing git hooks (`prepare`).
 - [x] G10 (done 2026-12-15: named migrations in a `schema_migrations` table replace the number alone; a database numbered 1 to 12 is adopted without redoing anything; the old always-run block is migration m13. The newest backup of the real database (user_version 13, 6078 items, 250816 listings) was opened as a copy: all 13 migrations recorded, row counts equal, integrity ok. Tests in `lib/db-schema.test.mjs`, snapshot `lib/schema.snapshot.txt`) One migration mechanism plus a schema snapshot test.
@@ -257,7 +257,7 @@ Methods: `hostUrls` ratchet in `scripts/check-baseline.json`; `scripts/doctor.mj
 - [ ] `assertSafeConfig()` at startup. **blocked: waits for the NAS move.** It refuses `AUTH_MODE=none` with private data or a non-loopback host, and refuses a loopback exemption behind a proxy.
   - [ ] Implement it in the config module and call it first in each suite's `server.mjs`.
   - [ ] Test every bad combination: `AUTH_MODE=none` + non-loopback `HOST`; `AUTH_MODE=none` + private data; loopback exemption + `TRUST_PROXY`.
-- [ ] Extension and BWatcher: a hub URL setting (extension options, kept in `chrome.storage.sync`; `config.json` for BWatcher and the trays) instead of a constant (Appendix A §11.2 points 4 and 5). **blocked: waits for the NAS move.**
+- [ ] Extension and MWatch: a hub URL setting (extension options, kept in `chrome.storage.sync`; `config.json` for MWatch and the trays) instead of a constant (Appendix A §11.2 points 4 and 5). **blocked: waits for the NAS move.**
 - Done when: the `hostUrls` ratchet is 0 and the startup tests cover the bad combinations.
 
 ### B2. Extension boundary · P0 · in_progress
@@ -502,7 +502,7 @@ Dependencies: `content.js` split is done with B2.
 Files: hub `routes-data.mjs`, `routes-market.mjs` (split by domain into short-line modules).
 Methods: find over-long files with a line count; tests stay unchanged and must still pass.
 - [ ] Split `routes-market.mjs` by domain (listings, sales, history, prices, analytics).
-- [ ] Split `routes-data.mjs` by domain (reference, scan plans, crates, crafting, fashion, BWatcher, overlay).
+- [ ] Split `routes-data.mjs` by domain (reference, scan plans, crates, crafting, fashion, MWatch, overlay).
 - Done when: no runtime file is over about 400 lines; the tests are unchanged.
 
 ### C8. Heavy reads off the main thread · P2 · proposed
@@ -697,9 +697,9 @@ Sources: OVERLAY-TRACKERS §3 (inventory layout: Use tab `Tab/enabled/1` at (38,
 
 ### E4. Trackers 4.1 to 4.7 (EXP/h, HP/MP alerts, mesos, potions, cooldowns, buffs, NX) · P1 · proposed
 Dependencies: E2, E3; hub routes `/api/trackers/{exp,vitals,stock,cooldowns,cash,character,session}` and a trackers page (not built yet).
-Files: hub `routes-*.mjs` (new tracker routes), `hub/web/` trackers page, maths modules in `hub/formulas/` with tests (`game-tables.mjs` `expToNext`, `deathExpLoss`), `hub/web/js/timers-page.mjs`, BWatcher `Models.cs` (`OverlayAlert` `Kind`: vitals, cooldown, stock), `AlertOverlay`, `/api/overlay/alert`.
+Files: hub `routes-*.mjs` (new tracker routes), `hub/web/` trackers page, maths modules in `hub/formulas/` with tests (`game-tables.mjs` `expToNext`, `deathExpLoss`), `hub/web/js/timers-page.mjs`, MWatch `Models.cs` (`OverlayAlert` `Kind`: vitals, cooldown, stock), `AlertOverlay`, `/api/overlay/alert`.
 Sources: OVERLAY-TRACKERS §1, §2, §4.1 to 4.8 and the "other trackers" table.
-Choice: keep reading in the browser (recommended in §5, about 70% confidence); BWatcher only gains alert kinds and a persistent panel.
+Choice: keep reading in the browser (recommended in §5, about 70% confidence); MWatch only gains alert kinds and a persistent panel.
 - [ ] 4.1 EXP/h, %/h, time to level (90%): sliding windows of 5 and 30 minutes, level-up reset with `expToNext`, death detection.
 - [ ] 4.2 HP/MP alerts with potion advice (90%): thresholds as a setting, `hud.json potions` (57 items), client `alertHP`/`alertMP` flash as second source.
 - [ ] 4.3 Meso gain per hour (60%): read only while the inventory is open; flag big drops as "spent".
@@ -709,12 +709,12 @@ Choice: keep reading in the browser (recommended in §5, about 70% confidence); 
 - [ ] 4.7 NX / cash inventory with tradeable state (45%): list in the hub page, not in game.
 - [ ] 4.8 Level, name, job keyed per character (feeds every other tracker).
 - [ ] Other trackers when the above exist: kill rate, party HP, session summary, event/map timer, death and EXP loss (feasibilities in the OVERLAY-TRACKERS table).
-- Acceptance: each tracker's maths has a node:test file with fixed sample series; each posts to its named route; alerts reach BWatcher through `/api/overlay/alert`.
+- Acceptance: each tracker's maths has a node:test file with fixed sample series; each posts to its named route; alerts reach MWatch through `/api/overlay/alert`.
 
 ### E5. Maple-look UI kit in shared · P2 · proposed
 Goal: frames, tabs, buttons, digits, gauges, cursors and colours from the sprites, for web, C# and overlays.
 Dependencies: E1 (sprites).
-Files: `shared/design/`, `shared/js/`, `shared/UI-DATABASE.md`, `shared/assets/`, BWatcher and `shared/tray` styling.
+Files: `shared/design/`, `shared/js/`, `shared/UI-DATABASE.md`, `shared/assets/`, MWatch and `shared/tray` styling.
 Rule: all web-app UI comes from `shared` with options documented in `UI-DATABASE.md`; apps keep only data, maths and their own look.
 - [ ] Choose the sprites for frames, tabs (on/off), buttons, digit fonts, gauges, cursors; copy the needed ones into `shared/assets/` with a credit to Nexon.
 - [ ] Build the CSS and lit parts; list each in `UI-DATABASE.md` with options.
@@ -730,13 +730,13 @@ Files: each app's item display, `data/icons/game/`, `sprites/skills/`, `sprites/
 - Acceptance: no item shown without an icon when the game has one; the credit is in every repo's README.
 
 ### E7. Housekeeping · P3 · proposed
-- Shared tray to .NET 10 (BWatcher already is).
+- Shared tray to .NET 10 (MWatch already is).
 - tools/graph-capture: give it a repo or archive it. **Decision below.**
 - One branch name (main) for planner, resume and invoices.
 - 16 items with ambiguous male/female names have no game id.
 
 #### E7a. Shared tray to .NET 10
-Files: `shared/tray/MSClassicTray.csproj` (target framework), `shared/tray/publish.ps1`, `shared/tray/dist/`; reference: BWatcher csproj under `msclassic/apps/buff-watch/BWatcher`.
+Files: `shared/tray/MSClassicTray.csproj` (target framework), `shared/tray/publish.ps1`, `shared/tray/dist/`; reference: MWatch csproj under `msclassic/apps/buff-watch/MWatch`.
 - [ ] Change the target framework to .NET 10; build with `publish.ps1` (it logs to `shared/tray/publish-monoframe.log` style files).
 - [ ] Restart both trays; check the logs in `%LOCALAPPDATA%/MSClassicTray/logs` and `PersonalTray`.
 - [ ] Run `node scripts/doctor.mjs` (servers ok).
@@ -792,7 +792,7 @@ Common sources: the running apps on the local servers (start through the trays; 
 - [ ] Re-run the capture when the look of a screen changes (F9); the file names stay the same so README links do not break.
 
 ### Naming and storage rules
-- Folder: `<repo>/docs/screenshots/` in each repo (create it; the root repo for BWatcher: `msclassic/apps/buff-watch/docs/screenshots/`).
+- Folder: `<repo>/docs/screenshots/` in each repo (create it; the root repo for MWatch: `msclassic/apps/buff-watch/docs/screenshots/`).
 - File names: lower-case, hyphens, two-digit order prefix: `NN-screen-name.png` for screens, `NN-function-step-name.gif` for step-by-step functions, e.g. `01-overview.png`, `02-filter-by-stat.gif`. Theme variants end `-dark`; phone-width shots end `-phone`.
 - Format: PNG for screens (optionally WebP if every viewer supports it; keep PNG as the default), GIF for steps.
 - File size: a PNG at most 300 KB and a GIF at most 2 MB (these limits are set here as the working rule; if an image is larger, crop to the content, reduce colours, shorten the GIF, or lower the frame rate). A repo's `docs/screenshots/` should stay under about 10 MB total so clones stay small.
@@ -811,7 +811,7 @@ Files: `msclassic/apps/hub/web/` (`index.html` wiki, `data.html`, `game.html`, `
 - [ ] Data page: coverage and the scan builder (steps: pick scope, build plan, view coverage).
 - [ ] Game page (game data browser).
 - [ ] Algorithms page (and the Math and logic panel).
-- [ ] Timers page (Buff Watch screen capture page; no game character name in view) and overlay page.
+- [ ] Timers page (Maple Watch screen capture page; no game character name in view) and overlay page.
 - [ ] README: front end (wiki pages, shared parts), back end (server.mjs, `routes-*.mjs`, SQLite, backups, `/api/*` groups from `docs/API.md`).
 - Acceptance: each page has at least one screen shot; the Data page scan flow and the Timers flow have a GIF; README section added.
 
@@ -849,8 +849,8 @@ Files: `manifest.json` (`matches`, `host_permissions`), `panel.js`, `banner.js`,
 - [ ] README section (front end: Shadow DOM panel and popup; back end: `background.js` relay, allow-listed paths, hub `/api/ingest` and `routes-extension.mjs`).
 - Acceptance: a shot of the panel on every site the extension supports; no logged-in site data visible.
 
-### F8. Desktop apps and tools: BWatcher, trays, graph-capture · P2 · proposed
-- [ ] buff-watch (BWatcher, C# WinUI 3; root repo, `msclassic/apps/buff-watch/`): settings window, alert overlay (alert render on a plain background), buff list; no game character name in any frame. Add `msclassic/apps/buff-watch/README.md` if missing (README mentions the hub link: `HubClient`, `AlertOverlay`, `AlertRender`).
+### F8. Desktop apps and tools: MWatch, trays, graph-capture · P2 · proposed
+- [ ] buff-watch (MWatch, C# WinUI 3; root repo, `msclassic/apps/buff-watch/`): settings window, alert overlay (alert render on a plain background), buff list; no game character name in any frame. Add `msclassic/apps/buff-watch/README.md` if missing (README mentions the hub link: `HubClient`, `AlertOverlay`, `AlertRender`).
 - [ ] MSClassic tray (`msclassic/apps/tray`, program in `shared/tray`): tray menu (apps, Theme menu: Match Windows / Dark / Light), status and logs entries.
 - [ ] Personal tray (`personal/tray`): same menu views.
 - [ ] tools/graph-capture (only if E7b = Publish): popup, picker step, a finished run's `_index.json`.
@@ -880,8 +880,8 @@ Files: `manifest.json` (`matches`, `host_permissions`), `panel.js`, `banner.js`,
 | R8 | Market extension windows: minimise to a small icon; the console built into the market panel with a vertical menu and an open/close "<" button, same height open or closed, horizontal layouts still fit, one colour scheme | DONE (extension 0.40.x): minimise to one small round icon (keeps the screen-side edge); the console is a flyout drawer beside the panel: a rail with a ‹ / › button on the side that has room, the drawer as tall as the panel, same colours, request list inside; pause and stop on the rail; error badge |
 | R9 | Sin Builder: pick the monster from a map list you navigate (region, area, map), mob icons on the map, hit chance, def and parameters per mob, average hits and the 1, 2, 3 hit chances | DONE 2026-12-16: tile "Where you train" (`shared/js/map-mob-picker.mjs`, `formulas/kill-odds.mjs`); the hit chance is the common MapleStory accuracy rule, an ESTIMATE until checked in the game; 88 of 135 monsters have a picture in the extract |
 | R10 | The three domextractor files (meowdb pages) as reference | READ: they hold only meowdb's menu (Pathfinder, Training Advisor, Monsters pages): they show which tools meowdb has, no monster data |
-| R11 | Sprites for the EXP/HP overlay too (not only buffs); optimise the whole overlay; update BWatcher; keep it safe with the hub; guard against injection, botting, macros, scraping | Safety DONE (write token on press, command, arm, overlay alert; no input is ever sent to the game). Game gauge sprites DONE in the web HUD and in BWatcher (installed). Still to do: map name and rules (Phase W), BWatcher/hub rate limits |
-| R12 | One Watcher (Vitals + Buff Watch), map name reader | PLANNED (Phase W) |
+| R11 | Sprites for the EXP/HP overlay too (not only buffs); optimise the whole overlay; update MWatch; keep it safe with the hub; guard against injection, botting, macros, scraping | Safety DONE (write token on press, command, arm, overlay alert; no input is ever sent to the game). Game gauge sprites DONE in the web HUD and in MWatch (installed). Still to do: map name and rules (Phase W), MWatch/hub rate limits |
+| R12 | One Watcher (Vitals + Maple Watch), map name reader | PLANNED (Phase W) |
 | R13 | Home Inventory app in Personal | PLANNED (Phase P) |
 | R14 | Re-check the roadmap, back-end, API, shared UI, databasing, no double data | DONE (Appendix D); capture dedupe: tool built, apply on your yes |
 | R15 | Make the GitHub "check" pass before committing | DONE: the full gate runs on this PC before each release; CI now has a quick job that needs nothing private (green) and the full job turns on with a secret + variable |
@@ -893,14 +893,14 @@ Files: `manifest.json` (`matches`, `host_permissions`), `panel.js`, `banner.js`,
 
 ## Phase W: One Watcher (added 2026-12-16; replaces E1 to E4 as the plan for the in-game readers)
 
-Plan and reasons: Appendix F. Vitals and Buff Watch become one app with watch areas (buffs, footer HP/MP/EXP, map name), rules (alert below a % or value, optional potion key press) and overlays (HP/MP, EXP per hour, time to level).
+Plan and reasons: Appendix F. Vitals and Maple Watch become one app with watch areas (buffs, footer HP/MP/EXP, map name), rules (alert below a % or value, optional potion key press) and overlays (HP/MP, EXP per hour, time to level).
 
 - [x] W1 One page that hosts the buff reader and the footer reader, one screen share, one settings store; the two old pages redirect, then go. (Done 2026-12-18: `hub/web/maple-watch.html`; page checked in the built-in browser; the one-share path itself not run against a real game window.)
-- [x] W2 BWatcher draws every overlay from one design. (`SharpScale.cs`: any factor, sharp; BWatcher builds; not run against the live game.)
-- [ ] W3 Rules per area: below N % or below a value, alert, optional key press with its own cool-down and a stop switch (off by default). (Rules, alerts, cool-down and stop switch are done and tested; the key SENDER in BWatcher is not built, so presses are only logged as "would press".)
+- [x] W2 MWatch draws every overlay from one design. (`SharpScale.cs`: any factor, sharp; MWatch builds; not run against the live game.)
+- [ ] W3 Rules per area: below N % or below a value, alert, optional key press with its own cool-down and a stop switch (off by default). (Rules, alerts, cool-down and stop switch are done and tested; the key SENDER in MWatch is not built, so presses are only logged as "would press".)
 - [ ] W4 (correction, clock, table done; the title READER from the screen is not: the title uses a system font that is not in the extract) Map name: extract the minimap window and font, read the top-left title, correct against `game/maps.json`, keep time per map.
 - [x] W5 Remove the old pages and routes. (Old JS merged into `buff-reader.mjs` / `vitals-reader.mjs`; `timers.html` and `vitals.html` are redirects; `/api/vitals/*` stays because the overlay uses it.)
-- Done when: one page watches buffs, HP/MP/EXP and the map, shows their overlays, and the old Vitals and Buff Watch pages are gone.
+- Done when: one page watches buffs, HP/MP/EXP and the map, shows their overlays, and the old Vitals and Maple Watch pages are gone.
 
 ## Phase P: Personal apps to add (2026-12-16)
 
@@ -944,7 +944,7 @@ I could not find your earlier notes on this in the repository, the old roadmap o
 
 ## Appendix A: Stack audit (2026-12-13) (from docs/STACK-AUDIT.md)
 
-Date: 2026-12-12, folder names updated 2026-12-13. Scope: every repo under `web-apps/`, the trays, BWatcher, the Chrome extension and the shared UI.
+Date: 2026-12-12, folder names updated 2026-12-13. Scope: every repo under `web-apps/`, the trays, MWatch, the Chrome extension and the shared UI.
 Method: read-only. Grep and excerpts of the source, the database schema (`hub/lib/db.mjs`), the guard and the check
 baseline. No code was changed. Figures marked "approx." come from a quick grep; `node scripts/check.mjs` is the
 authoritative count. Work that follows from this audit is tracked in [ROADMAP.md](ROADMAP.md).
@@ -973,7 +973,7 @@ origins; there is a stale second copy of the database; and several API routes re
 | Potion Market | `msclassic/apps/potion-market` | root | msclassic | 8770 `/potions/` only (8765 retired) | ESM, `server.mjs` mounted by the hub |
 | NX Portfolio | `msclassic/apps/nx-portfolio` | root | msclassic | 8770 `/nx-portfolio/` only (8766 retired) | ESM, `server.mjs` mounted by the hub |
 | Chrome extension | `msclassic/apps/chrome-extensions/msclassic-market` | root | msclassic | – | MV3 plain JS (`content.js` 2130 lines, `background.js` 173) |
-| BWatcher (buff overlay) | `msclassic/apps/buff-watch/BWatcher` | root | msclassic | – | C# WinUI 3 (.NET), MVVM (`ViewModels/`, `Services/`) |
+| MWatch (buff overlay) | `msclassic/apps/buff-watch/MWatch` | root | msclassic | – | C# WinUI 3 (.NET), MVVM (`ViewModels/`, `Services/`) |
 | Tray program | `shared/tray` + `msclassic/apps/tray`, `personal/tray`, `monoframe/tray` (configs) | root | per suite | – | C# WinUI 3 (`TrayHost.cs`, `ServerRunner.cs`, `NativeMenu.cs`) |
 | Planner | `personal/planner` | not in git | personal | 8780 | ESM, own server, PWA manifest |
 | Resume, Invoices | `personal/resume`, `personal/invoices` | own repos | personal | 8780 `/resume/`, `/invoices/` | ESM |
@@ -1003,7 +1003,7 @@ Legend: ✅ done · ◐ partial · ✗ not started · – not applicable.
 | Monoframe | ✅ (0 raw writes, scanned) | – (8790) | ◐ | ✅ via suite server |
 | App Inventory | ✅ | – | ◐ | ✅ |
 | Extension | – (no page UI except an in-page panel) | – | ✅ (`/api/ext-log`) | – |
-| Trays, BWatcher | – | – | ✅ `%LOCALAPPDATA%\<Suite>Tray\logs` | – |
+| Trays, MWatch | – | – | ✅ `%LOCALAPPDATA%\<Suite>Tray\logs` | – |
 
 The ratchet (`scripts/check-baseline.json`) now stands at **0 raw HTML writes** (lit-migration finished 2026-12-12), 0 type errors and 0 lint warnings (fixed 2026-12-12); any new one fails the check. The raw-HTML scan covers `shared`, `msclassic`, `personal`, `work`, `dev` and `monoframe`.
 
@@ -1073,7 +1073,7 @@ proves it), `done_unverified` (code exists, nothing proves it yet), `proposed` (
 | Heavy endpoints | `/api/items?limit=20000` with `SELECT *` sends every column for thousands of items. It is the largest payload and is not paged. The DB is 134 MB; the indexes cover item+time and item+price lookups |
 | Extension | `content.js` (2130 lines) is injected at `document_start` on 7 sites and on all of `127.0.0.1/*` and `localhost/*`, so it is parsed on every local app page |
 | Separate servers (8780, 8790; 8765 and 8766 retired 2026-12-12) | Each one is its own cache origin, so the shared CSS and JS download again per port |
-| Trays, BWatcher | Native WinUI 3; small footprint |
+| Trays, MWatch | Native WinUI 3; small footprint |
 
 #### 5. Token cost to change, push, audit and debug
 
@@ -1087,7 +1087,7 @@ Rough estimates for an LLM agent. **L** = low (under 10k tokens), **M** = medium
 | Database | M | L | M | M | one schema file; but `items` has columns added across 12 migrations, and side tables (`worn`, `megaphone`, `item_aliases`) are created in other files |
 | Extension `content.js` | H | M (reload, version bump) | H | H | one 2130-line file with many site handlers |
 | Sin Builder, NX, Potions | M–H | L | M | M | not fully migrated; mixed render styles |
-| Trays, BWatcher (C#) | M | M (`publish.ps1`) | M | M | build step; logs per suite |
+| Trays, MWatch (C#) | M | M (`publish.ps1`) | M | M | build step; logs per suite |
 | Push in general | L | – | – | – | `scripts/release.mjs` runs the checks, bumps the version, tags and commits in one call |
 
 #### 6. Data layer
@@ -1176,7 +1176,7 @@ flowchart LR
   CSJS -->|/api/prefs| HUB[Hub] --> UD[(userdata/MSClassicSuite/hub-user)]
   TRAY[Tray per suite] -->|starts, restarts| SRV[suite servers 8770 8780 8790]
   SRV --> LOGS[%LOCALAPPDATA%/SuiteTray/logs]
-  BW[BWatcher WinUI 3] -->|buff state| HUB
+  BW[MWatch WinUI 3] -->|buff state| HUB
 ```
 
 #### 8. File and storage reference
@@ -1191,7 +1191,7 @@ web-apps/
 │  ├─ apps/hub/        server.mjs · routes-*.mjs (in: HTTP/JSON → out: JSON) · lib/ (db → reports) · formulas/ (pure maths)
 │  │  └─ data/         msclassic.db (live) · logs/ · icons/ · catalog/ · knowledge/ · backups/
 │  ├─ apps/chrome-extensions/msclassic-market   (in: site pages → out: POST hub /api/*)
-│  ├─ apps/buff-watch/BWatcher                      (in: screen/buffs → out: overlay, hub)
+│  ├─ apps/buff-watch/MWatch                      (in: screen/buffs → out: overlay, hub)
 │  ├─ apps/{sin-builder,scroll-lab,market,potion-market,nx-portfolio}   (in: /api, /formulas → out: pages)
 │  ├─ apps/tray        config.json, state.json, logs/
 │  └─ data/            STALE copy of hub data incl. msclassic.db (2026-12-04)
@@ -1266,7 +1266,7 @@ Dense tools (market scanner, portfolio, labs, trackers) need the following. Each
 14. **Put every suite in git.** Track `personal/`, `work/` and `dev/` with `.gitignore` rules that keep user data and invoices out, and run `secret-scan.mjs` on all of them.
 
 ##### Later: hygiene
-15. **Check the supply chain.** Pin the vendored lit-html by hash and check it in `vendor-update.mjs`. Sign or hash the tray and BWatcher builds that `publish.ps1` produces.
+15. **Check the supply chain.** Pin the vendored lit-html by hash and check it in `vendor-update.mjs`. Sign or hash the tray and MWatch builds that `publish.ps1` produces.
 16. **Add health and observability.** Add one `/api/health` per server (version, DB size, last write, queue length) and have the tray show it. `doctor.mjs` already covers half of this.
 17. **Rename for findability (done 2026-12-13):** folders are now `sin-builder`, `market`, `potion-market`, `nx-portfolio` and `buff-watch`; only the submodule names in `.gitmodules` keep the old names.
 
@@ -1278,14 +1278,14 @@ Dense tools (market scanner, portfolio, labs, trackers) need the following. Each
 
 | Suite | Domain (placeholder) | Apps | Audience |
 | --- | --- | --- | --- |
-| MSClassic | `msclassic.<tld>` | hub, Wiki, Sin Builder, Scroll Lab, Market, Potions, NX, Buff Watch | you, maybe friends later |
+| MSClassic | `msclassic.<tld>` | hub, Wiki, Sin Builder, Scroll Lab, Market, Potions, NX, Maple Watch | you, maybe friends later |
 | Personal | `personal.<tld>` | Planner, Resume, Invoices, Splitter | you only (private data) |
 | Monoframe | `monoframe.<tld>` | Monoframe | public or you |
 
 Every rule below holds locally too, so the code that runs on `127.0.0.1` today is the code that runs on the NAS later.
 
 ##### 11.1 What breaks when the apps leave loopback
-- **76 hard-coded `127.0.0.1:87xx` URLs in 40 files.** The largest groups are in `shared/apps.json` (13), `msclassic/apps/tray/config.json` (6), `nx-portfolio/js/app.js` (7), `shared/js/suite-bar.mjs` (4) and `sin-builder/js/app/main.mjs` (4). The rest are spread across the extension (manifest, `background.js`, `content.js`, `ids.js`, `g2g.js`), BWatcher (`HubClient.cs`, `AlertOverlay.cs`, `MainViewModel.cs`), the CSP in `shared/node/http.mjs` and `guard.mjs`, and the READMEs.
+- **76 hard-coded `127.0.0.1:87xx` URLs in 40 files.** The largest groups are in `shared/apps.json` (13), `msclassic/apps/tray/config.json` (6), `nx-portfolio/js/app.js` (7), `shared/js/suite-bar.mjs` (4) and `sin-builder/js/app/main.mjs` (4). The rest are spread across the extension (manifest, `background.js`, `content.js`, `ids.js`, `g2g.js`), MWatch (`HubClient.cs`, `AlertOverlay.cs`, `MainViewModel.cs`), the CSP in `shared/node/http.mjs` and `guard.mjs`, and the READMEs.
 - **"The host is never rate-limited" depends on loopback.** Behind a reverse proxy, every request arrives from the proxy, so either everyone is exempt or nobody is. `security.json` → `trustProxy` must list the proxy, and the guard must read `X-Forwarded-For` only from it.
 - **No login.** On a domain, the write token from §10.1 is not enough. The Personal suite (invoices, CV, planner) needs real authentication before it is reachable from the internet.
 - **`allowedOrigin` and the CSP** list `127.0.0.1` origins, so they would refuse the real domains.
@@ -1304,7 +1304,7 @@ Every rule below holds locally too, so the code that runs on `127.0.0.1` today i
 2. **Relative URLs in browser code.** Pages call `/api/...` on their own origin. Links between suites come from `apps.json`, which stores the origin per suite, filled from the config at start-up and served as `/apps.json`.
 3. **Build CSP and `allowedOrigin` from `PUBLIC_ORIGIN`.** The lists are generated from the config, not written out by hand.
 4. **Give the extension a configurable hub.** A hub URL set in the extension options (default `http://127.0.0.1:8770`) and kept in `chrome.storage.sync`. The manifest adds `https://msclassic.<tld>/*`, or uses `optional_host_permissions` so the domain can be granted later without a new release.
-5. **Give BWatcher and the trays a hub URL setting** in `config.json`, never a constant in code.
+5. **Give MWatch and the trays a hub URL setting** in `config.json`, never a constant in code.
 6. **Make auth a layer in `shared/node/`:**
    - `none-loopback` locally (today's behaviour, refused if the server is not bound to loopback).
    - `login` on the NAS: a session cookie with `Secure`, `HttpOnly`, `SameSite=Lax` and a cookie scoped to one suite's domain, password hashes with scrypt or argon2, and lockout through the existing guard strikes.
@@ -1400,7 +1400,7 @@ The NAS will be reachable from the internet through the registered domains. From
 1. Add `PUBLIC_ORIGIN` and the env config to `shared/node`, and serve `apps.json` from it.
 2. Replace the 76 hard-coded URLs with relative URLs or config values. Add a check to `check.mjs` that counts `127.0.0.1:87` in code (not READMEs) as a new ratchet.
 3. Build the auth layer, `none-loopback` first, then `login`, with the start-up refusal.
-4. Add the hub URL option and optional host permission to the extension, and the hub URL setting to BWatcher and the trays.
+4. Add the hub URL option and optional host permission to the extension, and the hub URL setting to MWatch and the trays.
 5. Add a Dockerfile and compose file per suite, plus a test run on the NAS behind the reverse proxy on a staging subdomain.
 6. Move the browser-side formula calls behind server endpoints with view DTOs, stop serving `/formulas/` and `.md` files, and put the app assets behind the session.
 7. Add the public build step (minify, no comments, no source maps), the strict header set and the crawler deny-list.
@@ -1704,7 +1704,7 @@ Each repo's own README has the details (how to run, data, tests, security). Work
 | Market | `msclassic/apps/market` | 8770 `/compass/` | Inflation, crate forecast, what to do with each item | hub API (read-only) | `hub/formulas/inflation.test.mjs` |
 | Potion Market | `msclassic/apps/potion-market` | 8770 `/potions/` | Potion prices and the thief potion planner | hub API | via `test-all` |
 | NX Portfolio | `msclassic/apps/nx-portfolio` | 8770 `/nx-portfolio/` | Cash Shop items in meso and real money, price history | user data folder, hub API | via `test-all` |
-| Buff Watch | in the hub | 8770 `/hub/timers.html` | Buff timers with skill build | user prefs | via `test-all` |
+| Maple Watch | in the hub | 8770 `/hub/timers.html` | Buff timers with skill build | user prefs | via `test-all` |
 | MSClassic tray | `msclassic/apps/tray` | – | Starts and watches the 8770 server | – | – |
 | Chrome extension | `msclassic/apps/chrome-extensions/msclassic-market` | – | Reads market pages you open and sends them to the hub | sends to the hub only | – |
 | Game data | `msclassic/apps/hub/data` (game_* tables in msclassic.db, `data/game/`) | – | Client game data, third-party prices and ids | SQLite + JSON | `hub/scripts/db-audit.mjs` |
@@ -1721,10 +1721,10 @@ Each repo's own README has the details (how to run, data, tests, security). Work
 #### Update 2026-12-13
 
 - Folders renamed (sin-builder, market, potion-market, nx-portfolio, buff-watch); paths above updated.
-- `msclassic/data`, old resume `.bak` files and BWatcher/tray `bin`/`obj` moved to `web-apps/archive/2026-12-13/`.
+- `msclassic/data`, old resume `.bak` files and MWatch/tray `bin`/`obj` moved to `web-apps/archive/2026-12-13/`.
 - Game data lives in the hub database (`game_items`, `game_maps`, `game_mobs`, `game_npcs`, `game_quests`, `game_scrolls`, `game_skills`); third-party ids link through `items.game_id` and `item_ids`.
 - `hub/scripts/db-audit.mjs` checks every item link (orphans, merges, game-id sites, cards, worn, external ids); `--fix` backs up first and repairs in one transaction. Log: `data/logs/db-audit-*.log`.
-- The shared tray targets .NET 8 while BWatcher targets .NET 10: move the tray to .NET 10.
+- The shared tray targets .NET 8 while MWatch targets .NET 10: move the tray to .NET 10.
 
 
 ## Appendix B: Master architecture audit (2026-12-15) (from docs/audits/AUDIT-2026-12-15-web-apps.md)
@@ -1739,7 +1739,7 @@ Evidence tags: **[V]** verified (read the code or ran the command), **[I]** infe
 **Read in full or in the relevant parts:** `shared/node/{guard,http,suite-server,issue-report,userdir(headers)}.mjs`, `shared/security.json`,
 `shared/js/{view,central-store}.mjs`, `msclassic/apps/hub/{server,routes-api,routes-extension}.mjs`, route tables of the other hub route files,
 `lib/db.mjs` (schema, pragmas, migrations), `lib/backup.mjs`, `personal/planner/{server.mjs,lib/secrets.mjs}`, `personal/invoices/server.mjs` (head),
-`monoframe/server.mjs`, the extension `manifest.json`, BWatcher csproj and network/hook calls, `SECURITY.md`, `MAP.md`, `AGENTS.md` files,
+`monoframe/server.mjs`, the extension `manifest.json`, MWatch csproj and network/hook calls, `SECURITY.md`, `MAP.md`, `AGENTS.md` files,
 `scripts/check-baseline.json`, `biome.json`, `jsconfig.json`, `package.json`, `.gitignore`, `.githooks/pre-commit`, the table of contents of
 `docs/STACK-AUDIT.md` and `docs/ROADMAP.md`.
 
@@ -1777,7 +1777,7 @@ graph TD
     MF[Monoframe :8790]
     DB[(SQLite msclassic.db WAL)]
     F[(JSON/JSONL files in AppData and data/)]
-    BW[BWatcher WinUI3: key polling + click-through overlays]
+    BW[MWatch WinUI3: key polling + click-through overlays]
   end
   subgraph Ext["Internet"]
     S1[cozy.markets / meso.watch / meowdb / kerning.gg / g2g / classicrank]
@@ -1804,7 +1804,7 @@ port** (no authentication); (3) **third-party page -> extension -> hub** (hostil
 One umbrella repo `or1n/or1ns-web-apps` (private) with **9 git submodules**: `shared`, `msclassic/apps/{hub,sin-builder,scroll-lab,market,
 nx-portfolio,potion-market,tray}` and the Chrome extension. `personal/`, `monoframe/` and `tools/` are **git-ignored by the umbrella** (`.gitignore`)
 and are separate repos. `shared` and `hub` are the load-bearing repos. A change reaches "production" (the owner's PC) by `scripts/release.mjs`
-(check, secret scan, version bump, commit, push, then a manual "Submodule pointers" commit in the umbrella) [V]. Trays and BWatcher are
+(check, secret scan, version bump, commit, push, then a manual "Submodule pointers" commit in the umbrella) [V]. Trays and MWatch are
 built by `publish.ps1` and installed to `%LOCALAPPDATA%` [V].
 
 ##### 1.4 Annotated tree (condensed)
@@ -1817,7 +1817,7 @@ built by `publish.ps1` and installed to `%LOCALAPPDATA%` [V].
 | `msclassic/apps/hub` | server, 7 route files, `lib/` (db, game import/link, backups, icons...), `formulas/` (pure maths + tests), `web/` (wiki, timers, vitals pages), `tools/` (WZ extract, sprite builders), `data/` (db, game extract, captures) |
 | `msclassic/apps/{sin-builder,scroll-lab,market,nx-portfolio,potion-market}` | page-level apps; maths comes from the hub |
 | `msclassic/apps/chrome-extensions/msclassic-market` | MV3 extension (scan jobs, passive capture) |
-| `msclassic/apps/buff-watch/BWatcher` | C# .NET 10 WinUI 3: buff/alert/vitals overlays, key watcher |
+| `msclassic/apps/buff-watch/MWatch` | C# .NET 10 WinUI 3: buff/alert/vitals overlays, key watcher |
 | `shared/tray`, `msclassic/apps/tray`, `personal/tray` | C# tray host that runs the Node servers |
 | `personal/*` | planner, resume, invoices, splitter, app-inventory: each a server + page on :8780 |
 | `scripts/` | `check`, `doctor`, `release`, `sync`, `secret-scan`, `vendor-update`, `hook-lint` |
@@ -1834,7 +1834,7 @@ built by `publish.ps1` and installed to `%LOCALAPPDATA%` [V].
 | nx-portfolio | 1.0.12 | 456 (438 PNG) | 2,752 | 1 |
 | potion-market | 0.0.11 | 63 | 1,490 | 1 |
 | chrome extension | 0.39.22 | 20 | 2,940 | 0 |
-| BWatcher (C#) | n/a | 24 | 2,090 | 0 |
+| MWatch (C#) | n/a | 24 | 2,090 | 0 |
 | trays (3) | 0.0.4-0.0.6 | 5-6 each | ~100 (plus C# in shared/tray) | 0 |
 | planner / resume / invoices / splitter | 0.0.5-0.0.6 | 16 / 32 / 31 / 12 | 2,449 / 1,353 / 1,970 / 518 | 1 each |
 | app-inventory | 0.0.4 | 107 | 14,395 | 15 |
@@ -1857,7 +1857,7 @@ Roughly 570 of the files are PNG sprites/icons. Runtime dependencies: **0** for 
 | Database | `node:sqlite` (built in), WAL, `synchronous=FULL`, `foreign_keys=ON`, `trusted_schema=OFF` | `lib/db.mjs:314` [V] |
 | Frontend | native ES modules, **lit-html 3.3.3 vendored**, no bundler, no build step | `shared/js/view.mjs` |
 | Styling | CSS custom properties, tokens/themes/components files, MapleStory skin | `shared/design/` |
-| Native | C# .NET 10, WinUI 3 (self-contained), GDI+ layered windows | `BWatcher.csproj` |
+| Native | C# .NET 10, WinUI 3 (self-contained), GDI+ layered windows | `MWatch.csproj` |
 | Extension | Chrome MV3, plain JS content scripts | `manifest.json` |
 | Tooling | Biome (lint only, formatter off), TypeScript 7 as a checker (`checkJs`, `strict:false`), `node --test` | `biome.json`, `jsconfig.json` |
 
@@ -1923,7 +1923,7 @@ currency**: Node 26 is the floor; the repo states "newest LTS, upgrade when a ne
 * Startup does heavy writes on **every** start: `relinkToCozyIds`, `importGameIfNewer`, `linkGame`, `migratePrefs` (`server.mjs:60-83`). The tray
   restarts the hub on any file change, so edit-save cycles repeat them **[V code, I cost]**.
 * `latestScans()` walks every item folder and reads the newest file for each, per request, unbounded **[V `server.mjs:163`]**.
-* Streams: Buff Watch uses Server-Sent Events (`/api/buffwatch/state`) [V route exists]; cleanup on close was not reviewed **[U]**.
+* Streams: Maple Watch uses Server-Sent Events (`/api/buffwatch/state`) [V route exists]; cleanup on close was not reviewed **[U]**.
 * Vitals state is in memory only, validated, last write wins (new in this session).
 
 ##### 4.3 Errors, logs, observability [V]
@@ -1949,7 +1949,7 @@ About **110 distinct `/api/...` paths** across `routes-api` (read), `routes-mark
 | Extension ingest | `/api/ingest`, `/api/catalog`, `/api/research/capture`, `/api/price-points`, `/api/jobs`, `/api/ext-log`, `/api/rate-limits` | yes | body shape-checked (`lib/ingest-shapes.mjs`) |
 | Icons | `/api/icons/*` | yes | fetches maplestory.io (fixed host) |
 | Game data | `/api/game/*` | no | read from the game extract |
-| Buff Watch / overlay | `/api/buffwatch/{state,command,arm,press,frame,frames,open,trace,note}`, `/api/overlay*` | yes | SSE; `open` spawns Explorer |
+| Maple Watch / overlay | `/api/buffwatch/{state,command,arm,press,frame,frames,open,trace,note}`, `/api/overlay*` | yes | SSE; `open` spawns Explorer |
 | Vitals (new) | `/api/vitals/state`, `/api/vitals/layout` | yes | validated, state in memory, layout file with `rev` |
 | Settings | `/api/prefs`, `/api/storage*`, `/api/appstate` | yes | |
 | Ops | `/health`, `/ready`, `/__build`, `/api/shutdown`, `/api/log`, `/api/coverage*`, `/api/scan-plan` | some | `DEV_ONLY` set limited to loopback |
@@ -2015,7 +2015,7 @@ asymmetry worth being aware of for terms-of-service reasons **[I, not legal advi
 | SEC-08 | 4 | V | Planner master key stored in `data/.master-key` next to the encrypted file (the module comment says so); protects against casual file copies, not against someone who copies the folder. | `lib/secrets.mjs` |
 | SEC-09 | 3 | V | Extension content script `core.js` runs on **all** `http://localhost/*` and `127.0.0.1/*` pages (every local dev server), extension id unpinned, `inject.js` is web-accessible to three sites (fingerprintable). | `manifest.json` |
 | SEC-10 | 3 | V | `spawn("explorer.exe", [dir])` from `/api/buffwatch/open`; argument is built from a sanitised session id (`safeSession`) and a fixed root. No shell. Fine, but it is a local-exec surface behind SEC-02. | `routes-data.mjs:229-234` |
-| SEC-11 | 3 | V | BWatcher polls **global key state** (`GetAsyncKeyState`) for configured keys only and draws click-through windows; no process-memory reads, no hooks. Hub URL is hard-coded in C# (`HubClient.cs:13`). Code signing / update integrity **[U]**. | `KeyWatcher.cs:41`, `Win32.cs` |
+| SEC-11 | 3 | V | MWatch polls **global key state** (`GetAsyncKeyState`) for configured keys only and draws click-through windows; no process-memory reads, no hooks. Hub URL is hard-coded in C# (`HubClient.cs:13`). Code signing / update integrity **[U]**. | `KeyWatcher.cs:41`, `Win32.cs` |
 | SEC-12 | 2 | V | Scraper user-agent list blocks legitimate clients (`node-fetch`, `axios`, `go-http-client`) once hosted; empty UA refused. Behaviour is deliberate. | `guard.mjs:22-24` |
 
 **Not found (good) [V]:** `eval`, `new Function`, unsafe HTML directives, `innerHTML`/`document.write` in app code, `SELECT *` outside tests, shell
@@ -2050,7 +2050,7 @@ quarantine marker in the files **[I]**. Destructive actions (deploys, migrations
   `document_start` on four sites, CSP `script-src 'self'; object-src 'none'`. Version 0.39.22; auto-reload from the hub's `/api/extension/build` hash (a
   development convenience that also means the hub can tell the extension to reload). No automated tests (0 test files) **[V]**.
 * **Trays (C#) [V structure].** Start and restart Node servers, restart on file change; logs under `%LOCALAPPDATA%`; build by `publish.ps1`.
-* **BWatcher [V].** WinUI 3, self-contained, three overlays (buffs, alerts, vitals) drawn with `UpdateLayeredWindow`; 0 tests; builds break on XAML
+* **MWatch [V].** WinUI 3, self-contained, three overlays (buffs, alerts, vitals) drawn with `UpdateLayeredWindow`; 0 tests; builds break on XAML
   errors that are really C# errors (noted in the session history).
 * **Scripts [V].** `release.mjs` uses `execFileSync` with arrays; `sync.mjs` uses `spawnSync("npm", ..., { shell: true })` with fixed arguments.
 
@@ -2072,7 +2072,7 @@ route layer (`routes-*.mjs`, ~1,500 lines) has few direct tests **[I]**.
 `jsconfig.json` `include` covers only `shared/js`, `shared/node` and `scripts`; `strict:false`, `noImplicitAny:false`. So "0 type errors" does **not**
 cover the hub, the apps or the personal servers (about 85 % of the code) [V]. Biome lint runs on `shared msclassic/apps scripts` (not `personal`, though
 `biome.json` includes it), with a short custom rule list. The `rawHtmlWrites`, `selectStar` and `hostUrls` ratchets are text scans with their own
-patterns; `central-store.mjs` and `BWatcher` still hard-code port 8770 while `hostUrls` is 0 [V].
+patterns; `central-store.mjs` and `MWatch` still hard-code port 8770 while `hostUrls` is 0 [V].
 
 ##### 9.4 Performance (reasoned, not measured) [I/U]
 Positive: no bundle, tiny dependency graph, ETag/304, gzip, worker offload for image reading (reader scans measured 2-5 ms per frame in my earlier session
@@ -2108,7 +2108,7 @@ fetch. Docs volume is large (about 2,100 lines in `docs/`, plus per-app READMEs)
 4. Test distribution: apps, extension, native code, routes, UI untested; no E2E/a11y.
 5. No CI; hooks opt-in per clone; `--skip-check` escape hatch.
 6. Two migration mechanisms; heavy writes on every start; restarts on every file change.
-7. Hard-coded hub port in `central-store.mjs`, BWatcher, `apps.json`, contradicting the hosting plan.
+7. Hard-coded hub port in `central-store.mjs`, MWatch, `apps.json`, contradicting the hosting plan.
 8. Two CSPs; `unsafe-inline` styles; wide `connect-src`/`img-src`.
 9. Synchronous SQLite and gzip on the request path; whole-body ETags.
 10. 15+ repos for ~60k lines: pointer commits, version drift between repos, slow cross-cutting changes.
@@ -2172,7 +2172,7 @@ an internet-facing service.
 | ID | Change | Files | Proof | Effort |
 |---|---|---|---|---|
 | R1 | Add a **Host allow-list check inside `shield()`/`createSuite`** for every request (loopback names + configured public names), before `/api/log` and assets | `shared/node/guard.mjs`, `suite-server.mjs` | guard test with `Host: evil.example` from loopback -> 421/403 | S |
-| R2 | Require a **per-process secret header or cookie for writes** from non-page clients (token file in AppData read by tray, extension, BWatcher), reject no-Origin writes without it | `http.mjs writeRefusal`, tray, extension, BWatcher | tests: no-Origin POST without token -> 403 | M |
+| R2 | Require a **per-process secret header or cookie for writes** from non-page clients (token file in AppData read by tray, extension, MWatch), reject no-Origin writes without it | `http.mjs writeRefusal`, tray, extension, MWatch | tests: no-Origin POST without token -> 403 | M |
 | R3 | Pin `MSC_EXTENSION_IDS` (write the id into config at install; default deny) | `server.mjs:101` | test: unknown extension origin -> null | S |
 | R4 | Put `/api/shutdown`, issue-report and `/api/buffwatch/open` behind R2 plus a confirmation header | `routes-api.mjs`, `issue-report.mjs` | tests | S |
 | R5 | Limit **all** body reads (`routes-hubdb.mjs:79` -> `readBody` with a limit); add a global default of 1 MiB with explicit opt-ins | `routes-hubdb.mjs`, `http.mjs` | 413 test | S |
@@ -2188,12 +2188,12 @@ an internet-facing service.
 | R11 | Merge the two migration mechanisms; test a fresh DB equals the live schema (schema snapshot test) | M |
 | R12 | Move startup relink/import into a one-shot admin job with a marker; stop doing it on tray-triggered restarts | M |
 | R13 | Browser E2E + axe checks for 5 pages (Playwright run in CI), extension unit tests for parsers | L |
-| R14 | Replace the hard-coded hub origin in `central-store.mjs`, BWatcher, `apps.json` with a config the server injects | S |
+| R14 | Replace the hard-coded hub origin in `central-store.mjs`, MWatch, `apps.json` with a config the server injects | S |
 | R15 | Cache ETags by file mtime/hash for static files; async gzip or precompressed assets; stream large JSON | M |
 
 ##### Phase 3 (months 2-6, before hosting)
 Build C1-C3 as specified (shared auth core, MSClassic profiles with `HttpOnly` cookie, passkey login for Personal), with an IDOR test for every object route;
-move SQLite access to a worker thread (or per-request read connections) and add p95 metrics; off-machine encrypted backups; code-sign BWatcher and trays; legal
+move SQLite access to a worker thread (or per-request read connections) and add p95 metrics; off-machine encrypted backups; code-sign MWatch and trays; legal
 review of scraping and game-asset use before any public page; decide whether to collapse 15 repos into fewer (monorepo with path-scoped releases).
 **Owner decisions** (not engineering): hosting yes/no, public Monoframe scope, whether to keep the scraper-block policy, repository visibility.
 
@@ -2552,15 +2552,15 @@ You asked for one watcher instead of two: one place to choose what to watch, one
 
 #### Where we are
 
-| | Buff Watch | Vitals |
+| | Maple Watch | Vitals |
 |---|---|---|
 | Page | `hub/web/timers.html` (`js/timers-page.mjs`) | `hub/web/vitals.html` (`js/vitals-page.mjs`) |
 | Reads | buff icons and their countdown from the shared game window | HP, MP and EXP numbers from the status bar footer (`formulas/vitals.mjs`) |
-| Overlay | `BWatcher` alert window (`AlertOverlay.cs`), recast alerts, optional key press (`/api/buffwatch/press`) | `BWatcher` Maple-style HUD (`VitalsOverlay.cs`), design from `formulas/vitals-layout.mjs` |
+| Overlay | `MWatch` alert window (`AlertOverlay.cs`), recast alerts, optional key press (`/api/buffwatch/press`) | `MWatch` Maple-style HUD (`VitalsOverlay.cs`), design from `formulas/vitals-layout.mjs` |
 | Maths | `formulas/` buff timers | `formulas/exp.mjs` (EXP per hour, time to level) |
 | Capture | its own screen share | its own screen share |
 
-Two pages, two screen shares, two overlays, two sets of settings. Both already run through the same hub and the same BWatcher.
+Two pages, two screen shares, two overlays, two sets of settings. Both already run through the same hub and the same MWatch.
 
 #### The target
 
@@ -2568,7 +2568,7 @@ One page, `Watcher` (`/hub/watcher.html`), one screen share, a list of **watch a
 
 | Watch area | Reads | Rules and overlays |
 |---|---|---|
-| Buffs | the buff icon row (today's Buff Watch reader) | pick which buffs to watch; recast alert N seconds before it ends |
+| Buffs | the buff icon row (today's Maple Watch reader) | pick which buffs to watch; recast alert N seconds before it ends |
 | Footer | HP, MP, EXP (today's Vitals reader) | HP/MP bars; alert when HP or MP falls below a % or an absolute value; EXP per hour; time to level; the Maple-style HUD |
 | Map | the map name at the top left of the window | shows the current map; EXP per hour and time per map; later: kills per map |
 
@@ -2577,7 +2577,7 @@ Rules look the same everywhere: **when** (a reading crosses a value), **then** (
 #### Steps
 
 1. **W1 One page.** A `Watcher` page that hosts the two existing readers as areas (no new reading code), one screen share, one settings store (`central-store`), one design for the overlay. Old pages redirect to it. Done when both old features work from the new page and the two old pages are deleted.
-2. **W2 One overlay program.** BWatcher draws every overlay from one design file, one window set, and shows the areas you switched on.
+2. **W2 One overlay program.** MWatch draws every overlay from one design file, one window set, and shows the areas you switched on.
 3. **W3 Rules.** A small rule list per area: HP below 50 % or below 800, MP below 30 %; the action is an alert and, only if you switch it on, a key press for a potion. Each rule has its own key, cool-down and a maximum number of presses per minute, and a visible stop switch.
 4. **W4 Map name.** Extract the minimap window and its text font from the game client (the same method used for the status bar font), read the top-left title by matching glyphs, then correct it against the 'maps.json' list of real map names. Show the map in the HUD and keep time per map.
 5. **W5 Tidy.** Delete the old pages and routes, update `MAP.md` and the roadmap.

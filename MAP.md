@@ -27,13 +27,13 @@ Run `node scripts/doctor.mjs` first (add `--fast` to skip tests). It lists every
 | the hub HTTP API | `hub/routes-*.mjs`, overview in `docs/API.md` | `/ready`, doctor |
 | countdown numbers on a buff icon (seconds 59-5, minutes 1-9), reading them | `hub/formulas/countdown.mjs`, templates `hub/data/game/countdown-digits.json`, built by `hub/tools/countdown/build-countdown.mjs` | `countdown.test.mjs`, report `hub/data/logs/countdown-check.json` |
 | which buff an icon is and its shade (game frame, picture, shade 0-15) | `hub/formulas/buff-icons.mjs`, catalog `hub/lib/buff-catalog.mjs` (`/api/buffs/catalog`), page side `hub/web/js/game-looks.mjs` | `buff-icons.test.mjs`, `buff-catalog.test.mjs`, `hub/tools/countdown/check-icons.mjs` |
-| the {key} pictures (red and blue game keys, 1x to 16x) | `hub/tools/keycaps/make-keycaps.mjs` -> `hub/data/sprites/keycaps/`; drawn by `hub/web/overlay-render.mjs` and BWatcher `Services/KeyCaps.cs` | `node hub/tools/keycaps/make-keycaps.mjs` |
+| the {key} pictures (red and blue game keys, 1x to 16x) | `hub/tools/keycaps/make-keycaps.mjs` -> `hub/data/sprites/keycaps/`; drawn by `hub/web/overlay-render.mjs` and MWatch `Services/KeyCaps.cs` | `node hub/tools/keycaps/make-keycaps.mjs` |
 | trays | `shared/tray` (C# program) with settings in `msclassic/apps/tray` and `personal/tray` | `publish.ps1`, logs in `%LOCALAPPDATA%\<Suite>Tray\logs` |
 
 ## Apps and ports
-| Maple Watch (buffs, HP/MP/EXP, rules, map clock; old Buff Watch and Vitals) | `msclassic/apps/hub/web/maple-watch.html` + `js/maple-watch.mjs`, `formulas/watch-*.mjs`, `routes-trackers.mjs`; Windows side `msclassic/apps/buff-watch/BWatcher` |
+| Maple Watch (buffs, HP/MP/EXP, rules, map clock; old Maple Watch and Vitals) | `msclassic/apps/hub/web/maple-watch.html` + `js/maple-watch.mjs`, `formulas/watch-*.mjs`, `routes-trackers.mjs`; Windows side `msclassic/apps/buff-watch/MWatch` |
 
-msclassic (`msclassic/apps`): hub 8770 (`hub`, wiki `/hub/`), `sin-builder` `/sin-builder/`, `scroll-lab` `/scroll-lab/`, `market` `/compass/`, `potion-market` (archived, no longer served), `nx-portfolio` `/nx-portfolio/` (no own ports); `buff-watch` (BWatcher, C# WinUI 3); `tray`; `chrome-extensions/msclassic-market`. personal: suite 8780 (`/planner/`, `/resume/`, `/invoices/`, `/splitter/`, `/app-inventory/`; no own ports). monoframe: 8790. Archived items: `archive/<date>/` (ignored by git).
+msclassic (`msclassic/apps`): hub 8770 (`hub`, wiki `/hub/`), `sin-builder` `/sin-builder/`, `scroll-lab` `/scroll-lab/`, `market` `/compass/`, `potion-market` (archived, no longer served), `nx-portfolio` `/nx-portfolio/` (no own ports); `buff-watch` (MWatch, C# WinUI 3); `tray`; `chrome-extensions/msclassic-market`. personal: suite 8780 (`/planner/`, `/resume/`, `/invoices/`, `/splitter/`, `/app-inventory/`; no own ports). monoframe: 8790. Archived items: `archive/<date>/` (ignored by git).
 
 ## When something breaks
 1. `node scripts/doctor.mjs --fast`: syntax and servers.

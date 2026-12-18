@@ -1,15 +1,15 @@
-using BWatcher.Services;
-using BWatcher.ViewModels;
+using MWatch.Services;
+using MWatch.ViewModels;
 
-namespace BWatcher;
+namespace MWatch;
 
 /// <summary>
-/// BWatcher: one instance per user. A second start brings the open window to the front.
+/// MWatch: one instance per user. A second start brings the open window to the front.
 /// Started with --tray (Start with Windows) it stays in the tray until you open it.
 /// </summary>
 public partial class App : Application
 {
-    private const string InstanceName = "or1n.BWatcher";
+    private const string InstanceName = "or1n.MWatch";
     private Mutex? _single;
     private EventWaitHandle? _showSignal;
     private MainWindow? _window;
@@ -41,7 +41,7 @@ public partial class App : Application
 
         // a second start asks this one to show its window
         var ui = _window.DispatcherQueue;
-        new Thread(() => { while (_showSignal.WaitOne()) ui.TryEnqueue(_window.ShowWindow); }) { IsBackground = true, Name = "BWatcher show signal" }.Start();
+        new Thread(() => { while (_showSignal.WaitOne()) ui.TryEnqueue(_window.ShowWindow); }) { IsBackground = true, Name = "MWatch show signal" }.Start();
 
         _hub.Start();
         bool tray = Environment.GetCommandLineArgs().Contains("--tray", StringComparer.OrdinalIgnoreCase);
@@ -49,14 +49,14 @@ public partial class App : Application
         else _window.AppWindow.Hide();
     }
 
-    /// <summary>bwatcher:// links (the "Open BWatcher" button on the Buff Watch page) start or show this app. Current user only.</summary>
+    /// <summary>bwatcher:// links (the "Open MWatch" button on the Maple Watch page) start or show this app. Current user only.</summary>
     private static void RegisterLink()
     {
         try
         {
             var exe = Environment.ProcessPath; if (exe is null) return;
             using var k = Microsoft.Win32.Registry.CurrentUser.CreateSubKey(@"Software\Classes\bwatcher");
-            k.SetValue("", "URL:BWatcher"); k.SetValue("URL Protocol", "");
+            k.SetValue("", "URL:MWatch"); k.SetValue("URL Protocol", "");
             using var c = k.CreateSubKey(@"shell\open\command");
             c.SetValue("", $"\"{exe}\" \"%1\"");
         }

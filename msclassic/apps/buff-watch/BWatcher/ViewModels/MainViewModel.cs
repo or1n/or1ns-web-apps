@@ -1,10 +1,10 @@
 using System.Collections.ObjectModel;
-using BWatcher.Services;
+using MWatch.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Microsoft.UI.Dispatching;
 
-namespace BWatcher.ViewModels;
+namespace MWatch.ViewModels;
 
 /// <summary>One buff as the web app reports it.</summary>
 public sealed partial class BuffRow : ObservableObject
@@ -54,7 +54,7 @@ public sealed partial class MainViewModel : ObservableObject
     [ObservableProperty] public partial bool NeedsSharing { get; set; } = true;
     // the page is open (only sharing is missing): then do not offer to open it again
     [ObservableProperty] public partial bool PageClosed { get; set; } = true;
-    [ObservableProperty] public partial string SetupMessage { get; set; } = "Open the Buff Watch page and share the MapleStory window to start.";
+    [ObservableProperty] public partial string SetupMessage { get; set; } = "Open the Maple Watch page and share the MapleStory window to start.";
     [ObservableProperty] public partial BuffRow? Selected { get; set; }
     [ObservableProperty] public partial string WindowTitle { get; set; } = "MapleStory";
     [ObservableProperty] public partial bool OverlayOn { get; set; }
@@ -116,7 +116,7 @@ public sealed partial class MainViewModel : ObservableObject
     {
         bool page = HubOk && (DateTime.UtcNow - _lastState).TotalSeconds < 6;
         PageClosed = !page;
-        if (!page) { PageOk = false; PageText = HubOk ? "Not open" : "-"; NeedsSharing = true; SetupMessage = HubOk ? "Open the Buff Watch page and share the MapleStory window to start." : "The hub is not running. Start the MSClassic tray."; }
+        if (!page) { PageOk = false; PageText = HubOk ? "Not open" : "-"; NeedsSharing = true; SetupMessage = HubOk ? "Open the Maple Watch page and share the MapleStory window to start." : "The hub is not running. Start the MSClassic tray."; }
         GameOk = _overlay.GameFound;
         GameText = !GameOk ? $"No window with \"{WindowTitle}\"" : OverlayOn ? "Found · alerts shown over it" : "Found · overlay off";
     }
@@ -128,7 +128,7 @@ public sealed partial class MainViewModel : ObservableObject
         PageOk = s.Sharing;
         PageText = s.Sharing ? $"Watching · preset {s.Preset}" : "Open, not sharing the game";
         NeedsSharing = !s.Sharing;
-        if (!s.Sharing) SetupMessage = "The Buff Watch page is open. Press \"Share the MapleStory window\" there.";
+        if (!s.Sharing) SetupMessage = "The Maple Watch page is open. Press \"Share the MapleStory window\" there.";
         Count = s.Count ?? "";
 
         if (s.Buffs is { } bl) Services.Icons.Warm(bl.Select(b => string.IsNullOrEmpty(b.Icon) || b.Icon.StartsWith("data:") ? b.Icon : Services.HubClient.Origin + "/api/icon?src=" + Uri.EscapeDataString(b.Icon)));
@@ -166,13 +166,13 @@ public sealed partial class MainViewModel : ObservableObject
             _session = v.Session ?? "";
             RecBusy = false; RecArmed = false; RecProgress = 0;
             RecTitle = $"{v.Name}: ready for review";
-            RecDetail = $"{v.Kept} of {v.Frames} pictures kept. Review and save on the Buff Watch page.";
+            RecDetail = $"{v.Kept} of {v.Frames} pictures kept. Review and save on the Maple Watch page.";
         }
         else
         {
             RecBusy = false; RecArmed = false; RecProgress = 0;
             RecTitle = "Not recording";
-            RecDetail = s.Sharing ? "Pick a buff and press Record." : "Share the game on the Buff Watch page first.";
+            RecDetail = s.Sharing ? "Pick a buff and press Record." : "Share the game on the Maple Watch page first.";
         }
         RecordCommand.NotifyCanExecuteChanged(); StopCommand.NotifyCanExecuteChanged();
     }
@@ -200,7 +200,7 @@ public sealed partial class MainViewModel : ObservableObject
 
     // ---- key presses into a game that runs as administrator ----
     // Windows does not show the key presses of a program with higher rights to programs with lower rights. MapleStory runs as
-    // administrator, so BWatcher must too, to read (never send) your start key. Nothing else changes.
+    // administrator, so MWatch must too, to read (never send) your start key. Nothing else changes.
     private int _elevCheck;
     [ObservableProperty] public partial bool NeedsElevation { get; set; }
     public static bool IsElevated { get; } = new System.Security.Principal.WindowsPrincipal(System.Security.Principal.WindowsIdentity.GetCurrent()).IsInRole(System.Security.Principal.WindowsBuiltInRole.Administrator);
