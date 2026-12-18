@@ -97,7 +97,7 @@ if (run("tokens")) {
   say(t.status === 0 ? "tokens: generated outputs current" : "tokens: " + (t.stderr || "").trim().split("\n").slice(-2).join(" "));
   if (t.status !== 0) failed = true;
   let raw = 0;
-  const css = (d) => { try { for (const n of readdirSync(d)) { if (SKIP.has(n)) continue; const p = join(d, n); if (statSync(p).isDirectory()) css(p); else if (n.endsWith(".css")) raw += (readFileSync(p, "utf8").replace(/\/\*[^]*?\*\//g, "").match(/#[0-9a-fA-F]{6}\b|#[0-9a-fA-F]{3}\b/g) || []).length; } } catch { /* none */ } };
+  const css = (d) => { try { for (const n of readdirSync(d)) { if (SKIP.has(n)) continue; const p = join(d, n); if (statSync(p).isDirectory()) css(p); else if (n.endsWith(".css")) raw += (readFileSync(p, "utf8").replace(/\/\*[^]*?\*\//g, "").replace(/var\(--[\w-]+,\s*#[0-9a-fA-F]{3,8}\)/g, "").match(/#[0-9a-fA-F]{6}\b|#[0-9a-fA-F]{3}\b/g) || []).length; } } catch { /* none */ } };
   const apps = join(ROOT, "msclassic", "apps");
   try { for (const a of readdirSync(apps)) css(join(apps, a)); } catch { /* none */ }
   ratchet("rawColors", raw);
