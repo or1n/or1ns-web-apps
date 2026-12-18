@@ -397,7 +397,7 @@
     },
     "/api/need": {
       "get": {
-        "summary": "What the hub still needs from one site: ?site=cozy.markets|meso.watch|meowdb.com|kerning.gg|g2g|classicrank|nexon, optional &since=<stamp> (answers { same: true } when nothing changed), &ds=<dataset>&after=<item id> to page, &hours=1..168 (price freshness). Short arrays, at most 2000 per dataset, ETag and 304.",
+        "summary": "What the hub still needs from one site: ?site=cozy.markets|meso.watch|meowdb.com|kerning.gg|g2g|classicrank|nexon, optional &since=<stamp> (answers { same: true } when nothing changed), &ds=<dataset>&after=<item id> to page, &hours=1..168 (price freshness; static datasets only: market datasets are never listed fresh), &marks=1&ds=prices|sales|listings|snapshots|history|meso|megaphone for per-item watermarks [item id, newest time, newest signature]. Short arrays, at most 2000 per dataset, ETag and 304.",
         "responses": {
           "200": {
             "description": "OK"
