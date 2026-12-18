@@ -9,3 +9,5 @@ Findings from the hub's own game extract (`msclassic/apps/hub/data/sprites`):
 Open questions (not yet confirmed from a primary source): which face GMS uses per window, and the exact map-title face. The map-title reader (W4) needs a screenshot of the title at 100 % to match against Noto Sans KR and Arimo.
 
 Decision for the web apps: `--font-game` stays opt-in. Candidates, all open licence: Noto Sans KR (matches the extract), Arimo (metric-compatible with Arial). Digits always use the extracted sprites.
+
+Decision (2026-12-18): Noto Sans KR from the extract is the game face (opt-in `--ms-font-game`, served by the hub from `hud/font/`); Arimo is the fallback; Segoe UI stays for dense tables. Digits stay sprites (`shared/js/maple-num.mjs`).

@@ -34,6 +34,7 @@
     <PackageReference Include="H.NotifyIcon.WinUI" Version="2.4.1" />
   </ItemGroup>
   <ItemGroup>
+    <Content Include="..\..\hub\data\sprites\ui-atlas\parts\btn-*.png" Link="Assets\maple\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" Condition="Exists('..\..\hub\data\sprites\ui-atlas\parts')" />
     <Content Include="Assets\**" CopyToOutputDirectory="PreserveNewest" />
     <Manifest Include="$(ApplicationManifest)" />
     <!-- the MapleStory cursor: the same frames the web apps use (shared/design/cursors) -->

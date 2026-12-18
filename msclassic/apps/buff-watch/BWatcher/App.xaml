@@ -8,6 +8,7 @@
             <ResourceDictionary.MergedDictionaries>
                 <XamlControlsResources xmlns="using:Microsoft.UI.Xaml.Controls" />
                 <ResourceDictionary Source="ms-appx:///Theme/MapleTokens.xaml" />
+                <ResourceDictionary Source="ms-appx:///Theme/MapleStyles.xaml" />
             </ResourceDictionary.MergedDictionaries>
             <Style x:Key="Card" TargetType="Border">
                 <Setter Property="Background" Value="{ThemeResource MsSurfaceBrush}" />

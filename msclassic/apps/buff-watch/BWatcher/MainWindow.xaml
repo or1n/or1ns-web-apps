@@ -36,7 +36,7 @@
                 <InfoBar IsOpen="{x:Bind Vm.NeedsSharing, Mode=OneWay}" IsClosable="False" Severity="Informational"
                          Title="Get started" Message="{x:Bind Vm.SetupMessage, Mode=OneWay}">
                     <InfoBar.ActionButton>
-                        <Button Content="Open Maple Watch" Command="{x:Bind Vm.OpenPageCommand}" Visibility="{x:Bind Vm.PageClosed, Mode=OneWay}" />
+                        <Button Style="{StaticResource MapleButton}" Content="Open Maple Watch" Command="{x:Bind Vm.OpenPageCommand}" Visibility="{x:Bind Vm.PageClosed, Mode=OneWay}" />
                     </InfoBar.ActionButton>
                 </InfoBar>
 
@@ -44,7 +44,7 @@
                          Title="Your key presses are hidden from MWatch"
                          Message="MapleStory runs as administrator, so Windows hides its key presses from programs that do not. Restart MWatch as administrator so it can see your start key. It still only reads the key; it never sends anything to the game.">
                     <InfoBar.ActionButton>
-                        <Button Content="Restart as administrator" Command="{x:Bind Vm.RestartElevatedCommand}" />
+                        <Button Style="{StaticResource MapleButton}" Content="Restart as administrator" Command="{x:Bind Vm.RestartElevatedCommand}" />
                     </InfoBar.ActionButton>
                 </InfoBar>
 
