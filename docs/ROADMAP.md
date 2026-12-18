@@ -591,7 +591,7 @@ Files: `msclassic/apps/chrome-extensions/msclassic-market/`; test `hub/lib/exten
 - [ ] 5. Paged item load at start: blocked by B3, `/api/items` has no offset or cursor yet (`?limit=20000` is allowed on this PC).
 - [x] 6. Console filter by level and the site name in the title (0.40.10). A per-step filter is not built.
 - [x] 7. Permissions checked: `storage` and `alarms` are used (build check, icon batch); host permissions cut to cozy.markets, meso.watch, meowdb.com, cdn.meowdb.com and the hub (kerning, msclassicfashion, g2g, classicrank were never fetched by the worker). A test fails when a host permission is added.
-- [~] 8. Tests: `extension-files.test.mjs` checks manifest files, parsing, tabs against panes, host permissions and the no-panel sites. Open: a real browser test that loads the extension (extend `scripts/e2e.mjs`): open, drag, minimise, console place.
+- [~] 8. Tests: `extension-files.test.mjs` checks manifest files, parsing, tabs against panes, host permissions and the no-panel sites. `scripts/e2e-extension.mjs` (0.40.15) loads a copy of the extension into headless Chrome on a stub page and checks panel placement, size slider, minimise square and console drawer. It has never passed a run here: this PC has only Chrome Beta, which ignores `--load-extension`, so it skips (exit 2). Open: run it with `E2E_BROWSER` set to Chrome for Testing or Chromium, then add it to `check.mjs`.
 - Done when: items 1 to 8 are [x] and a capture per site still reaches the hub (B2).
 
 ## Release gate (before anything is public)
