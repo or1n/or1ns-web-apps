@@ -86,7 +86,7 @@ public static partial class AlertRender
                 if (r.Part == "icon")
                 {
                     var box = new RectangleF(x, cy - r.Px / 2, r.Px, r.Px);
-                    if (icon is not null) { var im = g.InterpolationMode; var po = g.PixelOffsetMode; g.InterpolationMode = InterpolationMode.NearestNeighbor; g.PixelOffsetMode = PixelOffsetMode.Half; g.DrawImage(icon, box); g.InterpolationMode = im; g.PixelOffsetMode = po; }
+                    if (icon is not null) SharpScale.Draw(g, icon, box);
                     else { using var ph = new SolidBrush(Color.FromArgb(51, 255, 255, 255)); g.FillRectangle(ph, box); }
                     x = sx + widths[k]; cy = cyy; continue;
                 }
@@ -118,11 +118,8 @@ public static partial class AlertRender
         var cap = KeyCaps.Get(r.Text);
         if (cap != null)
         {
-            // the game's own key picture, enlarged by a whole number with nearest-neighbour: hard pixels, nothing blurred
-            int sc = KeyCaps.ScaleFor(r.Px, cap.Height); var imode = g.InterpolationMode; var pmode = g.PixelOffsetMode;
-            g.InterpolationMode = InterpolationMode.NearestNeighbor; g.PixelOffsetMode = PixelOffsetMode.Half;
-            g.DrawImage(cap, new RectangleF(MathF.Round(x), MathF.Round(cy - cap.Height * sc / 2f), cap.Width * sc, cap.Height * sc));
-            g.InterpolationMode = imode; g.PixelOffsetMode = pmode; return;
+            // the game's own key picture at any size, sharp (the same rule as every other picture here)
+            float sc = r.Px / cap.Height; SharpScale.Draw(g, cap, new RectangleF(MathF.Round(x), MathF.Round(cy - r.Px / 2f), MathF.Round(cap.Width * sc), r.Px)); return;
         }
         string label = KeyLabel(r.Text); int kw = KeyW(label), kh = 26;
         using var bmp = new Bitmap(kw, kh, System.Drawing.Imaging.PixelFormat.Format32bppArgb);

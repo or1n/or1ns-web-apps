@@ -1,6 +1,6 @@
 # BWatcher
 
-The Windows companion of the **Buff Watch** web app (`hub/web/timers.html`). The web app does the watching: it reads the MapleStory window you share, recognises buff icons and learns their countdown. BWatcher adds what a browser cannot do:
+The Windows companion of **Maple Watch** (the web app that merged Buff Watch and Vitals) (`hub/web/maple-watch.html`). The web app does the watching: it reads the MapleStory window you share, recognises buff icons and learns their countdown. BWatcher adds what a browser cannot do:
 
 | | |
 |---|---|
@@ -10,6 +10,8 @@ The Windows companion of the **Buff Watch** web app (`hub/web/timers.html`). The
 | Start key | Starts a recording when you press your key in the game |
 | Alerts | Draws the recast alert over the game in the design from the Overlay designer |
 | Tray | Close to tray, start with Windows, one instance |
+
+Every overlay (alert, HP / MP / EXP) draws its pictures through `Services/SharpScale.cs`: whole-number factors use nearest-neighbour, any other factor (133 %, 351 %) is enlarged to the next whole step first and then brought to the exact size, so every game pixel stays a clean block.
 
 ## How it stays safe
 

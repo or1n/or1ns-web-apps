@@ -10,7 +10,7 @@ import { fileURLToPath } from "node:url";
 
 const ROOT = resolve(fileURLToPath(new URL("..", import.meta.url)));
 const PORT = Number(process.env.E2E_PORT) || 18771;
-const PAGES = ["/hub/", "/hub/vitals.html", "/sin-builder/", "/scroll-lab/", "/nx-portfolio/"];
+const PAGES = ["/hub/", "/hub/maple-watch.html", "/sin-builder/", "/scroll-lab/", "/nx-portfolio/"];
 
 function findBrowser() {
   const c = [process.env.E2E_BROWSER, "C:/Program Files/Google/Chrome/Application/chrome.exe", "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe", "C:/Program Files/Microsoft/Edge/Application/msedge.exe"];

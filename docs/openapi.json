@@ -517,6 +517,47 @@
           }
         }
       }
+    },
+    "/api/watch/map-time": {
+      "post": {
+        "summary": "Maple Watch adds the seconds spent on maps today: { profile, maps: [{ id, seconds }] } (at most 20 maps, 3600 s each).",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-max-body-bytes": 4096,
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad request (problem+json)"
+          },
+          "413": {
+            "description": "Body too large"
+          }
+        }
+      },
+      "get": {
+        "summary": "Seconds per map for a profile (?profile=name&days=7, newest first, at most 200 rows).",
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad request (problem+json)"
+          },
+          "413": {
+            "description": "Body too large"
+          }
+        }
+      }
     }
   }
 }

@@ -31,6 +31,8 @@ Run `node scripts/doctor.mjs` first (add `--fast` to skip tests). It lists every
 | trays | `shared/tray` (C# program) with settings in `msclassic/apps/tray` and `personal/tray` | `publish.ps1`, logs in `%LOCALAPPDATA%\<Suite>Tray\logs` |
 
 ## Apps and ports
+| Maple Watch (buffs, HP/MP/EXP, rules, map clock; old Buff Watch and Vitals) | `msclassic/apps/hub/web/maple-watch.html` + `js/maple-watch.mjs`, `formulas/watch-*.mjs`, `routes-trackers.mjs`; Windows side `msclassic/apps/buff-watch/BWatcher` |
+
 msclassic (`msclassic/apps`): hub 8770 (`hub`, wiki `/hub/`), `sin-builder` `/sin-builder/`, `scroll-lab` `/scroll-lab/`, `market` `/compass/`, `potion-market` (archived, no longer served), `nx-portfolio` `/nx-portfolio/` (no own ports); `buff-watch` (BWatcher, C# WinUI 3); `tray`; `chrome-extensions/msclassic-market`. personal: suite 8780 (`/planner/`, `/resume/`, `/invoices/`, `/splitter/`, `/app-inventory/`; no own ports). monoframe: 8790. Archived items: `archive/<date>/` (ignored by git).
 
 ## When something breaks

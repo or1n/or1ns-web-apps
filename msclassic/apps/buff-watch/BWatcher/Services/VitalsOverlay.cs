@@ -60,7 +60,7 @@ internal sealed record HudDesign(int Rev, string Style, int Opacity, double K, R
     }
 }
 
-/// <summary>The game's own HP, MP and EXP gauge pictures (the hub cuts them from the status bar: tools/hud/make-gauge-sprites.mjs): a 16 px frame that stretches in three slices over a 14 px fill cut at the percentage, whole-number scale, no smoothing.</summary>
+/// <summary>The game's own HP, MP and EXP gauge pictures (the hub cuts them from the status bar: tools/hud/make-gauge-sprites.mjs): a 16 px frame that stretches in three slices over a 14 px fill cut at the percentage, any scale, sharp (SharpScale).</summary>
 internal static class GaugeSprites
 {
     private sealed record Pair(Bitmap Frame, Bitmap Fill);
@@ -86,19 +86,19 @@ internal static class GaugeSprites
         });
     }
 
-    /// <summary>Draws the gauge in rc (the box the layout gave it) at the whole-number scale that fits its height; false when the pictures are not loaded yet.</summary>
+    /// <summary>Draws the gauge in rc (the box the layout gave it) at the scale that fits its height (any factor, sharp); false when the pictures are not loaded yet.</summary>
     public static bool Draw(Graphics g, string kind, Rectangle rc, double pct)
     {
         if (_all is null || !_all.TryGetValue(kind, out var p)) return false;
-        int s = Math.Max(1, (int)Math.Round(rc.Height / 16.0)), y = rc.Y + (rc.Height - 16 * s) / 2, w = rc.Width, fw = p.Frame.Width;
-        var oi = g.InterpolationMode; var po = g.PixelOffsetMode; g.InterpolationMode = InterpolationMode.NearestNeighbor; g.PixelOffsetMode = PixelOffsetMode.Half;
-        using (var back = new SolidBrush(Color.FromArgb(150, 14, 16, 26))) g.FillRectangle(back, rc.X + s, y + s, Math.Max(0, w - 2 * s), 14 * s);
-        double c = Math.Clamp(pct, 0, 100) / 100; int srcW = (int)Math.Round(p.Fill.Width * c), dstW = (int)Math.Round((w - 2 * s) * c);
-        if (srcW > 0 && dstW > 0) g.DrawImage(p.Fill, new Rectangle(rc.X + s, y + s, dstW, 14 * s), new Rectangle(0, 0, srcW, p.Fill.Height), GraphicsUnit.Pixel);
-        g.DrawImage(p.Frame, new Rectangle(rc.X, y, 4 * s, 16 * s), new Rectangle(0, 0, 4, 16), GraphicsUnit.Pixel);
-        g.DrawImage(p.Frame, new Rectangle(rc.X + 4 * s, y, Math.Max(0, w - 8 * s), 16 * s), new Rectangle(4, 0, fw - 8, 16), GraphicsUnit.Pixel);
-        g.DrawImage(p.Frame, new Rectangle(rc.Right - 4 * s, y, 4 * s, 16 * s), new Rectangle(fw - 4, 0, 4, 16), GraphicsUnit.Pixel);
-        g.InterpolationMode = oi; g.PixelOffsetMode = po; return true;
+        // any scale, sharp: the frame is 16 px tall, the box decides the factor (SharpScale keeps every source pixel a clean block)
+        double sf = Math.Max(0.5, rc.Height / 16.0); int fh = (int)Math.Round(16 * sf), y = rc.Y + (rc.Height - fh) / 2, w = rc.Width, fw = p.Frame.Width, edge = Math.Max(1, (int)Math.Round(4 * sf)), one = Math.Max(1, (int)Math.Round(sf)), inner = (int)Math.Round(14 * sf);
+        using (var back = new SolidBrush(Color.FromArgb(150, 14, 16, 26))) g.FillRectangle(back, rc.X + one, y + one, Math.Max(0, w - 2 * one), inner);
+        double c = Math.Clamp(pct, 0, 100) / 100; int srcW = (int)Math.Round(p.Fill.Width * c), dstW = (int)Math.Round((w - 2 * one) * c);
+        if (srcW > 0 && dstW > 0) SharpScale.Draw(g, p.Fill, new RectangleF(rc.X + one, y + one, dstW, inner), new Rectangle(0, 0, srcW, p.Fill.Height));
+        SharpScale.Draw(g, p.Frame, new RectangleF(rc.X, y, edge, fh), new Rectangle(0, 0, 4, 16));
+        SharpScale.Draw(g, p.Frame, new RectangleF(rc.X + edge, y, Math.Max(0, w - 2 * edge), fh), new Rectangle(4, 0, fw - 8, 16));
+        SharpScale.Draw(g, p.Frame, new RectangleF(rc.Right - edge, y, edge, fh), new Rectangle(fw - 4, 0, 4, 16));
+        return true;
     }
 }
 
@@ -135,21 +135,22 @@ internal static class GameFonts
     }
 
     /// <summary>Width and height of the text in pixels at the scale.</summary>
-    public static Size Measure(string text, string font, int scale)
+    public static Size Measure(string text, string font, double scale)
     {
         if (_fonts is null || !_fonts.TryGetValue(font, out var f)) return Size.Empty; int w = 0; foreach (var c in text) if (f.Glyphs.TryGetValue(c.ToString(), out var g)) w += g.W;
-        return new Size(w * scale, f.Height * scale);
+        return new Size((int)Math.Round(w * scale), (int)Math.Round(f.Height * scale));
     }
-    public static void Draw(Graphics g, string text, string font, int x, int y, int scale)
+    public static void Draw(Graphics g, string text, string font, int x, int y, double scale)
     {
         if (_fonts is null || !_fonts.TryGetValue(font, out var f)) return;
-        var oi = g.InterpolationMode; var po = g.PixelOffsetMode; g.InterpolationMode = InterpolationMode.NearestNeighbor; g.PixelOffsetMode = PixelOffsetMode.Half;
+        double pen = x;
         foreach (var c in text)
         {
             if (!f.Glyphs.TryGetValue(c.ToString(), out var gl)) continue;
-            g.DrawImage(f.Atlas, new Rectangle(x, y + gl.Oy * scale, gl.W * scale, gl.H * scale), new Rectangle(gl.AtlasX, 0, gl.W, gl.H), GraphicsUnit.Pixel); x += gl.W * scale;
+            // each glyph lands on a whole device pixel (rounded from the running position), so digits never blur into each other
+            SharpScale.Draw(g, f.Atlas, new RectangleF((float)Math.Round(pen), y + (float)Math.Round(gl.Oy * scale), (float)Math.Round(gl.W * scale), (float)Math.Round(gl.H * scale)), new Rectangle(gl.AtlasX, 0, gl.W, gl.H));
+            pen += gl.W * scale;
         }
-        g.InterpolationMode = oi; g.PixelOffsetMode = po;
     }
 }
 
@@ -307,7 +308,7 @@ public sealed class VitalsOverlay : IDisposable
         int tx = rc.X + (int)(40 * k);
         if (showVal)
         {
-            string raw = kind == "exp" ? $"{b.Cur:0}" : $"{b.Cur:0}/{b.Max:0}", font = kind == "exp" ? "mainbar-exp" : "mainbar-gauge"; int sc = Math.Max(1, (int)(rc.Height / 12.0));
+            string raw = kind == "exp" ? $"{b.Cur:0}" : $"{b.Cur:0}/{b.Max:0}", font = kind == "exp" ? "mainbar-exp" : "mainbar-gauge"; double sc = Math.Max(0.5, rc.Height / 12.0);
             var m = GameFonts.Measure(raw, font, sc);
             if (!m.IsEmpty) GameFonts.Draw(g, raw, font, tx, rc.Y + (rc.Height - m.Height) / 2, sc);
             else Shadow(g, kind == "exp" ? $"{b.Cur:N0}" : $"{b.Cur:N0} / {b.Max:N0}", tag, Color.White, tx, rc.Y + (rc.Height - (int)fs) / 2 - 1, one);

@@ -895,11 +895,11 @@ Files: `manifest.json` (`matches`, `host_permissions`), `panel.js`, `banner.js`,
 
 Plan and reasons: Appendix F. Vitals and Buff Watch become one app with watch areas (buffs, footer HP/MP/EXP, map name), rules (alert below a % or value, optional potion key press) and overlays (HP/MP, EXP per hour, time to level).
 
-- [ ] W1 One page that hosts the buff reader and the footer reader, one screen share, one settings store; the two old pages redirect, then go.
-- [ ] W2 BWatcher draws every overlay from one design.
-- [ ] W3 Rules per area: below N % or below a value, alert, optional key press with its own cool-down and a stop switch (off by default).
-- [ ] W4 Map name: extract the minimap window and font, read the top-left title, correct against `game/maps.json`, keep time per map.
-- [ ] W5 Remove the old pages and routes.
+- [x] W1 One page that hosts the buff reader and the footer reader, one screen share, one settings store; the two old pages redirect, then go. (Done 2026-12-18: `hub/web/maple-watch.html`; page checked in the built-in browser; the one-share path itself not run against a real game window.)
+- [x] W2 BWatcher draws every overlay from one design. (`SharpScale.cs`: any factor, sharp; BWatcher builds; not run against the live game.)
+- [ ] W3 Rules per area: below N % or below a value, alert, optional key press with its own cool-down and a stop switch (off by default). (Rules, alerts, cool-down and stop switch are done and tested; the key SENDER in BWatcher is not built, so presses are only logged as "would press".)
+- [ ] W4 (correction, clock, table done; the title READER from the screen is not: the title uses a system font that is not in the extract) Map name: extract the minimap window and font, read the top-left title, correct against `game/maps.json`, keep time per map.
+- [x] W5 Remove the old pages and routes. (Old JS merged into `buff-reader.mjs` / `vitals-reader.mjs`; `timers.html` and `vitals.html` are redirects; `/api/vitals/*` stays because the overlay uses it.)
 - Done when: one page watches buffs, HP/MP/EXP and the map, shows their overlays, and the old Vitals and Buff Watch pages are gone.
 
 ## Phase P: Personal apps to add (2026-12-16)

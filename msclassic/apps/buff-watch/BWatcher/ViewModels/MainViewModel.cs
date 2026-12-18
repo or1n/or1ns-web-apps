@@ -228,7 +228,7 @@ public sealed partial class MainViewModel : ObservableObject
         catch (System.ComponentModel.Win32Exception) { /* the user said No to the Windows prompt */ }
     }
     [RelayCommand] private Task OpenRecordings() => _hub.OpenFolderAsync(_session);
-    [RelayCommand] private static void OpenPage() => System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(new Uri(HubClient.Base, "hub/timers.html").ToString()) { UseShellExecute = true });
+    [RelayCommand] private static void OpenPage() => System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(new Uri(HubClient.Base, "hub/maple-watch.html").ToString()) { UseShellExecute = true });
     [RelayCommand] private static void OpenDesigner() => System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(new Uri(HubClient.Base, "hub/overlay.html").ToString()) { UseShellExecute = true });
 
     partial void OnSelectedChanged(BuffRow? value) => RecordCommand.NotifyCanExecuteChanged();
