@@ -97,6 +97,16 @@ if (run("secrets")) {
   else say("secrets: none");
 }
 
+// the extension in a real browser (scripts/e2e-extension.mjs): runs when E2E_BROWSER names a Chrome that accepts --load-extension (Chrome for Testing or
+// Chromium), or when asked for by name (node scripts/check.mjs extension). Without such a browser it is skipped and says so; it never fails a run for that.
+if (process.env.E2E_BROWSER ? run("extension") : only.includes("extension")) {
+  const r = spawnSync(process.execPath, [join(ROOT, "scripts", "e2e-extension.mjs")], { cwd: ROOT, encoding: "utf8" });
+  const tail = String(r.stdout || "").trim().split("\n").slice(-12).join("\n");
+  if (r.status === 0) say("extension: browser test passed");
+  else if (r.status === 2) say("extension: browser test skipped (no Chrome that loads extensions; set E2E_BROWSER)");
+  else { failed = true; say(`extension: browser test FAILED\n${tail}`); }
+} else say("extension: browser test not run (set E2E_BROWSER to a Chrome for Testing or Chromium to include it)");
+
 writeFileSync(BASE, JSON.stringify(base, null, 2) + "\n");
 writeFileSync(LOG, log);
 // a stamp release.mjs reads: a full, passing check in the last hour lets --skip-check through (A8, A10)
