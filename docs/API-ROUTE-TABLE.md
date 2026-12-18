@@ -32,4 +32,6 @@ Routes not listed here are still plain `if` checks in the servers (see `docs/API
 | GET | `/api/sources` | The data sources the hub knows. | - |
 | GET | `/api/unavailable` | Unavailable items with the reason, per category and sub-category (?category=, ?sub=, ?q=, ?only=hidden|unverified, ?limit=, ?cursor=); the summary counts every category. | - |
 | GET | `/api/version` | Name, start time, pid and Node version of the hub. | - |
+| GET | `/api/watch/map-time` | Seconds per map for a profile (?profile=name&days=7, newest first, at most 200 rows). | - |
+| POST | `/api/watch/map-time` | Maple Watch adds the seconds spent on maps today: { profile, maps: [{ id, seconds }] } (at most 20 maps, 3600 s each). | 4096 bytes |
 | GET | `/metrics` | Prometheus text: request counts by class, duration, uptime, memory. | - |
