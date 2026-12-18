@@ -4,21 +4,32 @@
 > **How this is made.** I'm a software developer (or1n). I build and learn in the open and use AI coding assistants, mainly Claude (Anthropic), to draft, review and explain code. I design, test and decide every change myself. This is stated openly.
 <!-- shared:end -->
 
-One shared design and code base (`shared/`) and a family of local web apps. Each app category has its own data and its own look settings on the shared UI.
-Repos hold the methods (code, algorithms, parsers, tests). Game data and formulas live in the Wiki repo (`msclassic/apps/hub`). Personal data (profiles, holdings, databases, raw captures of other sites) stays on the PC and is never committed.
+One shared design and code base (`shared/`) and three suites of local web apps. Each suite is one server on one port with its apps mounted by path; each app keeps its own data. Nothing needs a build step or installed packages to run (dev tools for tests, types and lint are in the root `package.json` only).
+
+Repos hold the methods (code, algorithms, parsers, tests). Game data and formulas live in the Wiki repo (`msclassic/apps/hub`). Personal data (profiles, holdings, databases, raw captures of other sites) stays on the PC and is never committed. `MAP.md` says where to change what; `docs/` holds the roadmap and API overview.
+
+## How the repos relate
+- **`shared`** is the base: design CSS, browser parts and the server parts (guard, suite server, caching). Every other repo imports it by path (`/shared/...` in pages, `../shared/node/...` in servers).
+- **MSClassic suite (port 8770)**: the hub owns the database, the API and all game maths; Sin Builder, Scroll Lab, Market, NX Portfolio and the extension only draw hub answers and send data to it. The tray starts and watches the server.
+- **Personal suite (port 8780)**: Planner, Resume, Invoices, Splitter and App Inventory are independent apps, each with its own JSON files in the user data folder, served by one tray-managed server.
+- **Monoframe (port 8790)**: a static business card on the shared site kit.
 
 | Repo | What |
 | --- | --- |
-| `or1ns-web-shared` | Shared UI and UX, design tokens (no game logic) |
+| `or1ns-web-shared` | Shared UI and UX, design tokens, server helpers, tray program (no game logic) |
 | `or1ns-web-msclassic-hub` | MSClassic Hub (the Wiki): database, API, wiki browser, MapleStory game data and formulas |
 | `or1ns-web-msclassic-sin-builder` | Sin Builder |
 | `or1ns-web-msclassic-scroll-lab` | Scroll Lab |
+| `or1ns-web-msclassic-market` | Market (Compass) |
 | `or1ns-web-msclassic-nx-portfolio` | NX Portfolio |
 | `or1ns-web-msclassic-potion-market` | Potion Market (archived, discontinued December 2026) |
-| `or1ns-web-msclassic-tray` | Windows tray launcher |
+| `or1ns-web-msclassic-tray` | Windows tray launcher for MSClassic |
 | `or1ns-web-msclassic-market-chromium-extension` | Chrome extension that captures market data and pages |
+| `or1ns-web-personal-planner`, `-resume`, `-invoices`, `-splitter`, `-app-inventory` | Personal apps |
+| `or1ns-web-personal-tray` | Windows tray launcher for the Personal suite |
+| `or1ns-web-monoframe` | Monoframe front page |
 
-This umbrella repo links them as submodules: `git clone --recurse-submodules`.
+This umbrella repo links `shared` and the MSClassic repos as submodules: `git clone --recurse-submodules`. The personal apps and Monoframe are their own repos checked out under `personal/` and `monoframe/` (ignored by the umbrella).
 
 ## Thanks and credits
 
@@ -26,5 +37,7 @@ MapleStory and all its art, sprites, icons and game data are by Nexon (originall
 
 Open source, and no credit is taken for any dataset. Only what the game client does not hold comes from players' sites, which belong to their makers: prices, price history, sold lists, player-gathered drops and formulas from [cozy.markets](https://cozy.markets/), [meso.watch](https://meso.watch/), [meowdb](https://meowdb.com/msclassic), [ClassicRank](https://classicrank.com/), [g2g.com](https://www.g2g.com/) and [henesys.gg](https://henesys.gg/) (a guide used in the Sin workbook). Thank you.
 
-## Saving changes (mandatory)
-`node scripts/sync.mjs "what changed"` syntax-checks only the changed files, runs each repo's tests, refuses private-looking files, commits, pushes every repo and then the umbrella pointers. `--check` only tests, `--no-push` only commits.
+## Checking and saving changes
+- `node scripts/check.mjs`: tests, type check, lint, raw HTML count, secret scan and the ratchets in `scripts/check-baseline.json`.
+- `node scripts/release.mjs <folder> "what changed"`: bumps that repo's `VERSION`, commits only the named files and pushes. `node scripts/install-hooks.mjs` installs the pre-commit guard after a fresh clone.
+- `node scripts/sync.mjs "what changed"`: commits and pushes every repo, then the umbrella pointers (`--check` only tests, `--no-push` only commits).
