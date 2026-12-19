@@ -51,7 +51,7 @@ Routes not listed here are still plain `if` checks in the servers (see `docs/API
 | POST | `/api/item-places` | Where each item sits in the game (category, sub category, class, level), as the site's own lists say: the central item database groups by it. | 16777216 bytes |
 | GET | `/api/item-stats` | Item stats by name | - |
 | POST | `/api/item-stats` | Read /api/item-stats | 16777216 bytes |
-| GET | `/api/items` | Items: ?q= name or id, ?category=, ?site_category=, ?sort=name|id, ?fields=a,b, ?limit= (up to 20000 on this PC, 100 elsewhere) and ?cursor= (the answer has total and next_cursor). | - |
+| GET | `/api/items` | Items: ?q= name or id, ?category=, ?site_category=, ?site_sub=, ?sort=name|id, ?fields=a,b, ?limit= (up to 20000 on this PC, 100 elsewhere) and ?cursor= (the answer has total and next_cursor). | - |
 | GET | `/api/items/:id(\d+|by)` | One item with its whole record: by hub id, ?game=<game id>, or ?site=&site_id=. | - |
 | GET | `/api/items/lookup` | Items by exact name (case-insensitive), with their newest usual price: for pages that know items by name. | - |
 | POST | `/api/items/relink` | The extension found an item's real cozy.markets id with the site's search: the hub's item moves to it (merged if it is there already). | 16777216 bytes |
