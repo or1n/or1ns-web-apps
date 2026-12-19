@@ -7,10 +7,19 @@ Routes not listed here are still plain `if` checks in the servers (see `docs/API
 |---|---|---|---|
 | GET | `/__health` | Is this suite up (ok, pid, uptime). | - |
 | POST | `/api/availability` | Your correction for one item: { id, available: true | false | null } (null returns it to the rule). | 2048 bytes |
+| GET | `/api/buffs` | Read /api/buffs | - |
 | GET | `/api/buffs/catalog` | Every timed buff (skill id, name, job, durations, picture) and the frame and shade pictures Maple Watch and MWatch recognise from. | - |
 | GET | `/api/cash-insights` | Cash Shop insights: worn (ClassicRank), totals listed and sold, volume, NX rate, crates, prediction and buy/hold/sell per item. | - |
 | GET | `/api/categories` | Item categories with item counts and the last scan time. | - |
+| GET | `/api/coverage` | Read /api/coverage | - |
+| GET | `/api/coverage-of` | What the hub holds, per kind of item and per source: icons, names, current prices (cozy.markets, meso.watch), listings, sales, long history (meowdb), and when each was last seen. | - |
+| GET | `/api/crafting` | Read /api/crafting | - |
+| GET | `/api/crafting/ingredients` | Read /api/crafting/ingredients | - |
+| GET | `/api/crate-index` | Read /api/crate-index | - |
 | GET | `/api/crate-items` | The hub item ids of one crate (?crate=holiday-12-16, the NX catalog crate id), for scanning a crate the sites do not filter by yet. | - |
+| GET | `/api/crates` | Buffs (potions, food, blessings): effect, duration, which buffs share a slot (cannot be used together), where to buy and who drops it, with inactive entries kept (areas or sources that do not exist in | - |
+| GET | `/api/data-gaps` | Read /api/data-gaps | - |
+| GET | `/api/equip` | Equipment for a slot: items in the database with their stats, price and icon, ready for a picker. | - |
 | POST | `/api/ext-log` | The extension's log lines: { lines: [{ msg, ... }] } (up to 2000), appended to data/logs/extension-<day>.jsonl. | 4194304 bytes |
 | POST | `/api/ext/allow` | Let a revoked extension device enrol again { device } (needs the local write token when sent without an Origin). | 1024 bytes |
 | POST | `/api/ext/revoke` | Revoke an extension device { id }: its token stops working and it cannot enrol again until allowed (needs the local write token when sent without an Origin). | 1024 bytes |
@@ -18,32 +27,57 @@ Routes not listed here are still plain `if` checks in the servers (see `docs/API
 | GET | `/api/ext/tokens` | The enrolled extension devices (name, times, revoked), no secrets; this PC only. | - |
 | GET | `/api/external-ids` | Ids other sites use per source: ?source=, ?q=, ?limit= (up to 5000). | - |
 | POST | `/api/external-ids` | Ids another site uses for our items: { source, rows: [{ id, ... }] } (up to 100000 rows). | 16777216 bytes |
+| GET | `/api/forecast` | The look-alike forecast for a few items (by id or name), from the same build as /api/inflation: for apps that show one column of it (NX Portfolio, Sin Builder, Scroll Lab). Each: call (buy/hold/sell)  | - |
 | POST | `/api/game/extract` | Run the game extract again from the installed game (needs the local write token when sent without an Origin); the new, edited and removed items are reported in /api/game/status. | 1024 bytes |
 | POST | `/api/game/refused/clear` | Forget the list of refused items (the pop-up's dismiss). | 1024 bytes |
 | GET | `/api/game/status` | The game files: version and extract time, whether the game changed since, items the sites showed that the game does not have (refused), the last extract's changes. | - |
 | GET | `/api/game/triage` | The owner's stored decisions about unmatched names: ignored (not in game / not an item) and spelling aliases. | - |
 | POST | `/api/game/triage` | Decide one unmatched name: { kind: ignore | not_item | alias | undo, name, item_id? (alias: a game id), reason? }. Stored additively and reversible with undo; logged. | 2048 bytes |
 | GET | `/api/game/version` | Game version and maintenance: our extract (build, date, inferred version), the newest update post, up_to_date true/false/null with a reason, next/current/recent maintenance, last 30 updates. | - |
+| GET | `/api/gap-ids` | One cell of the coverage table: the items of one kind that miss one field, with the ids each source needs.   /api/gap-ids?grp=Gloves&field=icons   (grp 'All items' = every kind) | - |
+| GET | `/api/history` | The history of one item: market snapshots over time and the sales seen. | - |
+| GET | `/api/history-batch` | Read /api/history-batch | - |
+| GET | `/api/hunt` | Re-filter saved scans without scanning again: cheapest listings with at least +min of a stat. | - |
 | GET | `/api/hunt-stats` | Listings of the newest scan of every item that pass stat rules (the extension's Hunt tab): ?stats=luk:5,dex:3 &match=all|any &cat=Equip &sub=Top,Bottom &job=Thief &lvMin= &lvMax= &name= &slots=<min slots left> &clean=1 &within=<minutes> &sort=price|newest|stat &limit=<=500. | - |
+| GET | `/api/icon` | One address for any game picture: /api/icon?src=<url> sends the MSClassic copy saved in the hub when there is one (skills: data/icons/skills, items: data/icons/meowdb), else the original address. Mapl | - |
+| GET | `/api/icons/meowdb-needed` | game ids whose picture is not MSClassic's own yet (taken from maplestory.io, or a meowdb link not kept here) | - |
+| GET | `/api/icons/missing` | Read /api/icons/missing | - |
+| GET | `/api/inflation` | Price over time for several items by name (cozy.markets and meso.watch together): one point a day, the median of the day's sales or snapshots. What the sales and the listings say about the market: sol | - |
+| GET | `/api/item-stats` | Item stats by name | - |
 | GET | `/api/items` | Items: ?q= name or id, ?category=, ?site_category=, ?sort=name|id, ?fields=a,b, ?limit= (up to 20000 on this PC, 100 elsewhere) and ?cursor= (the answer has total and next_cursor). | - |
 | GET | `/api/items/:id(\d+|by)` | One item with its whole record: by hub id, ?game=<game id>, or ?site=&site_id=. | - |
+| GET | `/api/items/lookup` | Items by exact name (case-insensitive), with their newest usual price: for pages that know items by name. | - |
+| GET | `/api/jobs` | Read /api/jobs | - |
 | GET | `/api/listing-flags` | The listings marked sold, gone, fake or hidden (newest first): ?item_id=, ?reason=, ?limit=; POST /api/listing-flags { item_id, sig, price, reason, restore } marks or brings one back. | - |
 | POST | `/api/listing-flags` | Flag or restore one listing: { item_id, sig, restore?, price?, reason?, detail? }. | 262144 bytes |
 | GET | `/api/listing-stats` | The notable stats of scanned listings and sales with the item's clean value and range from the game files: ?item=<id> and/or ?stat=watk|luk|dex|..., ?min=, ?max=, ?limit= (up to 500). | - |
+| GET | `/api/listings` | Newest scan's listings of one item, with stats: what Scroll Lab prices states from. | - |
 | GET | `/api/log` | The newest log lines (n, level, src, q). | - |
 | POST | `/api/log` | Page errors and notes from the browser go to the server log (cut to plain fields). | 262144 bytes |
+| GET | `/api/looks-available` | Read /api/looks-available | - |
+| GET | `/api/looks-catalog` | Read /api/looks-catalog | - |
 | GET | `/api/market-by-type` | Market totals per item type. | - |
+| GET | `/api/market-calibration` | Read /api/market-calibration | - |
 | GET | `/api/megaphone` | Megaphone listings: ?name= for one item, else all. | - |
 | GET | `/api/megaphone/history` | Megaphone price history: ?item_id=, ?days=. | - |
+| GET | `/api/meso-prices` | Read /api/meso-prices | - |
 | GET | `/api/need` | What the hub still needs from one site: ?site=cozy.markets|meso.watch|meowdb.com|kerning.gg|g2g|classicrank|nexon, optional &since=<stamp> (answers { same: true } when nothing changed), &ds=<dataset>&after=<item id> to page, &hours=1..168 (price freshness; static datasets only: market datasets are never listed fresh), &marks=1&ds=prices|sales|listings|snapshots|history|meso|megaphone for per-item watermarks [item id, newest time, newest signature]. Short arrays, at most 2000 per dataset, ETag and 304. | - |
+| GET | `/api/npc-shops` | Read /api/npc-shops | - |
 | GET | `/api/overlay` | The saved overlay design. | - |
 | POST | `/api/overlay` | Save the overlay design: { design: {...} }; MWatch uses it at once. | 262144 bytes |
+| GET | `/api/overlay/alert` | Read /api/overlay/alert | - |
 | GET | `/api/overview` | Overview counts. | - |
+| GET | `/api/prefs` | Read /api/prefs | - |
+| GET | `/api/price-by-stat` | Price tiers of one item by a stat (for example Steel Slain by W.ATT), from its newest scan: rows of { value, slots, count, min, p25, median } where slots is the upgrade slots left. | - |
 | GET | `/api/prices` | Usual and lowest price for up to 500 item ids (?ids=1,2,3). | - |
+| GET | `/api/prices/list` | Read /api/prices/list | - |
 | GET | `/api/rate-limits` | Rate limits the hub met in the last 24 hours and the 20 latest. | - |
 | POST | `/api/rate-limits` | Record a rate limit a site answered with: { host, path?, wait_ms?, at? }. | 4096 bytes |
+| GET | `/api/reference` | Reference pages saved from other sites (formulas, classes, guides): the readable text of each page, its headings, and its scripts and styles. | - |
 | GET | `/api/rules` | The saved alert rules. | - |
 | POST | `/api/rules` | Save the alert rules: { rules: [...] }. | 2097152 bytes |
+| GET | `/api/scan-plan` | What to scan: scrolls or equipment picked by category, class, level, stat and scroll tier, with what the hub already holds for each item.   /api/scan-plan?scope=scrolls|equips&subs=Claw,Gloves&stats=c | - |
+| GET | `/api/scanned-items` | Equips that have a saved scan (so Scroll Lab can offer them). | - |
 | GET | `/api/scroll-prices` | Scroll prices. | - |
 | GET | `/api/scroll-usage` | Scroll usage (cached 60 s). | - |
 | POST | `/api/shutdown` | Stop the hub (needs the local write token when sent without an Origin). | 1024 bytes |
