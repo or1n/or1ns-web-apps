@@ -50,6 +50,17 @@ add("trays", "WinUI tray installed", existsSync(join(local, "Programs", "MSClass
   add("backups", "restore proven in the last 7 days", p.ok, p.days == null ? "no restore check recorded yet (the hub makes one after its first snapshot)" : p.passed ? `${p.days} days old` : "the last restore check FAILED");
 }
 
+// 6) response sizes (B3): every budgeted hub route stays under its byte budget (shared/route-budgets.json)
+{
+  const budgets = JSON.parse(readFileSync(join(ROOT, "shared", "route-budgets.json"), "utf8"));
+  for (const [p, max] of Object.entries(budgets)) {
+    if (p.startsWith("_")) continue;
+    if (!up.has("msclassic")) { add("response size", p, null, "hub not running: cannot tell"); continue; }
+    try { const r = await fetch(HUB + p, { signal: AbortSignal.timeout(15000) }); const n = (await r.arrayBuffer()).byteLength; add("response size", p, r.ok && n <= max, `${n} of ${max} bytes`); }
+    catch (e) { add("response size", p, false, String(e?.message || e)); }
+  }
+}
+
 // report
 // each check gets a stable id (area-name) and a status: ok, fail, or unknown (could not tell, e.g. a server is off)
 const status = (r) => r.ok === null ? "unknown" : r.ok ? "ok" : "fail";
