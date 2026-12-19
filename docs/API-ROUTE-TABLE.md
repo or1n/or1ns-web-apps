@@ -9,6 +9,7 @@ Routes not listed here are still plain `if` checks in the servers (see `docs/API
 | POST | `/api/availability` | Your correction for one item: { id, available: true | false | null } (null returns it to the rule). | 2048 bytes |
 | GET | `/api/buffs` | Read /api/buffs | - |
 | GET | `/api/buffs/catalog` | Every timed buff (skill id, name, job, durations, picture) and the frame and shade pictures Maple Watch and MWatch recognise from. | - |
+| POST | `/api/buffwatch/sendkey` | Key send request (W3): the page asks, MWatch decides. Off by default in MWatch; this route only checks the key name and the rate. | 16777216 bytes |
 | GET | `/api/cash-insights` | Cash Shop insights: worn (ClassicRank), totals listed and sold, volume, NX rate, crates, prediction and buy/hold/sell per item. | - |
 | GET | `/api/categories` | Item categories with item counts and the last scan time. | - |
 | GET | `/api/coverage` | Read /api/coverage | - |
@@ -27,6 +28,7 @@ Routes not listed here are still plain `if` checks in the servers (see `docs/API
 | GET | `/api/ext/tokens` | The enrolled extension devices (name, times, revoked), no secrets; this PC only. | - |
 | GET | `/api/external-ids` | Ids other sites use per source: ?source=, ?q=, ?limit= (up to 5000). | - |
 | POST | `/api/external-ids` | Ids another site uses for our items: { source, rows: [{ id, ... }] } (up to 100000 rows). | 16777216 bytes |
+| POST | `/api/fix-categories` | Read /api/fix-categories | 16777216 bytes |
 | GET | `/api/forecast` | The look-alike forecast for a few items (by id or name), from the same build as /api/inflation: for apps that show one column of it (NX Portfolio, Sin Builder, Scroll Lab). Each: call (buy/hold/sell)  | - |
 | POST | `/api/game/extract` | Run the game extract again from the installed game (needs the local write token when sent without an Origin); the new, edited and removed items are reported in /api/game/status. | 1024 bytes |
 | POST | `/api/game/refused/clear` | Forget the list of refused items (the pop-up's dismiss). | 1024 bytes |
@@ -40,14 +42,21 @@ Routes not listed here are still plain `if` checks in the servers (see `docs/API
 | GET | `/api/hunt` | Re-filter saved scans without scanning again: cheapest listings with at least +min of a stat. | - |
 | GET | `/api/hunt-stats` | Listings of the newest scan of every item that pass stat rules (the extension's Hunt tab): ?stats=luk:5,dex:3 &match=all|any &cat=Equip &sub=Top,Bottom &job=Thief &lvMin= &lvMax= &name= &slots=<min slots left> &clean=1 &within=<minutes> &sort=price|newest|stat &limit=<=500. | - |
 | GET | `/api/icon` | One address for any game picture: /api/icon?src=<url> sends the MSClassic copy saved in the hub when there is one (skills: data/icons/skills, items: data/icons/meowdb), else the original address. Mapl | - |
+| POST | `/api/icons/meowdb-miss` | ids cdn.meowdb.com has no icon for: { ids: [..] } added to data/icons/meowdb/_missing.json | 16777216 bytes |
 | GET | `/api/icons/meowdb-needed` | game ids whose picture is not MSClassic's own yet (taken from maplestory.io, or a meowdb link not kept here) | - |
 | GET | `/api/icons/missing` | Read /api/icons/missing | - |
+| POST | `/api/icons/resolve` | Fill in the game id and picture of items that have none (from maplestory.io, saved locally). Body: { limit, item_id }. | 16777216 bytes |
 | GET | `/api/inflation` | Price over time for several items by name (cozy.markets and meso.watch together): one point a day, the median of the day's sales or snapshots. What the sales and the listings say about the market: sol | - |
+| POST | `/api/item-detail` | Base stats, level, stat ranges and the game's item id for one item (from the site's item data). | 16777216 bytes |
+| POST | `/api/item-places` | Where each item sits in the game (category, sub category, class, level), as the site's own lists say: the central item database groups by it. | 16777216 bytes |
 | GET | `/api/item-stats` | Item stats by name | - |
+| POST | `/api/item-stats` | Read /api/item-stats | 16777216 bytes |
 | GET | `/api/items` | Items: ?q= name or id, ?category=, ?site_category=, ?sort=name|id, ?fields=a,b, ?limit= (up to 20000 on this PC, 100 elsewhere) and ?cursor= (the answer has total and next_cursor). | - |
 | GET | `/api/items/:id(\d+|by)` | One item with its whole record: by hub id, ?game=<game id>, or ?site=&site_id=. | - |
 | GET | `/api/items/lookup` | Items by exact name (case-insensitive), with their newest usual price: for pages that know items by name. | - |
+| POST | `/api/items/relink` | The extension found an item's real cozy.markets id with the site's search: the hub's item moves to it (merged if it is there already). | 16777216 bytes |
 | GET | `/api/jobs` | Read /api/jobs | - |
+| POST | `/api/jobs` | Jobs | 16777216 bytes |
 | GET | `/api/listing-flags` | The listings marked sold, gone, fake or hidden (newest first): ?item_id=, ?reason=, ?limit=; POST /api/listing-flags { item_id, sig, price, reason, restore } marks or brings one back. | - |
 | POST | `/api/listing-flags` | Flag or restore one listing: { item_id, sig, restore?, price?, reason?, detail? }. | 262144 bytes |
 | GET | `/api/listing-stats` | The notable stats of scanned listings and sales with the item's clean value and range from the game files: ?item=<id> and/or ?stat=watk|luk|dex|..., ?min=, ?max=, ?limit= (up to 500). | - |
@@ -58,14 +67,22 @@ Routes not listed here are still plain `if` checks in the servers (see `docs/API
 | GET | `/api/looks-catalog` | Read /api/looks-catalog | - |
 | GET | `/api/market-by-type` | Market totals per item type. | - |
 | GET | `/api/market-calibration` | Read /api/market-calibration | - |
+| POST | `/api/market-snapshot` | Read /api/market-snapshot | 16777216 bytes |
 | GET | `/api/megaphone` | Megaphone listings: ?name= for one item, else all. | - |
 | GET | `/api/megaphone/history` | Megaphone price history: ?item_id=, ?days=. | - |
+| POST | `/api/meowdb/api-capture` | The JSON behind meowdb's price charts: the daily history (asking prices as 'meowdb', sold prices as 'meowdb-sold') and the market summary are filed straight into the database (daily_prices, meowdb_mar | 16777216 bytes |
+| POST | `/api/meowdb/card` | Read /api/meowdb/card | 16777216 bytes |
 | GET | `/api/meso-prices` | Read /api/meso-prices | - |
+| POST | `/api/meso-prices` | Real-money price of 1000 mesos (g2g.com), newest per currency. | 16777216 bytes |
+| POST | `/api/mesowatch/item` | The write routes for crafting, NPC shops, looks, the item index and fashion were removed: nothing posted to them (lib/direct-ingest.mjs files them from the direct readers). One item from meso.watch, r | 16777216 bytes |
 | GET | `/api/need` | What the hub still needs from one site: ?site=cozy.markets|meso.watch|meowdb.com|kerning.gg|g2g|classicrank|nexon, optional &since=<stamp> (answers { same: true } when nothing changed), &ds=<dataset>&after=<item id> to page, &hours=1..168 (price freshness; static datasets only: market datasets are never listed fresh), &marks=1&ds=prices|sales|listings|snapshots|history|meso|megaphone for per-item watermarks [item id, newest time, newest signature]. Short arrays, at most 2000 per dataset, ETag and 304. | - |
 | GET | `/api/npc-shops` | Read /api/npc-shops | - |
+| POST | `/api/nx-teach` | a recording's own notes (the map-change recorder: brightness and match scores per look) next to its pictures NX reader: an icon you named after it was not recognised (its picture and how the matching  | 16777216 bytes |
 | GET | `/api/overlay` | The saved overlay design. | - |
 | POST | `/api/overlay` | Save the overlay design: { design: {...} }; MWatch uses it at once. | 262144 bytes |
 | GET | `/api/overlay/alert` | Read /api/overlay/alert | - |
+| POST | `/api/overlay/alert` | Buff alerts: the Maple Watch page posts one when a buff is gone; the overlay window polls the latest one. | 16777216 bytes |
+| POST | `/api/overlay/live` | live preview while designing: MWatch draws the design over the game until 'on' is false | 16777216 bytes |
 | GET | `/api/overview` | Overview counts. | - |
 | GET | `/api/prefs` | Read /api/prefs | - |
 | GET | `/api/price-by-stat` | Price tiers of one item by a stat (for example Steel Slain by W.ATT), from its newest scan: rows of { value, slots, count, min, p25, median } where slots is the upgrade slots left. | - |
@@ -76,6 +93,7 @@ Routes not listed here are still plain `if` checks in the servers (see `docs/API
 | GET | `/api/reference` | Reference pages saved from other sites (formulas, classes, guides): the readable text of each page, its headings, and its scripts and styles. | - |
 | GET | `/api/rules` | The saved alert rules. | - |
 | POST | `/api/rules` | Save the alert rules: { rules: [...] }. | 2097152 bytes |
+| POST | `/api/sales` | Mark a listing unavailable (gone, sold, fake) or bring it back. Sales seen on the market (one row per sale; the same sale is never stored twice) and the market's daily numbers per item. | 16777216 bytes |
 | GET | `/api/scan-plan` | What to scan: scrolls or equipment picked by category, class, level, stat and scroll tier, with what the hub already holds for each item.   /api/scan-plan?scope=scrolls|equips&subs=Claw,Gloves&stats=c | - |
 | GET | `/api/scanned-items` | Equips that have a saved scan (so Scroll Lab can offer them). | - |
 | GET | `/api/scroll-prices` | Scroll prices. | - |

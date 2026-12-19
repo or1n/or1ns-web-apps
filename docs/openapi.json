@@ -753,6 +753,21 @@
             "description": "Body too large"
           }
         }
+      },
+      "post": {
+        "summary": "Buff alerts: the Maple Watch page posts one when a buff is gone; the overlay window polls the latest one.",
+        "x-max-body-bytes": 16777216,
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad request (problem+json)"
+          },
+          "413": {
+            "description": "Body too large"
+          }
+        }
       }
     },
     "/api/data-gaps": {
@@ -966,6 +981,125 @@
     "/api/buffs": {
       "get": {
         "summary": "Read /api/buffs",
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad request (problem+json)"
+          },
+          "413": {
+            "description": "Body too large"
+          }
+        }
+      }
+    },
+    "/api/overlay/live": {
+      "post": {
+        "summary": "live preview while designing: MWatch draws the design over the game until 'on' is false",
+        "x-max-body-bytes": 16777216,
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad request (problem+json)"
+          },
+          "413": {
+            "description": "Body too large"
+          }
+        }
+      }
+    },
+    "/api/nx-teach": {
+      "post": {
+        "summary": "a recording's own notes (the map-change recorder: brightness and match scores per look) next to its pictures NX reader: an icon you named after it was not recognised (its picture and how the matching ",
+        "x-max-body-bytes": 16777216,
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad request (problem+json)"
+          },
+          "413": {
+            "description": "Body too large"
+          }
+        }
+      }
+    },
+    "/api/buffwatch/sendkey": {
+      "post": {
+        "summary": "Key send request (W3): the page asks, MWatch decides. Off by default in MWatch; this route only checks the key name and the rate.",
+        "x-max-body-bytes": 16777216,
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad request (problem+json)"
+          },
+          "413": {
+            "description": "Body too large"
+          }
+        }
+      }
+    },
+    "/api/meowdb/api-capture": {
+      "post": {
+        "summary": "The JSON behind meowdb's price charts: the daily history (asking prices as 'meowdb', sold prices as 'meowdb-sold') and the market summary are filed straight into the database (daily_prices, meowdb_mar",
+        "x-max-body-bytes": 16777216,
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad request (problem+json)"
+          },
+          "413": {
+            "description": "Body too large"
+          }
+        }
+      }
+    },
+    "/api/mesowatch/item": {
+      "post": {
+        "summary": "The write routes for crafting, NPC shops, looks, the item index and fashion were removed: nothing posted to them (lib/direct-ingest.mjs files them from the direct readers). One item from meso.watch, r",
+        "x-max-body-bytes": 16777216,
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad request (problem+json)"
+          },
+          "413": {
+            "description": "Body too large"
+          }
+        }
+      }
+    },
+    "/api/fix-categories": {
+      "post": {
+        "summary": "Read /api/fix-categories",
+        "x-max-body-bytes": 16777216,
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad request (problem+json)"
+          },
+          "413": {
+            "description": "Body too large"
+          }
+        }
+      }
+    },
+    "/api/meowdb/card": {
+      "post": {
+        "summary": "Read /api/meowdb/card",
+        "x-max-body-bytes": 16777216,
         "responses": {
           "200": {
             "description": "OK"
@@ -1262,6 +1396,21 @@
             "description": "Body too large"
           }
         }
+      },
+      "post": {
+        "summary": "Jobs",
+        "x-max-body-bytes": 16777216,
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad request (problem+json)"
+          },
+          "413": {
+            "description": "Body too large"
+          }
+        }
       }
     },
     "/api/icons/meowdb-needed": {
@@ -1315,6 +1464,21 @@
     "/api/item-stats": {
       "get": {
         "summary": "Item stats by name",
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad request (problem+json)"
+          },
+          "413": {
+            "description": "Body too large"
+          }
+        }
+      },
+      "post": {
+        "summary": "Read /api/item-stats",
+        "x-max-body-bytes": 16777216,
         "responses": {
           "200": {
             "description": "OK"
@@ -1523,6 +1687,140 @@
     "/api/meso-prices": {
       "get": {
         "summary": "Read /api/meso-prices",
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad request (problem+json)"
+          },
+          "413": {
+            "description": "Body too large"
+          }
+        }
+      },
+      "post": {
+        "summary": "Real-money price of 1000 mesos (g2g.com), newest per currency.",
+        "x-max-body-bytes": 16777216,
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad request (problem+json)"
+          },
+          "413": {
+            "description": "Body too large"
+          }
+        }
+      }
+    },
+    "/api/icons/meowdb-miss": {
+      "post": {
+        "summary": "ids cdn.meowdb.com has no icon for: { ids: [..] } added to data/icons/meowdb/_missing.json",
+        "x-max-body-bytes": 16777216,
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad request (problem+json)"
+          },
+          "413": {
+            "description": "Body too large"
+          }
+        }
+      }
+    },
+    "/api/item-detail": {
+      "post": {
+        "summary": "Base stats, level, stat ranges and the game's item id for one item (from the site's item data).",
+        "x-max-body-bytes": 16777216,
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad request (problem+json)"
+          },
+          "413": {
+            "description": "Body too large"
+          }
+        }
+      }
+    },
+    "/api/sales": {
+      "post": {
+        "summary": "Mark a listing unavailable (gone, sold, fake) or bring it back. Sales seen on the market (one row per sale; the same sale is never stored twice) and the market's daily numbers per item.",
+        "x-max-body-bytes": 16777216,
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad request (problem+json)"
+          },
+          "413": {
+            "description": "Body too large"
+          }
+        }
+      }
+    },
+    "/api/market-snapshot": {
+      "post": {
+        "summary": "Read /api/market-snapshot",
+        "x-max-body-bytes": 16777216,
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad request (problem+json)"
+          },
+          "413": {
+            "description": "Body too large"
+          }
+        }
+      }
+    },
+    "/api/icons/resolve": {
+      "post": {
+        "summary": "Fill in the game id and picture of items that have none (from maplestory.io, saved locally). Body: { limit, item_id }.",
+        "x-max-body-bytes": 16777216,
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad request (problem+json)"
+          },
+          "413": {
+            "description": "Body too large"
+          }
+        }
+      }
+    },
+    "/api/items/relink": {
+      "post": {
+        "summary": "The extension found an item's real cozy.markets id with the site's search: the hub's item moves to it (merged if it is there already).",
+        "x-max-body-bytes": 16777216,
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad request (problem+json)"
+          },
+          "413": {
+            "description": "Body too large"
+          }
+        }
+      }
+    },
+    "/api/item-places": {
+      "post": {
+        "summary": "Where each item sits in the game (category, sub category, class, level), as the site's own lists say: the central item database groups by it.",
+        "x-max-body-bytes": 16777216,
         "responses": {
           "200": {
             "description": "OK"
