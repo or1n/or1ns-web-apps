@@ -78,6 +78,7 @@ Routes not listed here are still plain `if` checks in the servers (see `docs/API
 | GET | `/api/market-by-type` | Market totals per item type. | - |
 | GET | `/api/market-calibration` | Read /api/market-calibration | - |
 | POST | `/api/market-snapshot` | Read /api/market-snapshot | 16777216 bytes |
+| GET | `/api/math-panel/:id` | A Math and logic panel as data ({ intro, sections }); the live numbers are filled in on the server | - |
 | GET | `/api/megaphone` | Megaphone listings: ?name= for one item, else all. | - |
 | GET | `/api/megaphone/history` | Megaphone price history: ?item_id=, ?days=. | - |
 | POST | `/api/meowdb/api-capture` | The JSON behind meowdb's price charts: the daily history (asking prices as 'meowdb', sold prices as 'meowdb-sold') and the market summary are filed straight into the database (daily_prices, meowdb_mar | 16777216 bytes |

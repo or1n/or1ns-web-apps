@@ -1803,6 +1803,32 @@
         }
       }
     },
+    "/api/math-panel/{id}": {
+      "get": {
+        "summary": "A Math and logic panel as data ({ intro, sections }); the live numbers are filled in on the server",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad request (problem+json)"
+          },
+          "413": {
+            "description": "Body too large"
+          }
+        }
+      }
+    },
     "/api/market-calibration": {
       "get": {
         "summary": "Read /api/market-calibration",
