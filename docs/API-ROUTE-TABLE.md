@@ -8,12 +8,14 @@ Routes not listed here are still plain `if` checks in the servers (see `docs/API
 | GET | `/__health` | Is this suite up (ok, pid, uptime). | - |
 | POST | `/api/availability` | Your correction for one item: { id, available: true | false | null } (null returns it to the rule). | 2048 bytes |
 | GET | `/api/buffs/catalog` | Every timed buff (skill id, name, job, durations, picture) and the frame and shade pictures Maple Watch and MWatch recognise from. | - |
+| GET | `/api/cash-insights` | Cash Shop insights: worn (ClassicRank), totals listed and sold, volume, NX rate, crates, prediction and buy/hold/sell per item. | - |
 | GET | `/api/categories` | Item categories with item counts and the last scan time. | - |
 | GET | `/api/crate-items` | The hub item ids of one crate (?crate=holiday-12-16, the NX catalog crate id), for scanning a crate the sites do not filter by yet. | - |
 | POST | `/api/ext/allow` | Let a revoked extension device enrol again { device } (needs the local write token when sent without an Origin). | 1024 bytes |
 | POST | `/api/ext/revoke` | Revoke an extension device { id }: its token stops working and it cannot enrol again until allowed (needs the local write token when sent without an Origin). | 1024 bytes |
 | POST | `/api/ext/token` | A Chrome-extension device enrols and gets its write token (extension origins only; a revoked device is refused). | 2048 bytes |
 | GET | `/api/ext/tokens` | The enrolled extension devices (name, times, revoked), no secrets; this PC only. | - |
+| GET | `/api/external-ids` | Ids other sites use per source: ?source=, ?q=, ?limit= (up to 5000). | - |
 | POST | `/api/game/extract` | Run the game extract again from the installed game (needs the local write token when sent without an Origin); the new, edited and removed items are reported in /api/game/status. | 1024 bytes |
 | POST | `/api/game/refused/clear` | Forget the list of refused items (the pop-up's dismiss). | 1024 bytes |
 | GET | `/api/game/status` | The game files: version and extract time, whether the game changed since, items the sites showed that the game does not have (refused), the last extract's changes. | - |
@@ -27,19 +29,28 @@ Routes not listed here are still plain `if` checks in the servers (see `docs/API
 | GET | `/api/listing-stats` | The notable stats of scanned listings and sales with the item's clean value and range from the game files: ?item=<id> and/or ?stat=watk|luk|dex|..., ?min=, ?max=, ?limit= (up to 500). | - |
 | GET | `/api/log` | The newest log lines (n, level, src, q). | - |
 | POST | `/api/log` | Page errors and notes from the browser go to the server log (cut to plain fields). | 262144 bytes |
+| GET | `/api/market-by-type` | Market totals per item type. | - |
+| GET | `/api/megaphone` | Megaphone listings: ?name= for one item, else all. | - |
+| GET | `/api/megaphone/history` | Megaphone price history: ?item_id=, ?days=. | - |
 | GET | `/api/need` | What the hub still needs from one site: ?site=cozy.markets|meso.watch|meowdb.com|kerning.gg|g2g|classicrank|nexon, optional &since=<stamp> (answers { same: true } when nothing changed), &ds=<dataset>&after=<item id> to page, &hours=1..168 (price freshness; static datasets only: market datasets are never listed fresh), &marks=1&ds=prices|sales|listings|snapshots|history|meso|megaphone for per-item watermarks [item id, newest time, newest signature]. Short arrays, at most 2000 per dataset, ETag and 304. | - |
 | GET | `/api/overlay` | The saved overlay design. | - |
 | POST | `/api/overlay` | Save the overlay design: { design: {...} }; MWatch uses it at once. | 262144 bytes |
+| GET | `/api/overview` | Overview counts. | - |
 | GET | `/api/prices` | Usual and lowest price for up to 500 item ids (?ids=1,2,3). | - |
+| GET | `/api/rate-limits` | Rate limits the hub met in the last 24 hours and the 20 latest. | - |
 | GET | `/api/rules` | The saved alert rules. | - |
 | POST | `/api/rules` | Save the alert rules: { rules: [...] }. | 2097152 bytes |
+| GET | `/api/scroll-prices` | Scroll prices. | - |
+| GET | `/api/scroll-usage` | Scroll usage (cached 60 s). | - |
 | POST | `/api/shutdown` | Stop the hub (needs the local write token when sent without an Origin). | 1024 bytes |
 | GET | `/api/skill-build` | One character's skills: ?job= and ?level= give the job line, SP per job, max levels and buff lengths. | - |
 | GET | `/api/skills` | The full skill catalog of the Classic world (3rd and 4th job are parked until the game has them). | - |
 | POST | `/api/skills` | File the skill catalog from meowdb: { skills: [...] } (up to 2000). | 2097152 bytes |
 | GET | `/api/sources` | The data sources the hub knows. | - |
 | GET | `/api/unavailable` | Unavailable items with the reason, per category and sub-category (?category=, ?sub=, ?q=, ?only=hidden|unverified, ?limit=, ?cursor=); the summary counts every category. | - |
+| GET | `/api/variants` | Price variants of one item: ?item_id=, ?stat=, ?days= (default 30), ?obs=1. | - |
 | GET | `/api/version` | Name, start time, pid and Node version of the hub. | - |
 | GET | `/api/watch/map-time` | Seconds per map for a profile (?profile=name&days=7, newest first, at most 200 rows). | - |
 | POST | `/api/watch/map-time` | Maple Watch adds the seconds spent on maps today: { profile, maps: [{ id, seconds }] } (at most 20 maps, 3600 s each). | 4096 bytes |
+| GET | `/api/worn` | Worn counts per game id (ClassicRank). | - |
 | GET | `/metrics` | Prometheus text: request counts by class, duration, uptime, memory. | - |
