@@ -11,11 +11,13 @@ Routes not listed here are still plain `if` checks in the servers (see `docs/API
 | GET | `/api/cash-insights` | Cash Shop insights: worn (ClassicRank), totals listed and sold, volume, NX rate, crates, prediction and buy/hold/sell per item. | - |
 | GET | `/api/categories` | Item categories with item counts and the last scan time. | - |
 | GET | `/api/crate-items` | The hub item ids of one crate (?crate=holiday-12-16, the NX catalog crate id), for scanning a crate the sites do not filter by yet. | - |
+| POST | `/api/ext-log` | The extension's log lines: { lines: [{ msg, ... }] } (up to 2000), appended to data/logs/extension-<day>.jsonl. | 4194304 bytes |
 | POST | `/api/ext/allow` | Let a revoked extension device enrol again { device } (needs the local write token when sent without an Origin). | 1024 bytes |
 | POST | `/api/ext/revoke` | Revoke an extension device { id }: its token stops working and it cannot enrol again until allowed (needs the local write token when sent without an Origin). | 1024 bytes |
 | POST | `/api/ext/token` | A Chrome-extension device enrols and gets its write token (extension origins only; a revoked device is refused). | 2048 bytes |
 | GET | `/api/ext/tokens` | The enrolled extension devices (name, times, revoked), no secrets; this PC only. | - |
 | GET | `/api/external-ids` | Ids other sites use per source: ?source=, ?q=, ?limit= (up to 5000). | - |
+| POST | `/api/external-ids` | Ids another site uses for our items: { source, rows: [{ id, ... }] } (up to 100000 rows). | 16777216 bytes |
 | POST | `/api/game/extract` | Run the game extract again from the installed game (needs the local write token when sent without an Origin); the new, edited and removed items are reported in /api/game/status. | 1024 bytes |
 | POST | `/api/game/refused/clear` | Forget the list of refused items (the pop-up's dismiss). | 1024 bytes |
 | GET | `/api/game/status` | The game files: version and extract time, whether the game changed since, items the sites showed that the game does not have (refused), the last extract's changes. | - |
@@ -26,6 +28,7 @@ Routes not listed here are still plain `if` checks in the servers (see `docs/API
 | GET | `/api/items` | Items: ?q= name or id, ?category=, ?site_category=, ?sort=name|id, ?fields=a,b, ?limit= (up to 20000 on this PC, 100 elsewhere) and ?cursor= (the answer has total and next_cursor). | - |
 | GET | `/api/items/:id(\d+|by)` | One item with its whole record: by hub id, ?game=<game id>, or ?site=&site_id=. | - |
 | GET | `/api/listing-flags` | The listings marked sold, gone, fake or hidden (newest first): ?item_id=, ?reason=, ?limit=; POST /api/listing-flags { item_id, sig, price, reason, restore } marks or brings one back. | - |
+| POST | `/api/listing-flags` | Flag or restore one listing: { item_id, sig, restore?, price?, reason?, detail? }. | 262144 bytes |
 | GET | `/api/listing-stats` | The notable stats of scanned listings and sales with the item's clean value and range from the game files: ?item=<id> and/or ?stat=watk|luk|dex|..., ?min=, ?max=, ?limit= (up to 500). | - |
 | GET | `/api/log` | The newest log lines (n, level, src, q). | - |
 | POST | `/api/log` | Page errors and notes from the browser go to the server log (cut to plain fields). | 262144 bytes |
@@ -38,6 +41,7 @@ Routes not listed here are still plain `if` checks in the servers (see `docs/API
 | GET | `/api/overview` | Overview counts. | - |
 | GET | `/api/prices` | Usual and lowest price for up to 500 item ids (?ids=1,2,3). | - |
 | GET | `/api/rate-limits` | Rate limits the hub met in the last 24 hours and the 20 latest. | - |
+| POST | `/api/rate-limits` | Record a rate limit a site answered with: { host, path?, wait_ms?, at? }. | 4096 bytes |
 | GET | `/api/rules` | The saved alert rules. | - |
 | POST | `/api/rules` | Save the alert rules: { rules: [...] }. | 2097152 bytes |
 | GET | `/api/scroll-prices` | Scroll prices. | - |

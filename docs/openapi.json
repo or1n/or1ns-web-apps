@@ -361,6 +361,31 @@
             "description": "Body too large"
           }
         }
+      },
+      "post": {
+        "summary": "Flag or restore one listing: { item_id, sig, restore?, price?, reason?, detail? }.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-max-body-bytes": 262144,
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad request (problem+json)"
+          },
+          "413": {
+            "description": "Body too large"
+          }
+        }
       }
     },
     "/api/hunt-stats": {
@@ -856,6 +881,31 @@
             "description": "Body too large"
           }
         }
+      },
+      "post": {
+        "summary": "Record a rate limit a site answered with: { host, path?, wait_ms?, at? }.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-max-body-bytes": 4096,
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad request (problem+json)"
+          },
+          "413": {
+            "description": "Body too large"
+          }
+        }
       }
     },
     "/api/external-ids": {
@@ -872,11 +922,63 @@
             "description": "Body too large"
           }
         }
+      },
+      "post": {
+        "summary": "Ids another site uses for our items: { source, rows: [{ id, ... }] } (up to 100000 rows).",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-max-body-bytes": 16777216,
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad request (problem+json)"
+          },
+          "413": {
+            "description": "Body too large"
+          }
+        }
       }
     },
     "/api/overview": {
       "get": {
         "summary": "Overview counts.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad request (problem+json)"
+          },
+          "413": {
+            "description": "Body too large"
+          }
+        }
+      }
+    },
+    "/api/ext-log": {
+      "post": {
+        "summary": "The extension's log lines: { lines: [{ msg, ... }] } (up to 2000), appended to data/logs/extension-<day>.jsonl.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-max-body-bytes": 4194304,
         "responses": {
           "200": {
             "description": "OK"
