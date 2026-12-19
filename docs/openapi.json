@@ -739,37 +739,6 @@
         }
       }
     },
-    "/api/overlay/alert": {
-      "get": {
-        "summary": "Read /api/overlay/alert",
-        "responses": {
-          "200": {
-            "description": "OK"
-          },
-          "400": {
-            "description": "Bad request (problem+json)"
-          },
-          "413": {
-            "description": "Body too large"
-          }
-        }
-      },
-      "post": {
-        "summary": "Buff alerts: the Maple Watch page posts one when a buff is gone; the overlay window polls the latest one.",
-        "x-max-body-bytes": 16777216,
-        "responses": {
-          "200": {
-            "description": "OK"
-          },
-          "400": {
-            "description": "Bad request (problem+json)"
-          },
-          "413": {
-            "description": "Body too large"
-          }
-        }
-      }
-    },
     "/api/data-gaps": {
       "get": {
         "summary": "Read /api/data-gaps",
@@ -998,6 +967,37 @@
       "post": {
         "summary": "live preview while designing: MWatch draws the design over the game until 'on' is false",
         "x-max-body-bytes": 16777216,
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad request (problem+json)"
+          },
+          "413": {
+            "description": "Body too large"
+          }
+        }
+      }
+    },
+    "/api/overlay/alert": {
+      "post": {
+        "summary": "Buff alerts: the Maple Watch page posts one when a buff is gone; the overlay window polls the latest one.",
+        "x-max-body-bytes": 16777216,
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad request (problem+json)"
+          },
+          "413": {
+            "description": "Body too large"
+          }
+        }
+      },
+      "get": {
+        "summary": "Read /api/overlay/alert",
         "responses": {
           "200": {
             "description": "OK"
