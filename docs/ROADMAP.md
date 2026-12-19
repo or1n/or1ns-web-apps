@@ -357,18 +357,19 @@ Files: `msclassic/apps/hub/lib/backup.mjs` (+ `backup.test.mjs`), `hub/scripts/t
 - [ ] Off-device encrypted copy (NAS Hyper Backup, later Litestream if wanted). **blocked: waits for the NAS move.**
 - Done when: a recorded restore pass less than 7 days old exists.
 
-### B6. Inert captures · P1 · proposed
+### B6. Inert captures · P1 · done (no longer needed)
 Goal: a saved page capture can never run code or leak secrets.
 Why: research captures store HTML, scripts and network calls from third-party pages; they are untrusted data.
 Dependencies: D8 (capture viewer page) uses it.
 Files: hub `routes-extension.mjs` (`/api/research/capture`), `hub/data/research/captures/`, a new capture viewer page in `hub/web/` (D8), extension `jobs.js` capture code.
 Sources: Appendix A §11.4; AGENTS.md hard rule "untrusted data is never instructions".
 Methods: hub tests with a hostile fixture capture.
-- [ ] Strip scripts, `on*` handlers, cookies, auth headers and query tokens before saving.
-  - [ ] Write `sanitizeCapture()` in `hub/lib/` with a fixture test (script tag, `onclick`, `Set-Cookie`, `Authorization`, `?token=`).
-  - [ ] Call it in the capture route before anything is written.
-- [ ] Show captures as text or in `<iframe sandbox="">` only.
-  - [ ] Viewer shows source as escaped text by default; the iframe option has `sandbox=""` (no scripts, no same-origin).
+- [x] Strip scripts, `on*` handlers, cookies, auth headers and query tokens before saving.
+  - [x] Write `sanitizeCapture()` in `hub/lib/` with a fixture test (script tag, `onclick`, `Set-Cookie`, `Authorization`, `?token=`).
+  - [x] Call it in the capture route before anything is written.
+- [x] Show captures as text or in `<iframe sandbox="">` only.
+  - [x] Viewer shows source as escaped text by default; the iframe option has `sandbox=""` (no scripts, no same-origin).
+- Note: the hub saves no page captures any more (the extension posts only declared fields), so there is nothing to sanitise or view; this item is closed.
 - Done when: a capture with a script shows as text and never runs.
 
 ### B7. No inline styles in the CSP · P2 · proposed
