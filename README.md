@@ -18,40 +18,110 @@ One shared design and code base and three suites of local web apps. Each suite i
 
 Port 8770. Pixel-art style (only these apps, MWatch and the extension use it). Game data and formulas live in the hub.
 
-| App | What it does | Screenshot |
-| --- | --- | --- |
-| [Hub (Wiki)](https://github.com/or1n/or1ns-web-msclassic-hub) | Database, API and the Wiki: every item, buff, cash entry and skill, prices and sales, data health, algorithms, Maple Watch | `docs/screenshots/01-items.png` (planned) |
-| [Sin Builder](https://github.com/or1n/or1ns-web-msclassic-sin-builder) | Plans the cheapest gear for an assassin's damage target | `docs/screenshots/01-hero.png` (planned) |
-| [Scroll Lab](https://github.com/or1n/or1ns-web-msclassic-scroll-lab) | Buy, scroll and resell maths | `docs/screenshots/01-hero.png` (planned) |
-| [Market](https://github.com/or1n/or1ns-web-msclassic-market) | Reads the player market: inflation, timing, history | `docs/screenshots/01-hero.png` (planned) |
-| [NX Portfolio](https://github.com/or1n/or1ns-web-msclassic-nx-portfolio) | Cash items in meso and money | `docs/screenshots/01-hero.png` (planned) |
-| [Chrome extension](https://github.com/or1n/or1ns-web-msclassic-market-chromium-extension) | Chrome extension that reads public market pages into the hub | `docs/screenshots/01-panel.png` (planned) |
-| [Tray](https://github.com/or1n/or1ns-web-msclassic-tray) | Windows tray that starts and stops the servers | ![Tray menu](msclassic/apps/tray/docs/screenshots/01-menu.png) |
-| Potion Market (archived, [or1ns-web-msclassic-potion-market](https://github.com/or1n/or1ns-web-msclassic-potion-market)) | Potion prices per HP and MP, discontinued December 2026 | not planned |
-| MWatch (in this repo, `msclassic/apps/buff-watch`) | Windows companion of Maple Watch: overlay, start key, recording | ![MWatch](docs/screenshots/mwatch-01.png) ![MWatch overlay in game](docs/screenshots/mwatch-overlay-ingame.png) ![Watched HP, MP and EXP strip](docs/screenshots/mwatch-watched-strip.png) |
+#### <img src="https://raw.githubusercontent.com/or1n/or1ns-web-shared/main/assets/app-icons/wiki.png" width="28" height="28" alt=""> MSCLASSIC · Hub (Wiki)
 
-Existing screenshots: [Wiki](docs/screenshots/wiki-01-items.webp), [Sin Builder](msclassic/apps/sin-builder/docs/screenshots/01-hero.webp), [Scroll Lab](msclassic/apps/scroll-lab/docs/screenshots/01-hero.webp), [Market](msclassic/apps/market/docs/screenshots/01-hero.webp), [NX Portfolio](msclassic/apps/nx-portfolio/docs/screenshots/01-hero.webp) (webp, to be replaced by the dark transparent PNG set).
+Database, API and the Wiki: every item, buff, cash entry and skill, prices and sales, data health, algorithms, Maple Watch.
+
+[Open repo →](https://github.com/or1n/or1ns-web-msclassic-hub)
+
+#### <img src="https://raw.githubusercontent.com/or1n/or1ns-web-shared/main/assets/app-icons/claw.png" width="28" height="28" alt=""> MSCLASSIC · Sin Builder
+
+Plans the cheapest gear for an assassin's damage target.
+
+[Open repo →](https://github.com/or1n/or1ns-web-msclassic-sin-builder)
+
+#### <img src="https://raw.githubusercontent.com/or1n/or1ns-web-shared/main/assets/app-icons/scroll.png" width="28" height="28" alt=""> MSCLASSIC · Scroll Lab
+
+Buy, scroll and resell maths.
+
+[Open repo →](https://github.com/or1n/or1ns-web-msclassic-scroll-lab)
+
+#### <img src="https://raw.githubusercontent.com/or1n/or1ns-web-shared/main/assets/app-icons/compass.png" width="28" height="28" alt=""> MSCLASSIC · Market
+
+Reads the player market: inflation, timing, history.
+
+[Open repo →](https://github.com/or1n/or1ns-web-msclassic-market)
+
+#### <img src="https://raw.githubusercontent.com/or1n/or1ns-web-shared/main/assets/app-icons/nx.png" width="28" height="28" alt=""> MSCLASSIC · NX Portfolio
+
+Cash items in meso and money.
+
+[Open repo →](https://github.com/or1n/or1ns-web-msclassic-nx-portfolio)
+
+#### <img src="https://raw.githubusercontent.com/or1n/or1ns-web-shared/main/assets/app-icons/market.png" width="28" height="28" alt=""> MSCLASSIC · Chrome extension
+
+Chrome extension that reads public market pages into the hub.
+
+[Open repo →](https://github.com/or1n/or1ns-web-msclassic-market-chromium-extension)
+
+#### <img src="https://raw.githubusercontent.com/or1n/or1ns-web-shared/main/assets/app-icons/buff.png" width="28" height="28" alt=""> MSCLASSIC · Tray
+
+Windows tray that starts and stops the servers.
+
+[Open repo →](https://github.com/or1n/or1ns-web-msclassic-tray)
+
+#### <img src="https://raw.githubusercontent.com/or1n/or1ns-web-shared/main/assets/app-icons/potion.png" width="28" height="28" alt=""> MSCLASSIC · Potion Market (archived)
+
+Potion prices per HP and MP, discontinued December 2026.
+
+[Open repo →](https://github.com/or1n/or1ns-web-msclassic-potion-market)
+
+#### <img src="https://raw.githubusercontent.com/or1n/or1ns-web-shared/main/assets/app-icons/haste.png" width="28" height="28" alt=""> MSCLASSIC · MWatch
+
+Windows companion of Maple Watch: overlay, start key, recording. It lives in this repo (`msclassic/apps/buff-watch`).
+
+<img src="docs/screenshots/mwatch-overlay-ingame.png" width="720" alt="MWatch overlay in front of the game">
+
 
 ## Personal: everyday tools
 
 Port 8780. Flat non-pixel theme with its own loading screen. Each app has its own JSON files in the user data folder.
 
-| App | What it does | Screenshot |
-| --- | --- | --- |
-| [Planner](https://github.com/or1n/or1ns-web-personal-planner) | Lists, a day plan and a week plan | `docs/screenshots/01-hero.png` (planned) |
-| [Resume Builder](https://github.com/or1n/or1ns-web-personal-resume) | CV builder with A4 layout and ATS-readable output | `docs/screenshots/01-hero.png` (planned) |
-| [Invoices](https://github.com/or1n/or1ns-web-personal-invoices) | Invoices and quotes with a live A4 preview and PDF | `docs/screenshots/01-hero.png` (planned) |
-| [Expense Splitter](https://github.com/or1n/or1ns-web-personal-splitter) | Splits trip and event costs fairly, in any currency | `docs/screenshots/01-hero.png` (planned) |
-| [App Inventory](https://github.com/or1n/or1ns-web-personal-app-inventory) | Inventory of the programs on a PC, with a reviewable clean-up script | `docs/screenshots/01-hero.png` (planned) |
-| [Tray](https://github.com/or1n/or1ns-web-personal-tray) | Windows tray and one local server for the apps | `docs/screenshots/01-menu.png` (planned) |
+#### 🗓 PERSONAL · Planner
+
+Lists, a day plan and a week plan.
+
+[Open repo →](https://github.com/or1n/or1ns-web-personal-planner)
+
+#### 📄 PERSONAL · Resume Builder
+
+CV builder with A4 layout and ATS-readable output.
+
+[Open repo →](https://github.com/or1n/or1ns-web-personal-resume)
+
+#### 🧾 PERSONAL · Invoices
+
+Invoices and quotes with a live A4 preview and PDF.
+
+[Open repo →](https://github.com/or1n/or1ns-web-personal-invoices)
+
+#### ➗ PERSONAL · Expense Splitter
+
+Splits trip and event costs fairly, in any currency.
+
+[Open repo →](https://github.com/or1n/or1ns-web-personal-splitter)
+
+#### 🗂 PERSONAL · App Inventory
+
+Inventory of the programs on a PC, with a reviewable clean-up script.
+
+[Open repo →](https://github.com/or1n/or1ns-web-personal-app-inventory)
+
+#### <img src="https://raw.githubusercontent.com/or1n/or1ns-web-shared/main/assets/app-icons/buff.png" width="28" height="28" alt=""> PERSONAL · Tray
+
+Windows tray and one local server for the apps.
+
+[Open repo →](https://github.com/or1n/or1ns-web-personal-tray)
 
 ## Monoframe: studio site
 
 Port 8790. Flat non-pixel theme with a loading screen.
 
-| App | What it does | Screenshot |
-| --- | --- | --- |
-| [Monoframe site](https://github.com/or1n/or1ns-web-monoframe) | Bilingual business card for a design and photography studio | `docs/screenshots/01-hero.png` (planned) |
+#### 🖼 MONOFRAME · Monoframe site
+
+Bilingual business card for a design and photography studio.
+
+[Open repo →](https://github.com/or1n/or1ns-web-monoframe)
 
 Hub repos [or1ns-web-personal-hub](https://github.com/or1n/or1ns-web-personal-hub) and [or1ns-web-monoframe-hub](https://github.com/or1n/or1ns-web-monoframe-hub) hold the saved data of those suites. The shared base is [Shared UI/UX library](https://github.com/or1n/or1ns-web-shared).
 
