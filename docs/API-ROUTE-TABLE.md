@@ -7,6 +7,7 @@ Routes not listed here are still plain `if` checks in the servers (see `docs/API
 |---|---|---|---|
 | GET | `/__health` | Is this suite up (ok, pid, uptime). | - |
 | POST | `/api/availability` | Your correction for one item: { id, available: true | false | null } (null returns it to the rule). | 2048 bytes |
+| GET | `/api/buffs/catalog` | Every timed buff (skill id, name, job, durations, picture) and the frame and shade pictures Maple Watch and MWatch recognise from. | - |
 | GET | `/api/categories` | Item categories with item counts and the last scan time. | - |
 | GET | `/api/crate-items` | The hub item ids of one crate (?crate=holiday-12-16, the NX catalog crate id), for scanning a crate the sites do not filter by yet. | - |
 | POST | `/api/ext/allow` | Let a revoked extension device enrol again { device } (needs the local write token when sent without an Origin). | 1024 bytes |
@@ -27,8 +28,15 @@ Routes not listed here are still plain `if` checks in the servers (see `docs/API
 | GET | `/api/log` | The newest log lines (n, level, src, q). | - |
 | POST | `/api/log` | Page errors and notes from the browser go to the server log (cut to plain fields). | 262144 bytes |
 | GET | `/api/need` | What the hub still needs from one site: ?site=cozy.markets|meso.watch|meowdb.com|kerning.gg|g2g|classicrank|nexon, optional &since=<stamp> (answers { same: true } when nothing changed), &ds=<dataset>&after=<item id> to page, &hours=1..168 (price freshness; static datasets only: market datasets are never listed fresh), &marks=1&ds=prices|sales|listings|snapshots|history|meso|megaphone for per-item watermarks [item id, newest time, newest signature]. Short arrays, at most 2000 per dataset, ETag and 304. | - |
+| GET | `/api/overlay` | The saved overlay design. | - |
+| POST | `/api/overlay` | Save the overlay design: { design: {...} }; MWatch uses it at once. | 262144 bytes |
 | GET | `/api/prices` | Usual and lowest price for up to 500 item ids (?ids=1,2,3). | - |
+| GET | `/api/rules` | The saved alert rules. | - |
+| POST | `/api/rules` | Save the alert rules: { rules: [...] }. | 2097152 bytes |
 | POST | `/api/shutdown` | Stop the hub (needs the local write token when sent without an Origin). | 1024 bytes |
+| GET | `/api/skill-build` | One character's skills: ?job= and ?level= give the job line, SP per job, max levels and buff lengths. | - |
+| GET | `/api/skills` | The full skill catalog of the Classic world (3rd and 4th job are parked until the game has them). | - |
+| POST | `/api/skills` | File the skill catalog from meowdb: { skills: [...] } (up to 2000). | 2097152 bytes |
 | GET | `/api/sources` | The data sources the hub knows. | - |
 | GET | `/api/unavailable` | Unavailable items with the reason, per category and sub-category (?category=, ?sub=, ?q=, ?only=hidden|unverified, ?limit=, ?cursor=); the summary counts every category. | - |
 | GET | `/api/version` | Name, start time, pid and Node version of the hub. | - |
