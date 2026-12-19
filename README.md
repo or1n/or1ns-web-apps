@@ -20,14 +20,14 @@ Port 8770. Pixel-art style (only these apps, MWatch and the extension use it). G
 
 | App | What it does | Screenshot |
 | --- | --- | --- |
-| Hub (Wiki) (public after history clean-up) | Database, API and the Wiki: every item, buff, cash entry and skill, prices and sales, data health, algorithms, Maple Watch | `docs/screenshots/01-items.png` (planned) |
+| [Hub (Wiki)](https://github.com/or1n/or1ns-web-msclassic-hub) | Database, API and the Wiki: every item, buff, cash entry and skill, prices and sales, data health, algorithms, Maple Watch | `docs/screenshots/01-items.png` (planned) |
 | [Sin Builder](https://github.com/or1n/or1ns-web-msclassic-sin-builder) | Plans the cheapest gear for an assassin's damage target | `docs/screenshots/01-hero.png` (planned) |
 | [Scroll Lab](https://github.com/or1n/or1ns-web-msclassic-scroll-lab) | Buy, scroll and resell maths | `docs/screenshots/01-hero.png` (planned) |
 | [Market](https://github.com/or1n/or1ns-web-msclassic-market) | Reads the player market: inflation, timing, history | `docs/screenshots/01-hero.png` (planned) |
-| NX Portfolio (public after history clean-up) | Cash items in meso and money | `docs/screenshots/01-hero.png` (planned) |
+| [NX Portfolio](https://github.com/or1n/or1ns-web-msclassic-nx-portfolio) | Cash items in meso and money | `docs/screenshots/01-hero.png` (planned) |
 | [Chrome extension](https://github.com/or1n/or1ns-web-msclassic-market-chromium-extension) | Chrome extension that reads public market pages into the hub | `docs/screenshots/01-panel.png` (planned) |
 | [Tray](https://github.com/or1n/or1ns-web-msclassic-tray) | Windows tray that starts and stops the servers | ![Tray menu](msclassic/apps/tray/docs/screenshots/01-menu.png) |
-| Potion Market (archived, or1ns-web-msclassic-potion-market public after history clean-up) | Potion prices per HP and MP, discontinued December 2026 | not planned |
+| Potion Market (archived, [or1ns-web-msclassic-potion-market](https://github.com/or1n/or1ns-web-msclassic-potion-market)) | Potion prices per HP and MP, discontinued December 2026 | not planned |
 | MWatch (in this repo, `msclassic/apps/buff-watch`) | Windows companion of Maple Watch: overlay, start key, recording | ![MWatch](docs/screenshots/mwatch-01.png) ![MWatch overlay in game](docs/screenshots/mwatch-overlay-ingame.png) ![Watched HP, MP and EXP strip](docs/screenshots/mwatch-watched-strip.png) |
 
 Existing screenshots: [Wiki](docs/screenshots/wiki-01-items.webp), [Sin Builder](msclassic/apps/sin-builder/docs/screenshots/01-hero.webp), [Scroll Lab](msclassic/apps/scroll-lab/docs/screenshots/01-hero.webp), [Market](msclassic/apps/market/docs/screenshots/01-hero.webp), [NX Portfolio](msclassic/apps/nx-portfolio/docs/screenshots/01-hero.webp) (webp, to be replaced by the dark transparent PNG set).
@@ -39,7 +39,7 @@ Port 8780. Flat non-pixel theme with its own loading screen. Each app has its ow
 | App | What it does | Screenshot |
 | --- | --- | --- |
 | [Planner](https://github.com/or1n/or1ns-web-personal-planner) | Lists, a day plan and a week plan | `docs/screenshots/01-hero.png` (planned) |
-| Resume Builder (public after history clean-up) | CV builder with A4 layout and ATS-readable output | `docs/screenshots/01-hero.png` (planned) |
+| [Resume Builder](https://github.com/or1n/or1ns-web-personal-resume) | CV builder with A4 layout and ATS-readable output | `docs/screenshots/01-hero.png` (planned) |
 | [Invoices](https://github.com/or1n/or1ns-web-personal-invoices) | Invoices and quotes with a live A4 preview and PDF | `docs/screenshots/01-hero.png` (planned) |
 | [Expense Splitter](https://github.com/or1n/or1ns-web-personal-splitter) | Splits trip and event costs fairly, in any currency | `docs/screenshots/01-hero.png` (planned) |
 | [App Inventory](https://github.com/or1n/or1ns-web-personal-app-inventory) | Inventory of the programs on a PC, with a reviewable clean-up script | `docs/screenshots/01-hero.png` (planned) |
@@ -53,7 +53,7 @@ Port 8790. Flat non-pixel theme with a loading screen.
 | --- | --- | --- |
 | [Monoframe site](https://github.com/or1n/or1ns-web-monoframe) | Bilingual business card for a design and photography studio | `docs/screenshots/01-hero.png` (planned) |
 
-Data repos or1ns-web-personal-hub and or1ns-web-monoframe-hub hold the saved data of those suites (public after history clean-up). The shared base is Shared UI/UX library (public after history clean-up).
+Hub repos [or1ns-web-personal-hub](https://github.com/or1n/or1ns-web-personal-hub) and [or1ns-web-monoframe-hub](https://github.com/or1n/or1ns-web-monoframe-hub) hold the saved data of those suites. The shared base is [Shared UI/UX library](https://github.com/or1n/or1ns-web-shared).
 
 ## How it works
 
