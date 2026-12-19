@@ -9,7 +9,17 @@ Routes not listed here are still plain `if` checks in the servers (see `docs/API
 | POST | `/api/availability` | Your correction for one item: { id, available: true | false | null } (null returns it to the rule). | 2048 bytes |
 | GET | `/api/buffs` | Read /api/buffs | - |
 | GET | `/api/buffs/catalog` | Every timed buff (skill id, name, job, durations, picture) and the frame and shade pictures Maple Watch and MWatch recognise from. | - |
+| POST | `/api/buffwatch/arm` | Start key: the page arms a key; MWatch (which only reads whether that key is down) reports a press; the page picks it up. | 16777216 bytes |
+| POST | `/api/buffwatch/command` | Write /api/buffwatch/command | 16777216 bytes |
+| GET | `/api/buffwatch/file` | Read /api/buffwatch/file | - |
+| POST | `/api/buffwatch/frame` | Write /api/buffwatch/frame | 16777216 bytes |
+| GET | `/api/buffwatch/frames` | Read /api/buffwatch/frames | - |
+| POST | `/api/buffwatch/note` | Write /api/buffwatch/note | 16777216 bytes |
+| POST | `/api/buffwatch/open` | Write /api/buffwatch/open | 16777216 bytes |
+| POST | `/api/buffwatch/press` | Write /api/buffwatch/press | 16777216 bytes |
 | POST | `/api/buffwatch/sendkey` | Key send request (W3): the page asks, MWatch decides. Off by default in MWatch; this route only checks the key name and the rate. | 16777216 bytes |
+| GET | `/api/buffwatch/sessions` | Read /api/buffwatch/sessions | - |
+| POST | `/api/buffwatch/state` | Write /api/buffwatch/state | 16777216 bytes |
 | GET | `/api/cash-insights` | Cash Shop insights: worn (ClassicRank), totals listed and sold, volume, NX rate, crates, prediction and buy/hold/sell per item. | - |
 | GET | `/api/categories` | Item categories with item counts and the last scan time. | - |
 | GET | `/api/coverage` | Read /api/coverage | - |
