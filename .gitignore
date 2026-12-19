@@ -37,3 +37,6 @@ secrets.json
 
 # Archived outdated items (moved, not deleted)
 /archive/
+
+# Full mirror backups taken before history rewrites
+/data/backups/
