@@ -60,3 +60,11 @@ Be honest about what this is: software-injected input is visible to the game (Wi
 ```
 
 Installs to `%LOCALAPPDATA%\Programs\MWatch` with a Start menu shortcut, and starts it. Needs the .NET 10 SDK to build.
+
+## Tray menu
+
+Right-click the tray icon. The menu opens at the pointer and has five entries: show the window, open the Maple Watch page in the browser, send a test alert, open the recordings folder and report a bug. Exit closes the program.
+
+**Stack.** Front end: WinUI 3 with H.NotifyIcon for the tray. Back end: the local hub on port 8770, which serves the Maple Watch page.
+
+<img src="../../../../docs/screenshots/mwatch-tray-menu.png" width="327" alt="MWatch tray menu with Show MWatch, Open Maple Watch page, Test alert, Open recordings, Report bug and Exit">

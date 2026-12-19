@@ -48,6 +48,7 @@ One shared design and code base and three suites of local web apps. Each suite i
 <td valign="top">
 
 🖼 <b><a href="https://github.com/or1n/or1ns-web-monoframe">Monoframe site</a></b><br>Bilingual business card for a design and photography studio<br><br>
+<img src="https://raw.githubusercontent.com/or1n/or1ns-web-shared/main/assets/app-icons/buff.png" width="20" height="20" alt=""> <b><a href="https://github.com/or1n/or1ns-web-monoframe#tray">Tray</a></b><br>Windows tray for the site on 8790 (same shared program)<br><br>
 🗄 <b><a href="https://github.com/or1n/or1ns-web-monoframe-hub">Hub</a></b><br>Saved data of this suite<br><br>
 
 </td>
@@ -76,6 +77,7 @@ One Wiki page that merged the vitals overlay and the buff watch: it reads buff i
 | MWatch | Overlay, start key, recording and status for Maple Watch | Listens to the hub's event stream, draws click-through alerts, gets your key through Raw Input | C# on .NET 10, WinUI 3, MVVM, source-generated JSON, `LibraryImport`; `msclassic/apps/buff-watch` |
 | MSClassic tray | Starts, stops and watches the MSClassic server | Reads `config.json`, runs `node`, restarts on folder changes | One shared C# tray program (`shared/tray`), WinUI 3 |
 | Personal tray | The same for the Personal suite on 8780 | Same program, other config | Same program |
+| Monoframe tray | The same for Monoframe on 8790 | Same program, other config | Same program |
 
 ![Desktop apps](docs/diagrams/desktop-apps.svg)
 
