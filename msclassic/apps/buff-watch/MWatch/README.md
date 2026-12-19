@@ -2,14 +2,30 @@
 
 The Windows companion of **Maple Watch** (the web app that merged Maple Watch and Vitals) (`hub/web/maple-watch.html`). The web app does the watching: it reads the MapleStory window you share, recognises buff icons and learns their countdown. MWatch adds what a browser cannot do:
 
-| | |
-|---|---|
-| Live status | Hub, Maple Watch page, game window and start key, updated instantly |
-| Buffs | The page's buff list with live status and recorded length |
-| Recording | Record the selected buff, stop or cancel, open the recordings folder |
-| Start key | Starts a recording when you press your key in the game |
-| Alerts | Draws the recast alert over the game in the design from the Overlay designer |
-| Tray | Close to tray, start with Windows, one instance |
+<img src="../../../../docs/screenshots/mwatch-01.png" alt="MWatch window" width="520">
+
+## Features
+
+### Live status and buffs
+Hub, Maple Watch page, game window and start key, updated instantly, with the page's buff list, live status and recorded length.
+
+<img src="../../../../docs/screenshots/mwatch-01.png" alt="MWatch status and buffs" width="520">
+
+### Recording and start key
+Record the selected buff, stop or cancel, and open the recordings folder. A start key begins a recording when you press it in the game.
+
+### Alerts over the game
+Draws the recast alert over the game in the design from the Overlay designer.
+
+<img src="../../../../docs/screenshots/mwatch-overlay-ingame.png" alt="Alert drawn over the game" width="520">
+
+### The watched strip
+The buffs MWatch is watching, as one strip.
+
+<img src="../../../../docs/screenshots/mwatch-watched-strip.png" alt="Watched strip" width="520">
+
+### Tray
+Close to tray, start with Windows, one instance.
 
 Every overlay (alert, HP / MP / EXP) draws its pictures through `Services/SharpScale.cs`: whole-number factors use nearest-neighbour, any other factor (133 %, 351 %) is enlarged to the next whole step first and then brought to the exact size, so every game pixel stays a clean block.
 
