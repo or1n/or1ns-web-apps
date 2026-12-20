@@ -8,10 +8,11 @@ import { spawn } from "node:child_process";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { freePorts } from "./lib/free-port.mjs";
 
 const ROOT = resolve(fileURLToPath(new URL("..", import.meta.url)));
 const EXT = join(ROOT, "msclassic", "apps", "chrome-extensions", "msclassic-market");
-const PORT = Number(process.env.E2E_EXT_PORT) || 18791;
+const PORT = Number(process.env.E2E_EXT_PORT) || (await freePorts(1))[0];
 const browser = [process.env.E2E_BROWSER, "C:/Program Files/Google/Chrome/Application/chrome.exe", "C:/Program Files/Google/Chrome Beta/Application/chrome.exe", "C:/Program Files/Google/Chrome Dev/Application/chrome.exe", "C:/Program Files (x86)/Google/Chrome/Application/chrome.exe"].find((p) => p && existsSync(p));
 if (!browser) { console.log("e2e-extension: no Chrome found (set E2E_BROWSER)"); process.exit(2); }
 

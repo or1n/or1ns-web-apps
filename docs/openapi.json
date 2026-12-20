@@ -1064,6 +1064,75 @@
         }
       }
     },
+    "/api/site/item-charts": {
+      "post": {
+        "summary": "Inert capture of the chart on a cozy.markets item page, read from the chart library's data (no picture): { item, charts: [{ lib: chartjs|highcharts|echarts|apexcharts|plotly|svg, title?, series: [{ name, points: [[x, y], ...] }] }] } (at most 12 charts, 12 series, 1500 points each). The same points again are kept, not stored twice.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-max-body-bytes": 524288,
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad request (problem+json)"
+          },
+          "413": {
+            "description": "Body too large"
+          }
+        }
+      }
+    },
+    "/api/site/charts/plan": {
+      "get": {
+        "summary": "The items the extension job \"chart-data\" reads next (no chart stored in the last 7 days): { ids }, at most 200 (?limit=).",
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad request (problem+json)"
+          },
+          "413": {
+            "description": "Body too large"
+          }
+        }
+      }
+    },
+    "/api/site/item/{id}(\\d+)/charts": {
+      "get": {
+        "summary": "The chart series the hub holds for one item: { item, charts: [{ key, lib, title, captured_at, series: [{ name, n, points }] }] }.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad request (problem+json)"
+          },
+          "413": {
+            "description": "Body too large"
+          }
+        }
+      }
+    },
     "/api/site/deals": {
       "post": {
         "summary": "Inert capture of the deals page (no seller): { rows: [{ item, price, usual, pct_below, channel, room, tags }] } (at most 200).",

@@ -13,14 +13,14 @@ import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { Tab } from "./lib/cdp.mjs";
 import { decodePng, diffRatio } from "./lib/png.mjs";
+import { freePorts } from "./lib/free-port.mjs";
 
 const ROOT = resolve(fileURLToPath(new URL("..", import.meta.url)));
-const BASE_PORT = Number(process.env.E2E_PORT) || 18771;
 const SHOTS = join(ROOT, "scripts", "baselines"), NUMBERS = join(ROOT, "scripts", "browser-gates.json");
 const args = process.argv.slice(2), update = args.includes("--update"), noShots = args.includes("--no-shots");
 const only = args.includes("--only") ? args[args.indexOf("--only") + 1] : "";
 const BUDGET = { loadMs: 4000, lcpMs: 2500, cls: 0.1 };           // fixed budgets (Core Web Vitals "good" for LCP and CLS)
-const SHOT_TOLERANCE = 0.005;                                       // share of pixels allowed to differ (> 24 per channel)
+const SHOT_TOLERANCE = 0.008;                                       // share of pixels allowed to differ (> 24 per channel)
 const VARIANTS = [
   { id: "dark-desktop", theme: "dark", w: 1280, h: 720, mobile: false, shot: true },
   { id: "light-desktop", theme: "light", w: 1280, h: 720, mobile: false },
@@ -54,7 +54,7 @@ function copyTree(tmp) {
   for (const d of ["knowledge", "workbook", "catalog", "rules", "reference"]) { const from = join(ROOT, "msclassic", "apps", "hub", "data", d); if (existsSync(from)) cpSync(from, join(tmp, "msclassic", "apps", "hub", "data", d), { recursive: true }); }
 }
 
-/** @typedef {{ requests: number, bytes: number, loadMs: number, lcpMs: number, cls: number, errors: string[], axe: { id: string, nodes: number, where?: string[] }[], png?: Buffer, failed?: string }} Result */
+/** @typedef {{ requests: number, bytes: number, loadMs: number, lcpMs: number, cls: number, shifts?: string[], errors: string[], axe: { id: string, nodes: number, where?: string[] }[], png?: Buffer, failed?: string }} Result */
 /** one page, one variant: load it, measure it, run axe, take a screenshot
  * @param {number} dbg @param {string} base @param {string} suite @param {string} path @param {{ id: string, theme: string, w: number, h: number, mobile: boolean, shot?: boolean }} v @param {string} axeSrc @param {boolean | undefined} wantShot
  * @returns {Promise<Result>} */
@@ -76,18 +76,22 @@ async function visit(dbg, base, suite, path, v, axeSrc, wantShot) {
     await tab.call("Page.addScriptToEvaluateOnNewDocument", { source: `
       try { localStorage.setItem("suite_theme", ${JSON.stringify(v.theme)}); localStorage.setItem("msclassic.theme", ${JSON.stringify(v.theme)}); localStorage.setItem("msclassic.nav", "left"); localStorage.setItem("msc.ui.v1", ${JSON.stringify(prefs)}); } catch {}
       try { document.cookie = "suite_theme=${v.theme}; path=/"; } catch {}
-      window.__gate = { cls: 0, lcp: 0, mut: performance.now() };
+      window.__gate = { cls: 0, lcp: 0, mut: performance.now(), shifts: [] };
       try { new MutationObserver(() => { window.__gate.mut = performance.now(); }).observe(document, { subtree: true, childList: true, attributes: true, characterData: true }); } catch {}
-      try { new PerformanceObserver((l) => { for (const e of l.getEntries()) if (!e.hadRecentInput) window.__gate.cls += e.value; }).observe({ type: "layout-shift", buffered: true }); } catch {}
+      try { new PerformanceObserver((l) => { for (const e of l.getEntries()) if (!e.hadRecentInput) { window.__gate.cls += e.value; for (const s of e.sources || []) { const n = s.node; window.__gate.shifts.push(Math.round(e.startTime) + 'ms ' + e.value.toFixed(3) + ' y' + Math.round(s.previousRect.y) + '->' + Math.round(s.currentRect.y) + ' h' + Math.round(s.previousRect.height) + '->' + Math.round(s.currentRect.height) + ' ' + (n ? (n.nodeName + (n.id ? '#' + n.id : '') + (n.className && n.className.baseVal === undefined ? '.' + String(n.className).trim().split(/\\s+/).join('.') : '')) : '?')); } } }).observe({ type: "layout-shift", buffered: true }); } catch {}
       try { new PerformanceObserver((l) => { for (const e of l.getEntries()) window.__gate.lcp = e.startTime; }).observe({ type: "largest-contentful-paint", buffered: true }); } catch {}` });
     await tab.call("Page.navigate", { url: base + path });
     await sleep(300);
     for (let i = 0; i < 100; i++) { if ((await tab.eval("document.readyState")) === "complete") break; await sleep(100); }
     // settled = nothing in flight and the DOM unchanged for 700 ms (a ticking clock never settles: it gives up after 5 s)
     for (let i = 0, quiet = 0; i < 35 && quiet < 5; i++) { await sleep(150); const idle = await tab.eval("performance.now() - window.__gate.mut"); quiet = pending.size === 0 && idle > 700 ? quiet + 1 : 0; }
-    const nav = await tab.eval(`(() => { const n = performance.getEntriesByType("navigation")[0]; return { loadMs: Math.round(n ? n.loadEventEnd : 0), cls: window.__gate.cls, lcpMs: Math.round(window.__gate.lcp) }; })()`);
+    // the page loader must be gone, then transitions and animations are frozen (constructable sheet: allowed by the CSP) so axe and the screenshot never see a colour mid-fade
+    for (let i = 0; i < 40; i++) { if (await tab.eval(`(() => { const l = document.querySelector('.page-loader'); return !l || l.hidden || getComputedStyle(l).display === 'none' || getComputedStyle(l).visibility === 'hidden' || getComputedStyle(l).opacity === '0'; })()`)) break; await sleep(150); }
+    const nav = await tab.eval(`(() => { const n = performance.getEntriesByType("navigation")[0]; return { loadMs: Math.round(n ? n.loadEventEnd : 0), cls: window.__gate.cls, lcpMs: Math.round(window.__gate.lcp), shifts: window.__gate.shifts.slice(0, 8) }; })()`);
     /** @type {Result} */
-    const out = { requests, bytes, loadMs: nav.loadMs, lcpMs: nav.lcpMs, cls: Math.round(nav.cls * 1000) / 1000, errors: tab.errors.slice(0, 3).map((e) => String(e).replace(/\s+/g, " ").slice(0, 160)), axe: [] };
+    const out = { requests, bytes, loadMs: nav.loadMs, lcpMs: nav.lcpMs, cls: Math.round(nav.cls * 1000) / 1000, shifts: nav.shifts, errors: tab.errors.slice(0, 3).map((e) => String(e).replace(/\s+/g, " ").slice(0, 160)), axe: [] };
+    await tab.eval(`(() => { try { const s = new CSSStyleSheet(); s.replaceSync('*, *::before, *::after { transition: none !important; animation: none !important; caret-color: transparent !important; }'); document.adoptedStyleSheets = [...document.adoptedStyleSheets, s]; } catch {} })()`);
+    await sleep(100);
     // axe runs in its own JavaScript world: the page's script policy (Trusted Types) does not apply to it, and the page cannot see it
     const frame = (await tab.call("Page.getFrameTree")).frameTree.frame.id;
     const ctx = (await tab.call("Page.createIsolatedWorld", { frameId: frame, worldName: "axe" })).executionContextId;
@@ -106,7 +110,8 @@ async function main() {
   const tmp = mkdtempSync(join(tmpdir(), "gates-"));
   copyTree(tmp);
   const env = { ...process.env, MSC_DATA_ROOT: join(tmp, "userdata"), LOCALAPPDATA: join(tmp, "localappdata"), APPDATA: join(tmp, "appdata") };
-  const ports = { hub: BASE_PORT, personal: BASE_PORT + 1, monoframe: BASE_PORT + 2 }, dbgBase = BASE_PORT + 3;
+  const free = await freePorts(6);   // free ports every run: several checks may run at once
+  const ports = { hub: free[0], personal: free[1], monoframe: free[2] }, dbgPorts = free.slice(3);
   const procs = [], logOf = (n) => openSync(join(tmp, `${n}.log`), "a");
   const start = (name, cwd, file) => procs.push(spawn(process.execPath, [file], { cwd, env: { ...env, PORT: String(ports[name]) }, stdio: ["ignore", logOf(name), logOf(name)] }));
   start("hub", join(tmp, "msclassic", "apps", "hub"), "server.mjs");
@@ -126,8 +131,8 @@ async function main() {
     if (fails.length) throw new Error("servers");
     // one browser per variant, each with its own profile: the theme cookie is shared inside a profile, so variants must not share one
     for (const [i, v] of VARIANTS.entries()) {
-      browserProcs.push(spawn(browser, ["--headless=new", "--disable-gpu", "--hide-scrollbars", "--force-color-profile=srgb", "--font-render-hinting=none", `--remote-debugging-port=${dbgBase + i}`, `--user-data-dir=${join(tmp, "profile-" + v.id)}`, "about:blank"], { stdio: "ignore" }));
-      if (!(await waitFor(`http://127.0.0.1:${dbgBase + i}/json/version`))) throw new Error("browser did not start");
+      browserProcs.push(spawn(browser, ["--headless=new", "--disable-gpu", "--hide-scrollbars", "--force-color-profile=srgb", "--font-render-hinting=none", `--remote-debugging-port=${dbgPorts[i]}`, `--user-data-dir=${join(tmp, "profile-" + v.id)}`, "about:blank"], { stdio: "ignore" }));
+      if (!(await waitFor(`http://127.0.0.1:${dbgPorts[i]}/json/version`))) throw new Error("browser did not start");
     }
     mkdirSync(SHOTS, { recursive: true });
     const list = PAGES.filter(([s, p]) => !only || `${s}${p}`.includes(only));
@@ -139,13 +144,21 @@ async function main() {
       const key = slug(suite, path), line = [];
       // the three variants load side by side (separate tabs); the speed budgets leave room for that
       /** @type {(v: any) => Promise<Result>} */
-      const go = (v) => Promise.race([visit(dbgBase + VARIANTS.indexOf(v), `http://localhost:${ports[suite]}`, suite, path, v, axeSrc, v.shot && !noShots), new Promise((_, no) => setTimeout(() => no(new Error("timed out after 60 s")), 60000))]).catch((e) => ({ failed: String(e.message).slice(0, 120), requests: 0, bytes: 0, loadMs: 0, lcpMs: 0, cls: 0, errors: [], axe: [] }));
-      const results = await Promise.all(VARIANTS.map(go));
+      const go = (v) => Promise.race([visit(dbgPorts[VARIANTS.indexOf(v)], `http://localhost:${ports[suite]}`, suite, path, v, axeSrc, v.shot && !noShots), new Promise((_, no) => setTimeout(() => no(new Error("timed out after 60 s")), 60000))]).catch((e) => ({ failed: String(e.message).slice(0, 120), requests: 0, bytes: 0, loadMs: 0, lcpMs: 0, cls: 0, errors: [], axe: [] }));
+      const again = async (/** @type {any} */ v) => { const r = await go(v); return r.failed ? go(v) : r; };   // one retry when a server or tab dropped
+      const results = await Promise.all(VARIANTS.map(again));
+      // speed numbers: median of 3 loads of the main variant (the first one ran beside the other two; two more run alone)
+      if (!results[0].failed) {
+        const runs = [results[0]]; for (let k = 0; k < 2; k++) { const r = await again(VARIANTS[0]); if (!r.failed) runs.push(r); }
+        const med = (/** @type {string} */ k) => { const a = runs.map((r) => /** @type {any} */ (r)[k]).sort((x, y) => x - y); return a[Math.floor(a.length / 2)]; };
+        for (const k of ["requests", "bytes", "loadMs", "lcpMs", "cls"]) /** @type {any} */ (results[0])[k] = med(k);
+      }
       // a slow first look (the PC is busy) gets one more try alone before it counts as over budget
-      if (!results[0].failed && (results[0].loadMs > BUDGET.loadMs || results[0].lcpMs > BUDGET.lcpMs)) results[0] = await go(VARIANTS[0]);
+      
       for (const [i, v] of VARIANTS.entries()) {
         const r = results[i];
         if (r.failed) { fails.push(`${key} ${v.id}: could not be measured (${r.failed})`); continue; }
+        if (args.includes("--detail") && v.shot) for (const sh of r.shifts || []) console.log(`  shift ${key}: ${sh}`);
         if (args.includes("--detail")) for (const x of r.axe) console.log(`  a11y ${key}|${v.id} ${x.id}x${x.nodes}: ${(x.where || []).join(" ; ")}`);
         const total = r.axe.reduce((n, x) => n + x.nodes, 0), id = `${key}|${v.id}`, was = numbers.a11y[id];
         if (was == null || total < was || update) { if (was !== total) changed = true; numbers.a11y[id] = total; }

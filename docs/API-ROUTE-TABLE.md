@@ -130,11 +130,14 @@ Routes not listed here are still plain `if` checks in the servers (see `docs/API
 | GET | `/api/scroll-prices` | Scroll prices. | - |
 | GET | `/api/scroll-usage` | Scroll usage (cached 60 s). | - |
 | POST | `/api/shutdown` | Stop the hub (needs the local write token when sent without an Origin). | 1024 bytes |
+| GET | `/api/site/charts/plan` | The items the extension job "chart-data" reads next (no chart stored in the last 7 days): { ids }, at most 200 (?limit=). | - |
 | GET | `/api/site/deals` | The newest stored deals, newest first (at most 200; ?limit=), no seller. | - |
 | POST | `/api/site/deals` | Inert capture of the deals page (no seller): { rows: [{ item, price, usual, pct_below, channel, room, tags }] } (at most 200). | 131072 bytes |
+| POST | `/api/site/item-charts` | Inert capture of the chart on a cozy.markets item page, read from the chart library's data (no picture): { item, charts: [{ lib: chartjs|highcharts|echarts|apexcharts|plotly|svg, title?, series: [{ name, points: [[x, y], ...] }] }] } (at most 12 charts, 12 series, 1500 points each). The same points again are kept, not stored twice. | 524288 bytes |
 | POST | `/api/site/item-history` | Inert capture of an item's daily market numbers: { item, days: [{ day, sales, volume, listings, low, listed_median, sold_median, usual }] } (at most 400 days). | 262144 bytes |
 | POST | `/api/site/item-sources` | Inert capture of where an item comes from (cozy.markets item page): { item, sources: [{ kind: monster|crate|npc|shop|quest|other, ref, name, level?, maps?: [{ name, region }], score? }] } (at most 200). | 65536 bytes |
 | GET | `/api/site/item/:id(\d+)` | What the hub holds from the cozy.markets item page for one item: { item, sources, history, stock } (at most 200 sources, 400 days, 50 shop rows). | - |
+| GET | `/api/site/item/:id(\d+)/charts` | The chart series the hub holds for one item: { item, charts: [{ key, lib, title, captured_at, series: [{ name, n, points }] }] }. | - |
 | POST | `/api/site/pulse` | The market page's numbers for today: { listings, shops, sales, deals } (stored once per hour). | 2048 bytes |
 | POST | `/api/site/shop` | Inert capture of one shop page's stock (no shop title, owner or key): { channel, room, rows: [{ item, qty, price, fm }] } (at most 300). | 131072 bytes |
 | GET | `/api/skill-build` | One character's skills: ?job= and ?level= give the job line, SP per job, max levels and buff lengths. | - |

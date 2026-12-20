@@ -8,7 +8,7 @@
 //   4. Raw HTML writes (innerHTML and friends) are counted the same way.
 // Output goes to data/logs/check-<time>.log; the screen shows the summary.
 import { execFileSync, spawnSync } from "node:child_process";
-import { readdirSync, statSync, readFileSync, writeFileSync, mkdirSync } from "node:fs";
+import { readdirSync, statSync, readFileSync, writeFileSync, mkdirSync, rmSync } from "node:fs";
 import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -31,6 +31,21 @@ const run = (part) => !only.length || only.includes(part);
 const BASE = join(ROOT, "scripts", "check-baseline.json");
 const base = (() => { try { return JSON.parse(readFileSync(BASE, "utf8")); } catch { return {}; } })();
 mkdirSync(join(ROOT, "data", "logs"), { recursive: true });
+// one check at a time: a lock file with pid and start time (stale after 15 min or when that process is gone); a second run waits
+{
+  const LOCK = join(ROOT, "data", "logs", "check.lock");
+  const alive = (pid) => { try { process.kill(pid, 0); return true; } catch { return false; } };
+  let said = "";
+  for (;;) {
+    try { writeFileSync(LOCK, JSON.stringify({ pid: process.pid, at: Date.now() }), { flag: "wx" }); break; } catch { /* held */ }
+    let held = null; try { held = JSON.parse(readFileSync(LOCK, "utf8")); } catch { /* being written */ }
+    if (!held || !alive(held.pid) || Date.now() - held.at > 15 * 60e3) { try { if (held) rmSync(LOCK, { force: true }); } catch { /* raced */ } continue; }
+    if (said !== String(held.pid)) { said = String(held.pid); console.log(`waiting for another check (pid ${held.pid})`); }
+    await new Promise((r) => setTimeout(r, 3000));
+  }
+  const drop = () => { try { if (JSON.parse(readFileSync(LOCK, "utf8")).pid === process.pid) rmSync(LOCK, { force: true }); } catch { /* gone */ } };
+  process.on("exit", drop); process.on("SIGINT", () => { drop(); process.exit(130); });
+}
 const LOG = join(ROOT, "data", "logs", `check-${new Date().toISOString().replace(/[:.]/g, "-")}.log`);
 let log = "", failed = false;
 const say = (s) => { console.log(s); log += s + "\n"; };
