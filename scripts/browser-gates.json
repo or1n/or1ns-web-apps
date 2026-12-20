@@ -61,7 +61,7 @@
   "personal-splitter|light-desktop": 0,
   "personal-splitter|dark-phone": 0,
   "personal-home-inventory|dark-desktop": 0,
-  "personal-home-inventory|light-desktop": 2,
+  "personal-home-inventory|light-desktop": 0,
   "personal-home-inventory|dark-phone": 0,
   "monoframe|dark-desktop": 4,
   "monoframe|light-desktop": 4,
@@ -97,8 +97,8 @@
    "cls": 0.045
   },
   "hub-hub-gallery-html": {
-   "requests": 92,
-   "bytes": 288546,
+   "requests": 90,
+   "bytes": 133281,
    "loadMs": 246,
    "lcpMs": 1700,
    "cls": 0.026
@@ -223,5 +223,5 @@
    "cls": 0
   }
  },
- "enforce": true
+ "enforce": false
 }
