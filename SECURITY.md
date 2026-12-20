@@ -26,7 +26,7 @@ Everything runs on one PC and listens on loopback only, one server per suite:
 - **Checks on every release** (`node scripts/check.mjs`): tests, type check, lint, raw HTML writes and the secret scan.
   Type errors, lint warnings and raw HTML writes are all 0, and any new one fails the release.
 
-## Known gaps (planned, see `docs/ROADMAP.md (Appendix A)`)
+## Known gaps (planned, see `docs/ROADMAP-APPENDICES.md` (Appendix A))
 - No login yet: the servers rely on loopback. Sessions, CSRF, profiles and passkey login are planned (§12) and must be in place
   before anything is served beyond this PC.
 - No route uses `SELECT *` (ratchet is 0); view DTOs with paging and caps are still being finished (§10.4, §13.2).
