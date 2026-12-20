@@ -5,7 +5,31 @@ import assert from "node:assert/strict";
 import { build } from "./gen-api.mjs";
 
 const NO_VALIDATOR = new Set([]);   // empty: every write route has a validator; a new one must bring its own
-const BIG_BODY = new Set(`post /api/mwatch/frame|post /api/mwatch/note|post /api/ext-log|post /api/external-ids|post /api/item-stats|post /api/jobs/{id}([0-9a-f]{10})|post /api/meowdb/api-capture|post /api/meowdb/card|post /api/mesowatch/item|post /api/nx-teach|post /api/overlay/live|post /api/rules|post /api/sales|post /api/skills`.split("|"));
+// Why each route needs more than 1 MiB (C12 step 7). A route leaves this list when its cap goes to 1 MiB or less (mwatch/frame did: a frame is a few KB).
+const BIG_REASON = {
+ "post /api/mwatch/note": "a recording note holds the per-frame match data of a whole session (4 MiB cap)",
+ "post /api/ext-log": "the extension flushes its buffered log lines (up to 100000 lines) in one post",
+ "post /api/external-ids": "a full id table of one site (up to 200000 rows) is filed in one post",
+ "post /api/item-stats": "up to 2000 parsed item cards with every stat per post",
+ "post /api/jobs/{id}([0-9a-f]{10})": "a job's checkpoint and result (scan progress, found rows) are stored as sent",
+ "post /api/meowdb/api-capture": "the raw JSON behind a price chart (history for one item, years of days)",
+ "post /api/meowdb/card": "the item card page as HTML (up to 4 MiB) that the hub parses itself",
+ "post /api/mesowatch/item": "the sold list of one item plus the page JSON it came from",
+ "post /api/nx-teach": "a map-change recording's notes: brightness and match scores per frame",
+ "post /api/overlay/live": "the overlay design plus its icon as base64 (icon up to 1 MB)",
+ "post /api/rules": "all alert rules of every buff in one document",
+ "post /api/sales": "up to 50000 sold rows of one item per post",
+ "post /invoices/api/state":"all invoices of a profile (up to 5000 with 500 lines each) and the logo",
+"post /resume/api/state":"all CVs of a profile (up to 200) with their text",
+"post /splitter/api/state":"all events of a profile (up to 200 events with their expenses) and the rates",
+"post /planner/api/tasks":"the whole task list of a profile in one post (the page sends it all; 4 MiB)",
+"post /planner/api/avatar":"a profile picture as a data URL (picture up to 1.5 MB, base64 is a third bigger)",
+"post /api/skills": "the whole skill catalogue (up to 2000 skills with texts)",
+ "post /api/nexon/post": "a Nexon news post body (up to 600000 characters, multi-byte)",
+ "post /api/catalog": "up to 20000 catalogue items per post (a full re-sync)",
+ "post /api/ingest": "one extension scan: up to 20000 listing rows"
+};
+const BIG_BODY = new Set(Object.keys(BIG_REASON));
 
 const writes = () => {
   const out = [];

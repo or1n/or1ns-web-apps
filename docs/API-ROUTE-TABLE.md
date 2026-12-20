@@ -5,6 +5,7 @@ Routes not listed here are still plain `if` checks in the servers (see `docs/API
 
 | Method | Path | What it does | Max body |
 |---|---|---|---|
+| GET | `/__build` | Build token: pages refresh themselves when code changes (this PC only). | - |
 | GET | `/__health` | Is this suite up (ok, pid, uptime). | - |
 | POST | `/api/availability` | Your correction for one item: { id, available: true | false | null } (null returns it to the rule). | 2048 bytes |
 | GET | `/api/buffs` | Read /api/buffs | - |
@@ -12,6 +13,8 @@ Routes not listed here are still plain `if` checks in the servers (see `docs/API
 | GET | `/api/captures` | Bodies the hub refused (data/quarantine), newest first: name, path, error, size. Read only. | - |
 | GET | `/api/captures/:name` | One refused body as cleaned text (scripts, handlers, cookies and tokens removed, at most 100 KB). Show it as text only. | - |
 | GET | `/api/cash-insights` | Cash Shop insights: worn (ClassicRank), totals listed and sold, volume, NX rate, crates, prediction and buy/hold/sell per item. | - |
+| GET | `/api/catalog` | The item catalogue (paged: 5000 default, 20000 at most on this PC, 100 from elsewhere). | - |
+| POST | `/api/catalog` | Merge catalogue items; only items the game files know are kept. | 16777216 bytes |
 | GET | `/api/categories` | Item categories with item counts and the last scan time. | - |
 | GET | `/api/coverage` | Read /api/coverage | - |
 | GET | `/api/coverage-of` | What the hub holds, per kind of item and per source: icons, names, current prices (cozy.markets, meso.watch), listings, sales, long history (meowdb), and when each was last seen. | - |
@@ -21,12 +24,15 @@ Routes not listed here are still plain `if` checks in the servers (see `docs/API
 | GET | `/api/crate-items` | The hub item ids of one crate (?crate=holiday-12-16, the NX catalog crate id), for scanning a crate the sites do not filter by yet. | - |
 | GET | `/api/crates` | Buffs (potions, food, blessings): effect, duration, which buffs share a slot (cannot be used together), where to buy and who drops it, with inactive entries kept (areas or sources that do not exist in | - |
 | GET | `/api/data-gaps` | Read /api/data-gaps | - |
+| GET | `/api/db/latest` | The latest scan per item (paged). | - |
+| GET | `/api/db/summary` | Counts of items by kind. | - |
 | GET | `/api/equip` | Equipment for a slot: items in the database with their stats, price and icon, ready for a picker. | - |
 | POST | `/api/ext-log` | The extension's log lines: { lines: [{ msg, ... }] } (up to 2000), appended to data/logs/extension-<day>.jsonl. | 4194304 bytes |
 | POST | `/api/ext/allow` | Let a revoked extension device enrol again { device } (needs the local write token when sent without an Origin). | 1024 bytes |
 | POST | `/api/ext/revoke` | Revoke an extension device { id }: its token stops working and it cannot enrol again until allowed (needs the local write token when sent without an Origin). | 1024 bytes |
 | POST | `/api/ext/token` | A Chrome-extension device enrols and gets its write token (extension origins only; a revoked device is refused). | 2048 bytes |
 | GET | `/api/ext/tokens` | The enrolled extension devices (name, times, revoked), no secrets; this PC only. | - |
+| GET | `/api/extension/build` | The Chrome extension's build info (version and file fingerprint). | - |
 | GET | `/api/external-ids` | Ids other sites use per source: ?source=, ?q=, ?limit= (up to 5000). | - |
 | POST | `/api/external-ids` | Ids another site uses for our items: { source, rows: [{ id, ... }] } (up to 100000 rows). | 16777216 bytes |
 | POST | `/api/fix-categories` | Read /api/fix-categories | 1024 bytes |
@@ -48,6 +54,7 @@ Routes not listed here are still plain `if` checks in the servers (see `docs/API
 | GET | `/api/icons/missing` | Read /api/icons/missing | - |
 | POST | `/api/icons/resolve` | Fill in the game id and picture of items that have none (from maplestory.io, saved locally). Body: { limit, item_id }. | 65536 bytes |
 | GET | `/api/inflation` | Price over time for several items by name (cozy.markets and meso.watch together): one point a day, the median of the day's sales or snapshots. What the sales and the listings say about the market: sol | - |
+| POST | `/api/ingest` | Save one extension scan (format msclassic-market-v3) under data/cozy-markets/items. | 16777216 bytes |
 | POST | `/api/item-detail` | Base stats, level, stat ranges and the game's item id for one item (from the site's item data). | 262144 bytes |
 | GET | `/api/item-identity/unresolved` | E7d: items the identity layer could not place (state ambiguous or unresolved): { rows: [{ item_id, name, state, reason, candidates }] }, paged (?limit up to 500, ?offset). Read only; the owner decides in item-identity.json. | - |
 | GET | `/api/item-page/:id(\d+)` | D6: one page per item id: { item, game, stats, identity, sources, history, deals, stock }; sources, history and deals are paged ({ total, rows }; ?sources_limit, sources_offset, history_limit, history_offset, deals_limit, deals_offset). No seller or shop names. | - |
@@ -85,18 +92,19 @@ Routes not listed here are still plain `if` checks in the servers (see `docs/API
 | GET | `/api/market-by-type` | Market totals per item type. | - |
 | GET | `/api/market-calibration` | Read /api/market-calibration | - |
 | POST | `/api/market-snapshot` | Read /api/market-snapshot | 65536 bytes |
+| GET | `/api/market/latest` | The latest saved cozy.markets scans. | - |
 | GET | `/api/math-panel/:id` | A Math and logic panel as data ({ intro, sections }); the live numbers are filled in on the server | - |
 | GET | `/api/megaphone` | Megaphone listings: ?name= for one item, else all. | - |
 | GET | `/api/megaphone/history` | Megaphone price history: ?item_id=, ?days=. | - |
 | POST | `/api/meowdb/api-capture` | The JSON behind meowdb's price charts: the daily history (asking prices as 'meowdb', sold prices as 'meowdb-sold') and the market summary are filed straight into the database (daily_prices, meowdb_mar | 16777216 bytes |
-| POST | `/api/meowdb/card` | Read /api/meowdb/card | 16777216 bytes |
+| POST | `/api/meowdb/card` | Read /api/meowdb/card | 8388608 bytes |
 | GET | `/api/meso-prices` | Read /api/meso-prices | - |
 | POST | `/api/meso-prices` | Real-money price of 1000 mesos (g2g.com), newest per currency. | 4096 bytes |
 | POST | `/api/mesowatch/item` | The write routes for crafting, NPC shops, looks, the item index and fashion were removed: nothing posted to them (lib/direct-ingest.mjs files them from the direct readers). One item from meso.watch, r | 16777216 bytes |
 | POST | `/api/mwatch/arm` | Start key: the page arms a key; MWatch (which only reads whether that key is down) reports a press; the page picks it up. | 4096 bytes |
 | POST | `/api/mwatch/command` | Write /api/mwatch/command | 4096 bytes |
 | GET | `/api/mwatch/file` | Read /api/mwatch/file | - |
-| POST | `/api/mwatch/frame` | Write /api/mwatch/frame | 8388608 bytes |
+| POST | `/api/mwatch/frame` | Write /api/mwatch/frame | 1048576 bytes |
 | GET | `/api/mwatch/frames` | Read /api/mwatch/frames | - |
 | POST | `/api/mwatch/note` | Write /api/mwatch/note | 4194304 bytes |
 | POST | `/api/mwatch/open` | Write /api/mwatch/open | 4096 bytes |
@@ -105,13 +113,18 @@ Routes not listed here are still plain `if` checks in the servers (see `docs/API
 | GET | `/api/mwatch/sessions` | Read /api/mwatch/sessions | - |
 | POST | `/api/mwatch/state` | Write /api/mwatch/state | 1048576 bytes |
 | GET | `/api/need` | What the hub still needs from one site: ?site=cozy.markets|meso.watch|meowdb.com|kerning.gg|g2g|classicrank|nexon, optional &since=<stamp> (answers { same: true } when nothing changed), &ds=<dataset>&after=<item id> to page, &hours=1..168 (price freshness; static datasets only: market datasets are never listed fresh), &marks=1&ds=prices|sales|listings|snapshots|history|meso|megaphone for per-item watermarks [item id, newest time, newest signature]. Short arrays, at most 2000 per dataset, ETag and 304. | - |
+| GET | `/api/nexon/changes` | Patch changes read from the Nexon posts (type, kind, domain, since, entity_id, q; paged). | - |
+| GET | `/api/nexon/dyeable` | Items the latest Dyeable post names, matched to hub items. | - |
+| POST | `/api/nexon/post` | File a Nexon news or general post captured by the extension. | 4194304 bytes |
+| GET | `/api/nexon/post/:kind(news|general-post)/:id(\d+)` | One saved Nexon post. | - |
+| GET | `/api/nexon/posts` | Saved Nexon posts (kind, q, limit). | - |
 | GET | `/api/npc-shops` | Read /api/npc-shops | - |
 | POST | `/api/nx-teach` | a recording's own notes (the map-change recorder: brightness and match scores per look) next to its pictures NX reader: an icon you named after it was not recognised (its picture and how the matching  | 16777216 bytes |
 | GET | `/api/overlay` | The saved overlay design. | - |
 | POST | `/api/overlay` | Save the overlay design: { design: {...} }; MWatch uses it at once. | 262144 bytes |
 | GET | `/api/overlay/alert` | Read /api/overlay/alert | - |
 | POST | `/api/overlay/alert` | Buff alerts: the Maple Watch page posts one when a buff is gone; the overlay window polls the latest one. | 65536 bytes |
-| POST | `/api/overlay/live` | live preview while designing: MWatch draws the design over the game until 'on' is false | 16777216 bytes |
+| POST | `/api/overlay/live` | live preview while designing: MWatch draws the design over the game until 'on' is false | 2097152 bytes |
 | GET | `/api/overview` | Overview counts. | - |
 | GET | `/api/prefs` | Read /api/prefs | - |
 | GET | `/api/price-by-stat` | Price tiers of one item by a stat (for example Steel Slain by W.ATT), from its newest scan: rows of { value, slots, count, min, p25, median } where slots is the upgrade slots left. | - |
@@ -150,4 +163,29 @@ Routes not listed here are still plain `if` checks in the servers (see `docs/API
 | GET | `/api/watch/map-time` | Seconds per map for a profile (?profile=name&days=7, newest first, at most 200 rows). | - |
 | POST | `/api/watch/map-time` | Maple Watch adds the seconds spent on maps today: { profile, maps: [{ id, seconds }] } (at most 20 maps, 3600 s each). | 4096 bytes |
 | GET | `/api/worn` | Worn counts per game id (ClassicRank). | - |
+| GET | `/health` | Is the hub alive. | - |
+| GET | `/invoices/api/profiles` | The profile names and the default one. | - |
+| POST | `/invoices/api/profiles` | Create an empty profile { name }. | 65536 bytes |
+| GET | `/invoices/api/state` | A profile's data (?profile=, default: your own when it exists, else the example). | - |
+| POST | `/invoices/api/state` | Save a profile's data (refused with 409 when it changed in another tab). | 8388608 bytes |
 | GET | `/metrics` | Prometheus text: request counts by class, duration, uptime, memory. | - |
+| POST | `/planner/api/avatar` | Set a profile's picture ({ id, dataUrl }: PNG, JPG, WebP or GIF up to 1.5 MB). | 2621440 bytes |
+| GET | `/planner/api/avatar/:id/:file` | A profile picture. | - |
+| GET | `/planner/api/calendar.ics` | Every open task with a date as a calendar file to import. | - |
+| GET | `/planner/api/calendar/events` | The linked calendar's events (?profile=, force=1 refetches). | - |
+| GET | `/planner/api/events` | The profile's change log, newest first (?profile=, limit up to 1000). | - |
+| GET | `/planner/api/feed/:token([\w-]{20,}).ics` | A secret calendar feed link (.ics) of a profile's open tasks. | - |
+| POST | `/planner/api/profiles` | Create, rename, select or delete a profile ({ action, id, name }). | 65536 bytes |
+| GET | `/planner/api/settings` | A profile's calendar link state and feed link. | - |
+| POST | `/planner/api/settings` | Change a profile's calendar link, list, auto-import or feed link. | 65536 bytes |
+| GET | `/planner/api/state` | The profiles and the chosen profile's lists, filters and tasks. | - |
+| POST | `/planner/api/tasks` | Save the whole task list of a profile (every task is checked, 30 days of trash kept). | 4194304 bytes |
+| GET | `/ready` | Ready = the database answers and its migrations ran; details (schema, uptime, slow queries, denial alerts) only for this PC. | - |
+| GET | `/resume/api/profiles` | The profile names and the default one. | - |
+| POST | `/resume/api/profiles` | Create an empty profile { name }. | 65536 bytes |
+| GET | `/resume/api/state` | A profile's data (?profile=, default: your own when it exists, else the example). | - |
+| POST | `/resume/api/state` | Save a profile's data (refused with 409 when it changed in another tab). | 8388608 bytes |
+| GET | `/splitter/api/profiles` | The profile names and the default one. | - |
+| POST | `/splitter/api/profiles` | Create an empty profile { name }. | 65536 bytes |
+| GET | `/splitter/api/state` | A profile's data (?profile=, default: your own when it exists, else the example). | - |
+| POST | `/splitter/api/state` | Save a profile's data (refused with 409 when it changed in another tab). | 8388608 bytes |
