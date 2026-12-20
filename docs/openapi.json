@@ -1105,6 +1105,64 @@
         }
       }
     },
+    "/api/item-identity/unresolved": {
+      "get": {
+        "summary": "E7d: items the identity layer could not place (state ambiguous or unresolved): { rows: [{ item_id, name, state, reason, candidates }] }, paged (?limit up to 500, ?offset). Read only; the owner decides in item-identity.json.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad request (problem+json)"
+          },
+          "413": {
+            "description": "Body too large"
+          }
+        }
+      }
+    },
+    "/api/item-page/find": {
+      "get": {
+        "summary": "D6: the hub item id for a name (?name=, exact, case-insensitive; the item with a game id first): { id } or 404. Lets apps that only know a name link to the item page.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad request (problem+json)"
+          },
+          "413": {
+            "description": "Body too large"
+          }
+        }
+      }
+    },
+    "/api/item-page/{id}(\\d+)": {
+      "get": {
+        "summary": "D6: one page per item id: { item, game, stats, identity, sources, history, deals, stock }; sources, history and deals are paged ({ total, rows }; ?sources_limit, sources_offset, history_limit, history_offset, deals_limit, deals_offset). No seller or shop names.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad request (problem+json)"
+          },
+          "413": {
+            "description": "Body too large"
+          }
+        }
+      }
+    },
     "/api/saved-filters": {
       "get": {
         "summary": "The saved stat filters of a profile (?profile=default): { v, updated_at, saved: [{ name, filter: { join, rules: [{ stat, op, value }] } }] }.",
@@ -1545,7 +1603,7 @@
     "/api/overlay/alert": {
       "post": {
         "summary": "Buff alerts: the Maple Watch page posts one when a buff is gone; the overlay window polls the latest one.",
-        "x-max-body-bytes": 16777216,
+        "x-max-body-bytes": 65536,
         "responses": {
           "200": {
             "description": "OK"
@@ -1593,7 +1651,7 @@
     "/api/buffwatch/sendkey": {
       "post": {
         "summary": "Key send request (W3): the page asks, MWatch decides. Off by default in MWatch; this route only checks the key name and the rate.",
-        "x-max-body-bytes": 16777216,
+        "x-max-body-bytes": 4096,
         "responses": {
           "200": {
             "description": "OK"
@@ -1644,7 +1702,7 @@
     "/api/fix-categories": {
       "post": {
         "summary": "Read /api/fix-categories",
-        "x-max-body-bytes": 16777216,
+        "x-max-body-bytes": 1024,
         "responses": {
           "200": {
             "description": "OK"
@@ -1678,7 +1736,7 @@
     "/api/buffwatch/note": {
       "post": {
         "summary": "Write /api/buffwatch/note",
-        "x-max-body-bytes": 16777216,
+        "x-max-body-bytes": 4194304,
         "responses": {
           "200": {
             "description": "OK"
@@ -1695,7 +1753,7 @@
     "/api/buffwatch/frame": {
       "post": {
         "summary": "Write /api/buffwatch/frame",
-        "x-max-body-bytes": 16777216,
+        "x-max-body-bytes": 8388608,
         "responses": {
           "200": {
             "description": "OK"
@@ -1760,7 +1818,7 @@
     "/api/buffwatch/open": {
       "post": {
         "summary": "Write /api/buffwatch/open",
-        "x-max-body-bytes": 16777216,
+        "x-max-body-bytes": 4096,
         "responses": {
           "200": {
             "description": "OK"
@@ -1777,7 +1835,7 @@
     "/api/buffwatch/arm": {
       "post": {
         "summary": "Start key: the page arms a key; MWatch (which only reads whether that key is down) reports a press; the page picks it up.",
-        "x-max-body-bytes": 16777216,
+        "x-max-body-bytes": 4096,
         "responses": {
           "200": {
             "description": "OK"
@@ -1794,7 +1852,7 @@
     "/api/buffwatch/press": {
       "post": {
         "summary": "Write /api/buffwatch/press",
-        "x-max-body-bytes": 16777216,
+        "x-max-body-bytes": 1024,
         "responses": {
           "200": {
             "description": "OK"
@@ -1811,7 +1869,7 @@
     "/api/buffwatch/state": {
       "post": {
         "summary": "Write /api/buffwatch/state",
-        "x-max-body-bytes": 16777216,
+        "x-max-body-bytes": 1048576,
         "responses": {
           "200": {
             "description": "OK"
@@ -1828,7 +1886,7 @@
     "/api/buffwatch/command": {
       "post": {
         "summary": "Write /api/buffwatch/command",
-        "x-max-body-bytes": 16777216,
+        "x-max-body-bytes": 4096,
         "responses": {
           "200": {
             "description": "OK"
@@ -2128,7 +2186,7 @@
       },
       "post": {
         "summary": "Jobs",
-        "x-max-body-bytes": 16777216,
+        "x-max-body-bytes": 524288,
         "responses": {
           "200": {
             "description": "OK"
@@ -2207,7 +2265,7 @@
       },
       "post": {
         "summary": "Read /api/item-stats",
-        "x-max-body-bytes": 16777216,
+        "x-max-body-bytes": 4194304,
         "responses": {
           "200": {
             "description": "OK"
@@ -2473,7 +2531,7 @@
     "/api/icons/meowdb-miss": {
       "post": {
         "summary": "ids cdn.meowdb.com has no icon for: { ids: [..] } added to data/icons/meowdb/_missing.json",
-        "x-max-body-bytes": 16777216,
+        "x-max-body-bytes": 1048576,
         "responses": {
           "200": {
             "description": "OK"
@@ -2490,7 +2548,7 @@
     "/api/item-detail": {
       "post": {
         "summary": "Base stats, level, stat ranges and the game's item id for one item (from the site's item data).",
-        "x-max-body-bytes": 16777216,
+        "x-max-body-bytes": 262144,
         "responses": {
           "200": {
             "description": "OK"

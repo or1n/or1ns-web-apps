@@ -9,17 +9,17 @@ Routes not listed here are still plain `if` checks in the servers (see `docs/API
 | POST | `/api/availability` | Your correction for one item: { id, available: true | false | null } (null returns it to the rule). | 2048 bytes |
 | GET | `/api/buffs` | Read /api/buffs | - |
 | GET | `/api/buffs/catalog` | Every timed buff (skill id, name, job, durations, picture) and the frame and shade pictures Maple Watch and MWatch recognise from. | - |
-| POST | `/api/buffwatch/arm` | Start key: the page arms a key; MWatch (which only reads whether that key is down) reports a press; the page picks it up. | 16777216 bytes |
-| POST | `/api/buffwatch/command` | Write /api/buffwatch/command | 16777216 bytes |
+| POST | `/api/buffwatch/arm` | Start key: the page arms a key; MWatch (which only reads whether that key is down) reports a press; the page picks it up. | 4096 bytes |
+| POST | `/api/buffwatch/command` | Write /api/buffwatch/command | 4096 bytes |
 | GET | `/api/buffwatch/file` | Read /api/buffwatch/file | - |
-| POST | `/api/buffwatch/frame` | Write /api/buffwatch/frame | 16777216 bytes |
+| POST | `/api/buffwatch/frame` | Write /api/buffwatch/frame | 8388608 bytes |
 | GET | `/api/buffwatch/frames` | Read /api/buffwatch/frames | - |
-| POST | `/api/buffwatch/note` | Write /api/buffwatch/note | 16777216 bytes |
-| POST | `/api/buffwatch/open` | Write /api/buffwatch/open | 16777216 bytes |
-| POST | `/api/buffwatch/press` | Write /api/buffwatch/press | 16777216 bytes |
-| POST | `/api/buffwatch/sendkey` | Key send request (W3): the page asks, MWatch decides. Off by default in MWatch; this route only checks the key name and the rate. | 16777216 bytes |
+| POST | `/api/buffwatch/note` | Write /api/buffwatch/note | 4194304 bytes |
+| POST | `/api/buffwatch/open` | Write /api/buffwatch/open | 4096 bytes |
+| POST | `/api/buffwatch/press` | Write /api/buffwatch/press | 1024 bytes |
+| POST | `/api/buffwatch/sendkey` | Key send request (W3): the page asks, MWatch decides. Off by default in MWatch; this route only checks the key name and the rate. | 4096 bytes |
 | GET | `/api/buffwatch/sessions` | Read /api/buffwatch/sessions | - |
-| POST | `/api/buffwatch/state` | Write /api/buffwatch/state | 16777216 bytes |
+| POST | `/api/buffwatch/state` | Write /api/buffwatch/state | 1048576 bytes |
 | GET | `/api/captures` | Bodies the hub refused (data/quarantine), newest first: name, path, error, size. Read only. | - |
 | GET | `/api/captures/:name` | One refused body as cleaned text (scripts, handlers, cookies and tokens removed, at most 100 KB). Show it as text only. | - |
 | GET | `/api/cash-insights` | Cash Shop insights: worn (ClassicRank), totals listed and sold, volume, NX rate, crates, prediction and buy/hold/sell per item. | - |
@@ -40,7 +40,7 @@ Routes not listed here are still plain `if` checks in the servers (see `docs/API
 | GET | `/api/ext/tokens` | The enrolled extension devices (name, times, revoked), no secrets; this PC only. | - |
 | GET | `/api/external-ids` | Ids other sites use per source: ?source=, ?q=, ?limit= (up to 5000). | - |
 | POST | `/api/external-ids` | Ids another site uses for our items: { source, rows: [{ id, ... }] } (up to 100000 rows). | 16777216 bytes |
-| POST | `/api/fix-categories` | Read /api/fix-categories | 16777216 bytes |
+| POST | `/api/fix-categories` | Read /api/fix-categories | 1024 bytes |
 | GET | `/api/forecast` | The look-alike forecast for a few items (by id or name), from the same build as /api/inflation: for apps that show one column of it (NX Portfolio, Sin Builder, Scroll Lab). Each: call (buy/hold/sell)  | - |
 | POST | `/api/game/extract` | Run the game extract again from the installed game (needs the local write token when sent without an Origin); the new, edited and removed items are reported in /api/game/status. | 1024 bytes |
 | POST | `/api/game/refused/clear` | Forget the list of refused items (the pop-up's dismiss). | 1024 bytes |
@@ -54,22 +54,25 @@ Routes not listed here are still plain `if` checks in the servers (see `docs/API
 | GET | `/api/hunt` | Re-filter saved scans without scanning again: cheapest listings with at least +min of a stat. | - |
 | GET | `/api/hunt-stats` | Listings of the newest scan of every item that pass stat rules (the extension's Hunt tab): ?stats=luk:5,dex:3 &match=all|any &cat=Equip &sub=Top,Bottom &job=Thief &lvMin= &lvMax= &name= &slots=<min slots left> &clean=1 &within=<minutes> &sort=price|newest|stat &limit=<=500. | - |
 | GET | `/api/icon` | One address for any game picture: /api/icon?src=<url> sends the MSClassic copy saved in the hub when there is one (skills: data/icons/skills, items: data/icons/meowdb), else the original address. Mapl | - |
-| POST | `/api/icons/meowdb-miss` | ids cdn.meowdb.com has no icon for: { ids: [..] } added to data/icons/meowdb/_missing.json | 16777216 bytes |
+| POST | `/api/icons/meowdb-miss` | ids cdn.meowdb.com has no icon for: { ids: [..] } added to data/icons/meowdb/_missing.json | 1048576 bytes |
 | GET | `/api/icons/meowdb-needed` | game ids whose picture is not MSClassic's own yet (taken from maplestory.io, or a meowdb link not kept here) | - |
 | GET | `/api/icons/missing` | Read /api/icons/missing | - |
 | POST | `/api/icons/resolve` | Fill in the game id and picture of items that have none (from maplestory.io, saved locally). Body: { limit, item_id }. | 16777216 bytes |
 | GET | `/api/inflation` | Price over time for several items by name (cozy.markets and meso.watch together): one point a day, the median of the day's sales or snapshots. What the sales and the listings say about the market: sol | - |
-| POST | `/api/item-detail` | Base stats, level, stat ranges and the game's item id for one item (from the site's item data). | 16777216 bytes |
+| POST | `/api/item-detail` | Base stats, level, stat ranges and the game's item id for one item (from the site's item data). | 262144 bytes |
+| GET | `/api/item-identity/unresolved` | E7d: items the identity layer could not place (state ambiguous or unresolved): { rows: [{ item_id, name, state, reason, candidates }] }, paged (?limit up to 500, ?offset). Read only; the owner decides in item-identity.json. | - |
+| GET | `/api/item-page/:id(\d+)` | D6: one page per item id: { item, game, stats, identity, sources, history, deals, stock }; sources, history and deals are paged ({ total, rows }; ?sources_limit, sources_offset, history_limit, history_offset, deals_limit, deals_offset). No seller or shop names. | - |
+| GET | `/api/item-page/find` | D6: the hub item id for a name (?name=, exact, case-insensitive; the item with a game id first): { id } or 404. Lets apps that only know a name link to the item page. | - |
 | POST | `/api/item-places` | Where each item sits in the game (category, sub category, class, level), as the site's own lists say: the central item database groups by it. | 16777216 bytes |
 | GET | `/api/item-stats` | Item stats by name | - |
-| POST | `/api/item-stats` | Read /api/item-stats | 16777216 bytes |
+| POST | `/api/item-stats` | Read /api/item-stats | 4194304 bytes |
 | GET | `/api/items` | Items: ?q= name or id, ?category=, ?site_category=, ?site_sub=, ?sort=name|id, ?fields=a,b, ?limit= (up to 20000 on this PC, 100 elsewhere) and ?cursor= (the answer has total and next_cursor). | - |
 | GET | `/api/items/:id(\d+|by)` | One item with its whole record: by hub id, ?game=<game id>, or ?site=&site_id=. | - |
 | GET | `/api/items/lookup` | Items by exact name (case-insensitive), with their newest usual price: for pages that know items by name. | - |
 | POST | `/api/items/relink` | The extension found an item's real cozy.markets id with the site's search: the hub's item moves to it (merged if it is there already). | 16777216 bytes |
 | GET | `/api/items/search` | Item search for pickers: ?q= (id or part of a name), ?limit= (1 to 50, default 20). Small hits { id, name, category }, from an in-memory index that is rebuilt only when the items change. | - |
 | GET | `/api/jobs` | Read /api/jobs | - |
-| POST | `/api/jobs` | Jobs | 16777216 bytes |
+| POST | `/api/jobs` | Jobs | 524288 bytes |
 | GET | `/api/jobs/:id([0-9a-f]{10})` | One job with its queue state (tries, stop_requested, progress numbers, the checkpoint a retry resumes from). | - |
 | POST | `/api/jobs/:id([0-9a-f]{10})` | The extension reports a job: { status?, progress?, done?, total?, result?, checkpoint? }. A failed job goes back to pending with a back-off until its tries are used; the answer carries stop_requested. | 2097152 bytes |
 | POST | `/api/jobs/:id([0-9a-f]{10})/retry` | Retry button: a failed or stopped job goes back to pending with fresh tries; its checkpoint is kept so it resumes. Open its page to run it. | 65536 bytes |
@@ -107,7 +110,7 @@ Routes not listed here are still plain `if` checks in the servers (see `docs/API
 | GET | `/api/overlay` | The saved overlay design. | - |
 | POST | `/api/overlay` | Save the overlay design: { design: {...} }; MWatch uses it at once. | 262144 bytes |
 | GET | `/api/overlay/alert` | Read /api/overlay/alert | - |
-| POST | `/api/overlay/alert` | Buff alerts: the Maple Watch page posts one when a buff is gone; the overlay window polls the latest one. | 16777216 bytes |
+| POST | `/api/overlay/alert` | Buff alerts: the Maple Watch page posts one when a buff is gone; the overlay window polls the latest one. | 65536 bytes |
 | POST | `/api/overlay/live` | live preview while designing: MWatch draws the design over the game until 'on' is false | 16777216 bytes |
 | GET | `/api/overview` | Overview counts. | - |
 | GET | `/api/prefs` | Read /api/prefs | - |
