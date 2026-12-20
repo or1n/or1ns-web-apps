@@ -54,7 +54,7 @@ function copyTree(tmp) {
   for (const d of ["knowledge", "workbook", "catalog", "rules", "reference"]) { const from = join(ROOT, "msclassic", "apps", "hub", "data", d); if (existsSync(from)) cpSync(from, join(tmp, "msclassic", "apps", "hub", "data", d), { recursive: true }); }
 }
 
-/** @typedef {{ requests: number, bytes: number, loadMs: number, lcpMs: number, cls: number, errors: string[], axe: { id: string, nodes: number }[], png?: Buffer, failed?: string }} Result */
+/** @typedef {{ requests: number, bytes: number, loadMs: number, lcpMs: number, cls: number, errors: string[], axe: { id: string, nodes: number, where?: string[] }[], png?: Buffer, failed?: string }} Result */
 /** one page, one variant: load it, measure it, run axe, take a screenshot
  * @param {number} dbg @param {string} base @param {string} suite @param {string} path @param {{ id: string, theme: string, w: number, h: number, mobile: boolean, shot?: boolean }} v @param {string} axeSrc @param {boolean | undefined} wantShot
  * @returns {Promise<Result>} */
@@ -92,7 +92,7 @@ async function visit(dbg, base, suite, path, v, axeSrc, wantShot) {
     const frame = (await tab.call("Page.getFrameTree")).frameTree.frame.id;
     const ctx = (await tab.call("Page.createIsolatedWorld", { frameId: frame, worldName: "axe" })).executionContextId;
     await tab.eval(axeSrc, ctx);
-    out.axe = await tab.eval(`axe.run(document, { runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"] }, resultTypes: ["violations"] }).then((r) => r.violations.map((x) => ({ id: x.id, nodes: x.nodes.length })))`, ctx);
+    out.axe = await tab.eval(`axe.run(document, { runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"] }, resultTypes: ["violations"] }).then((r) => r.violations.map((x) => ({ id: x.id, nodes: x.nodes.length, where: x.nodes.slice(0, 3).map((n) => n.target.join(' ') + ' :: ' + String(n.any[0] ? n.any[0].message : n.failureSummary).slice(0, 110)) })))`, ctx);
     if (wantShot) out.png = Buffer.from((await tab.call("Page.captureScreenshot", { format: "png" })).data, "base64");
     return out;
   } finally { await tab.close(dbg); }
@@ -146,6 +146,7 @@ async function main() {
       for (const [i, v] of VARIANTS.entries()) {
         const r = results[i];
         if (r.failed) { fails.push(`${key} ${v.id}: could not be measured (${r.failed})`); continue; }
+        if (args.includes("--detail")) for (const x of r.axe) console.log(`  a11y ${key}|${v.id} ${x.id}x${x.nodes}: ${(x.where || []).join(" ; ")}`);
         const total = r.axe.reduce((n, x) => n + x.nodes, 0), id = `${key}|${v.id}`, was = numbers.a11y[id];
         if (was == null || total < was || update) { if (was !== total) changed = true; numbers.a11y[id] = total; }
         else if (total > was) fails.push(`a11y ${id}: ${total} violations, up from ${was} (${r.axe.map((x) => `${x.id}×${x.nodes}`).join(", ")})`);
