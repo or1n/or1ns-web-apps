@@ -1,0 +1,27 @@
+# TLS in front of a suite (ROADMAP C9, security gap G-5). Caddy gets and renews the certificate by itself.
+# The suite stays on 127.0.0.1 and plain HTTP; only this proxy faces the network.
+#
+# In shared/security.json (or MSC_SECURITY) put:   { "trustProxy": ["127.0.0.1"] }
+#   - trustProxy makes the guard read the real client from X-Forwarded-For and send HSTS when X-Forwarded-Proto is https.
+#   - do NOT put the public name in allowedHosts: a request from the proxy is judged by the client address it forwards, not by Host.
+# The proxy must REPLACE X-Forwarded-For and X-Forwarded-Proto (below), never append what the visitor sent.
+# Test: node --test shared/node/tls-proxy.test.mjs   (the same rules, without a proxy)
+
+personal.example.org {
+	encode zstd gzip
+
+	# one suite per name: personal 8780, hub 8770, monoframe 8790
+	reverse_proxy 127.0.0.1:8780 {
+		header_up X-Forwarded-For {remote_host}
+		header_up X-Forwarded-Proto {scheme}
+		header_up -X-Real-IP
+	}
+
+	header {
+		# the suite sends HSTS itself once it sees https; this line only covers the proxy's own error pages
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		-Server
+	}
+}
+
+# plain HTTP only redirects (Caddy does this on its own for every site name above); nothing else listens on port 80

@@ -112,7 +112,7 @@
   },
   "hub-hub-timers-html": {
    "requests": 208,
-   "bytes": 466046,
+   "bytes": 279824,
    "loadMs": 207,
    "lcpMs": 332,
    "cls": 0.072
@@ -139,15 +139,15 @@
    "cls": 0.027
   },
   "hub-sin-builder-planner-html": {
-   "requests": 162,
-   "bytes": 263521,
+   "requests": 5,
+   "bytes": 185346,
    "loadMs": 160,
    "lcpMs": 396,
    "cls": 0.015
   },
   "hub-scroll-lab": {
-   "requests": 131,
-   "bytes": 457411,
+   "requests": 5,
+   "bytes": 185333,
    "loadMs": 134,
    "lcpMs": 476,
    "cls": 0.041
@@ -160,63 +160,63 @@
    "cls": 0.015
   },
   "hub-compass": {
-   "requests": 106,
-   "bytes": 247727,
+   "requests": 5,
+   "bytes": 185330,
    "loadMs": 223,
    "lcpMs": 336,
    "cls": 0.078
   },
   "personal-planner": {
-   "requests": 86,
+   "requests": 5,
    "bytes": 180675,
    "loadMs": 129,
    "lcpMs": 284,
    "cls": 0.007
   },
   "hub-nx-portfolio": {
-   "requests": 117,
-   "bytes": 537803,
+   "requests": 5,
+   "bytes": 185335,
    "loadMs": 190,
    "lcpMs": 292,
    "cls": 0.08
   },
   "personal-invoices": {
-   "requests": 88,
-   "bytes": 641277,
+   "requests": 5,
+   "bytes": 185331,
    "loadMs": 135,
    "lcpMs": 464,
    "cls": 0.078
   },
   "personal-resume": {
-   "requests": 86,
-   "bytes": 619428,
+   "requests": 5,
+   "bytes": 185329,
    "loadMs": 155,
    "lcpMs": 416,
    "cls": 0.002
   },
   "personal-app-inventory": {
-   "requests": 106,
-   "bytes": 551724,
+   "requests": 5,
+   "bytes": 185336,
    "loadMs": 310,
    "lcpMs": 80,
    "cls": 0
   },
   "personal-splitter": {
-   "requests": 73,
-   "bytes": 279216,
+   "requests": 5,
+   "bytes": 185331,
    "loadMs": 91,
    "lcpMs": 272,
-   "cls": 0.105
+   "cls": 0
   },
   "personal-home-inventory": {
-   "requests": 76,
-   "bytes": 286769,
+   "requests": 5,
+   "bytes": 185337,
    "loadMs": 103,
    "lcpMs": 220,
    "cls": 0.001
   },
   "monoframe": {
-   "requests": 21,
+   "requests": 5,
    "bytes": 11360,
    "loadMs": 92,
    "lcpMs": 144,
