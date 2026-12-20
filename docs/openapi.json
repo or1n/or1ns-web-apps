@@ -165,6 +165,22 @@
         }
       }
     },
+    "/api/items/search": {
+      "get": {
+        "summary": "Item search for pickers: ?q= (id or part of a name), ?limit= (1 to 50, default 20). Small hits { id, name, category }, from an in-memory index that is rebuilt only when the items change.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad request (problem+json)"
+          },
+          "413": {
+            "description": "Body too large"
+          }
+        }
+      }
+    },
     "/api/items/{id}(\\d+|by)": {
       "get": {
         "summary": "One item with its whole record: by hub id, ?game=<game id>, or ?site=&site_id=.",
@@ -571,6 +587,552 @@
       },
       "get": {
         "summary": "Seconds per map for a profile (?profile=name&days=7, newest first, at most 200 rows).",
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad request (problem+json)"
+          },
+          "413": {
+            "description": "Body too large"
+          }
+        }
+      }
+    },
+    "/api/ledger/item/{id}(\\d+)": {
+      "get": {
+        "summary": "The stored daily prices of one Cash item, oldest first (at most 400 days): { item, days: [{ day, price, source }] }.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad request (problem+json)"
+          },
+          "413": {
+            "description": "Body too large"
+          }
+        }
+      }
+    },
+    "/api/ledger/plan": {
+      "get": {
+        "summary": "The backfill plan: per Cash item the day ranges since release that have no stored price yet (never today, never a stored day). The extension job \"nx-history\" reads only these. At most 500 items, 8 ranges each.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad request (problem+json)"
+          },
+          "413": {
+            "description": "Body too large"
+          }
+        }
+      }
+    },
+    "/api/ledger/capture": {
+      "post": {
+        "summary": "Inert capture from the extension job \"nx-history\": { item?: hub id, game_id?: number, days: [{ day, price }] } for one Cash item (at most 400 days). Stored days are kept; bad days are counted as rejected; an unknown item is reported as unmatched, never guessed.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-max-body-bytes": 65536,
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad request (problem+json)"
+          },
+          "413": {
+            "description": "Body too large"
+          }
+        }
+      }
+    },
+    "/api/ledger/value": {
+      "post": {
+        "summary": "Your holdings valued per stored day: { holdings: [{ name, qty, since? }] } (at most 300) gives { first, last, series: [{ day, value, items }], unmatched }.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-max-body-bytes": 32768,
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad request (problem+json)"
+          },
+          "413": {
+            "description": "Body too large"
+          }
+        }
+      }
+    },
+    "/api/ledger/snapshot": {
+      "post": {
+        "summary": "Take today's snapshot now (it also runs hourly): adds only the items that have no row for today.",
+        "x-max-body-bytes": 1024,
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad request (problem+json)"
+          },
+          "413": {
+            "description": "Body too large"
+          }
+        }
+      }
+    },
+    "/api/jobs/queue": {
+      "get": {
+        "summary": "The newest jobs for the Jobs page: status, progress %, ETA, tries, stop and retry flags (no params or results). ?limit= up to 200.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad request (problem+json)"
+          },
+          "413": {
+            "description": "Body too large"
+          }
+        }
+      }
+    },
+    "/api/jobs/{id}([0-9a-f]{10})": {
+      "get": {
+        "summary": "One job with its queue state (tries, stop_requested, progress numbers, the checkpoint a retry resumes from).",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad request (problem+json)"
+          },
+          "413": {
+            "description": "Body too large"
+          }
+        }
+      },
+      "post": {
+        "summary": "The extension reports a job: { status?, progress?, done?, total?, result?, checkpoint? }. A failed job goes back to pending with a back-off until its tries are used; the answer carries stop_requested.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "x-max-body-bytes": 2097152,
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad request (problem+json)"
+          },
+          "413": {
+            "description": "Body too large"
+          }
+        }
+      }
+    },
+    "/api/jobs/{id}([0-9a-f]{10})/stop": {
+      "post": {
+        "summary": "Stop button: a pending job stops now, a running one is asked to stop and keeps what it read.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "x-max-body-bytes": 65536,
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad request (problem+json)"
+          },
+          "413": {
+            "description": "Body too large"
+          }
+        }
+      }
+    },
+    "/api/jobs/{id}([0-9a-f]{10})/retry": {
+      "post": {
+        "summary": "Retry button: a failed or stopped job goes back to pending with fresh tries; its checkpoint is kept so it resumes. Open its page to run it.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "x-max-body-bytes": 65536,
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad request (problem+json)"
+          },
+          "413": {
+            "description": "Body too large"
+          }
+        }
+      }
+    },
+    "/api/jobs/next": {
+      "post": {
+        "summary": "{ host }: claims a retry that is due for that site (it becomes running at once), or { job: null }.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-max-body-bytes": 65536,
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad request (problem+json)"
+          },
+          "413": {
+            "description": "Body too large"
+          }
+        }
+      }
+    },
+    "/api/jobs/missing-detail": {
+      "post": {
+        "summary": "{ ids } -> { ids }: the items whose base stats and level the hub does not hold from cozy.markets yet (the equip-db option only_missing).",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-max-body-bytes": 524288,
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad request (problem+json)"
+          },
+          "413": {
+            "description": "Body too large"
+          }
+        }
+      }
+    },
+    "/api/captures": {
+      "get": {
+        "summary": "Bodies the hub refused (data/quarantine), newest first: name, path, error, size. Read only.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad request (problem+json)"
+          },
+          "413": {
+            "description": "Body too large"
+          }
+        }
+      }
+    },
+    "/api/captures/{name}": {
+      "get": {
+        "summary": "One refused body as cleaned text (scripts, handlers, cookies and tokens removed, at most 100 KB). Show it as text only.",
+        "parameters": [
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad request (problem+json)"
+          },
+          "413": {
+            "description": "Body too large"
+          }
+        }
+      }
+    },
+    "/api/site/item-sources": {
+      "post": {
+        "summary": "Inert capture of where an item comes from (cozy.markets item page): { item, sources: [{ kind: monster|crate|npc|shop|quest|other, ref, name, level?, maps?: [{ name, region }], score? }] } (at most 200).",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-max-body-bytes": 65536,
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad request (problem+json)"
+          },
+          "413": {
+            "description": "Body too large"
+          }
+        }
+      }
+    },
+    "/api/site/item-history": {
+      "post": {
+        "summary": "Inert capture of an item's daily market numbers: { item, days: [{ day, sales, volume, listings, low, listed_median, sold_median, usual }] } (at most 400 days).",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-max-body-bytes": 262144,
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad request (problem+json)"
+          },
+          "413": {
+            "description": "Body too large"
+          }
+        }
+      }
+    },
+    "/api/site/deals": {
+      "post": {
+        "summary": "Inert capture of the deals page (no seller): { rows: [{ item, price, usual, pct_below, channel, room, tags }] } (at most 200).",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-max-body-bytes": 131072,
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad request (problem+json)"
+          },
+          "413": {
+            "description": "Body too large"
+          }
+        }
+      },
+      "get": {
+        "summary": "The newest stored deals, newest first (at most 200; ?limit=), no seller.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad request (problem+json)"
+          },
+          "413": {
+            "description": "Body too large"
+          }
+        }
+      }
+    },
+    "/api/site/shop": {
+      "post": {
+        "summary": "Inert capture of one shop page's stock (no shop title, owner or key): { channel, room, rows: [{ item, qty, price, fm }] } (at most 300).",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-max-body-bytes": 131072,
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad request (problem+json)"
+          },
+          "413": {
+            "description": "Body too large"
+          }
+        }
+      }
+    },
+    "/api/site/pulse": {
+      "post": {
+        "summary": "The market page's numbers for today: { listings, shops, sales, deals } (stored once per hour).",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-max-body-bytes": 2048,
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad request (problem+json)"
+          },
+          "413": {
+            "description": "Body too large"
+          }
+        }
+      }
+    },
+    "/api/site/item/{id}(\\d+)": {
+      "get": {
+        "summary": "What the hub holds from the cozy.markets item page for one item: { item, sources, history, stock } (at most 200 sources, 400 days, 50 shop rows).",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad request (problem+json)"
+          },
+          "413": {
+            "description": "Body too large"
+          }
+        }
+      }
+    },
+    "/api/saved-filters": {
+      "get": {
+        "summary": "The saved stat filters of a profile (?profile=default): { v, updated_at, saved: [{ name, filter: { join, rules: [{ stat, op, value }] } }] }.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad request (problem+json)"
+          },
+          "413": {
+            "description": "Body too large"
+          }
+        }
+      },
+      "put": {
+        "summary": "Replace the saved stat filters of a profile: { profile?, saved: [{ name, filter }] } (at most 50; unknown stats and operators are dropped, filters with no rules are left out).",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-max-body-bytes": 65536,
         "responses": {
           "200": {
             "description": "OK"

@@ -20,6 +20,8 @@ Routes not listed here are still plain `if` checks in the servers (see `docs/API
 | POST | `/api/buffwatch/sendkey` | Key send request (W3): the page asks, MWatch decides. Off by default in MWatch; this route only checks the key name and the rate. | 16777216 bytes |
 | GET | `/api/buffwatch/sessions` | Read /api/buffwatch/sessions | - |
 | POST | `/api/buffwatch/state` | Write /api/buffwatch/state | 16777216 bytes |
+| GET | `/api/captures` | Bodies the hub refused (data/quarantine), newest first: name, path, error, size. Read only. | - |
+| GET | `/api/captures/:name` | One refused body as cleaned text (scripts, handlers, cookies and tokens removed, at most 100 KB). Show it as text only. | - |
 | GET | `/api/cash-insights` | Cash Shop insights: worn (ClassicRank), totals listed and sold, volume, NX rate, crates, prediction and buy/hold/sell per item. | - |
 | GET | `/api/categories` | Item categories with item counts and the last scan time. | - |
 | GET | `/api/coverage` | Read /api/coverage | - |
@@ -65,8 +67,21 @@ Routes not listed here are still plain `if` checks in the servers (see `docs/API
 | GET | `/api/items/:id(\d+|by)` | One item with its whole record: by hub id, ?game=<game id>, or ?site=&site_id=. | - |
 | GET | `/api/items/lookup` | Items by exact name (case-insensitive), with their newest usual price: for pages that know items by name. | - |
 | POST | `/api/items/relink` | The extension found an item's real cozy.markets id with the site's search: the hub's item moves to it (merged if it is there already). | 16777216 bytes |
+| GET | `/api/items/search` | Item search for pickers: ?q= (id or part of a name), ?limit= (1 to 50, default 20). Small hits { id, name, category }, from an in-memory index that is rebuilt only when the items change. | - |
 | GET | `/api/jobs` | Read /api/jobs | - |
 | POST | `/api/jobs` | Jobs | 16777216 bytes |
+| GET | `/api/jobs/:id([0-9a-f]{10})` | One job with its queue state (tries, stop_requested, progress numbers, the checkpoint a retry resumes from). | - |
+| POST | `/api/jobs/:id([0-9a-f]{10})` | The extension reports a job: { status?, progress?, done?, total?, result?, checkpoint? }. A failed job goes back to pending with a back-off until its tries are used; the answer carries stop_requested. | 2097152 bytes |
+| POST | `/api/jobs/:id([0-9a-f]{10})/retry` | Retry button: a failed or stopped job goes back to pending with fresh tries; its checkpoint is kept so it resumes. Open its page to run it. | 65536 bytes |
+| POST | `/api/jobs/:id([0-9a-f]{10})/stop` | Stop button: a pending job stops now, a running one is asked to stop and keeps what it read. | 65536 bytes |
+| POST | `/api/jobs/missing-detail` | { ids } -> { ids }: the items whose base stats and level the hub does not hold from cozy.markets yet (the equip-db option only_missing). | 524288 bytes |
+| POST | `/api/jobs/next` | { host }: claims a retry that is due for that site (it becomes running at once), or { job: null }. | 65536 bytes |
+| GET | `/api/jobs/queue` | The newest jobs for the Jobs page: status, progress %, ETA, tries, stop and retry flags (no params or results). ?limit= up to 200. | - |
+| POST | `/api/ledger/capture` | Inert capture from the extension job "nx-history": { item?: hub id, game_id?: number, days: [{ day, price }] } for one Cash item (at most 400 days). Stored days are kept; bad days are counted as rejected; an unknown item is reported as unmatched, never guessed. | 65536 bytes |
+| GET | `/api/ledger/item/:id(\d+)` | The stored daily prices of one Cash item, oldest first (at most 400 days): { item, days: [{ day, price, source }] }. | - |
+| GET | `/api/ledger/plan` | The backfill plan: per Cash item the day ranges since release that have no stored price yet (never today, never a stored day). The extension job "nx-history" reads only these. At most 500 items, 8 ranges each. | - |
+| POST | `/api/ledger/snapshot` | Take today's snapshot now (it also runs hourly): adds only the items that have no row for today. | 1024 bytes |
+| POST | `/api/ledger/value` | Your holdings valued per stored day: { holdings: [{ name, qty, since? }] } (at most 300) gives { first, last, series: [{ day, value, items }], unmatched }. | 32768 bytes |
 | GET | `/api/listing-flags` | The listings marked sold, gone, fake or hidden (newest first): ?item_id=, ?reason=, ?limit=; POST /api/listing-flags { item_id, sig, price, reason, restore } marks or brings one back. | - |
 | POST | `/api/listing-flags` | Flag or restore one listing: { item_id, sig, restore?, price?, reason?, detail? }. | 262144 bytes |
 | GET | `/api/listing-stats` | The notable stats of scanned listings and sales with the item's clean value and range from the game files: ?item=<id> and/or ?stat=watk|luk|dex|..., ?min=, ?max=, ?limit= (up to 500). | - |
@@ -105,11 +120,20 @@ Routes not listed here are still plain `if` checks in the servers (see `docs/API
 | GET | `/api/rules` | The saved alert rules. | - |
 | POST | `/api/rules` | Save the alert rules: { rules: [...] }. | 2097152 bytes |
 | POST | `/api/sales` | Mark a listing unavailable (gone, sold, fake) or bring it back. Sales seen on the market (one row per sale; the same sale is never stored twice) and the market's daily numbers per item. | 16777216 bytes |
+| GET | `/api/saved-filters` | The saved stat filters of a profile (?profile=default): { v, updated_at, saved: [{ name, filter: { join, rules: [{ stat, op, value }] } }] }. | - |
+| PUT | `/api/saved-filters` | Replace the saved stat filters of a profile: { profile?, saved: [{ name, filter }] } (at most 50; unknown stats and operators are dropped, filters with no rules are left out). | 65536 bytes |
 | GET | `/api/scan-plan` | What to scan: scrolls or equipment picked by category, class, level, stat and scroll tier, with what the hub already holds for each item.   /api/scan-plan?scope=scrolls|equips&subs=Claw,Gloves&stats=c | - |
 | GET | `/api/scanned-items` | Equips that have a saved scan (so Scroll Lab can offer them). | - |
 | GET | `/api/scroll-prices` | Scroll prices. | - |
 | GET | `/api/scroll-usage` | Scroll usage (cached 60 s). | - |
 | POST | `/api/shutdown` | Stop the hub (needs the local write token when sent without an Origin). | 1024 bytes |
+| GET | `/api/site/deals` | The newest stored deals, newest first (at most 200; ?limit=), no seller. | - |
+| POST | `/api/site/deals` | Inert capture of the deals page (no seller): { rows: [{ item, price, usual, pct_below, channel, room, tags }] } (at most 200). | 131072 bytes |
+| POST | `/api/site/item-history` | Inert capture of an item's daily market numbers: { item, days: [{ day, sales, volume, listings, low, listed_median, sold_median, usual }] } (at most 400 days). | 262144 bytes |
+| POST | `/api/site/item-sources` | Inert capture of where an item comes from (cozy.markets item page): { item, sources: [{ kind: monster|crate|npc|shop|quest|other, ref, name, level?, maps?: [{ name, region }], score? }] } (at most 200). | 65536 bytes |
+| GET | `/api/site/item/:id(\d+)` | What the hub holds from the cozy.markets item page for one item: { item, sources, history, stock } (at most 200 sources, 400 days, 50 shop rows). | - |
+| POST | `/api/site/pulse` | The market page's numbers for today: { listings, shops, sales, deals } (stored once per hour). | 2048 bytes |
+| POST | `/api/site/shop` | Inert capture of one shop page's stock (no shop title, owner or key): { channel, room, rows: [{ item, qty, price, fm }] } (at most 300). | 131072 bytes |
 | GET | `/api/skill-build` | One character's skills: ?job= and ?level= give the job line, SP per job, max levels and buff lengths. | - |
 | GET | `/api/skills` | The full skill catalog of the Classic world (3rd and 4th job are parked until the game has them). | - |
 | POST | `/api/skills` | File the skill catalog from meowdb: { skills: [...] } (up to 2000). | 2097152 bytes |
