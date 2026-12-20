@@ -14,6 +14,16 @@ import { fileURLToPath } from "node:url";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const SKIP = new Set(["node_modules", "data", "bin", "obj", "dist", "vendor", ".git"]);
+/** C7: runtime files (.mjs .js .css .cs) over 400 lines; tests, generated files, vendored code, offline tools, data and the archive are not counted. */
+function longFiles(dir, out = []) {
+  for (const name of readdirSync(dir)) {
+    if (SKIP.has(name) || name === "archive" || name === "tools" || name === "tests" || name === "fixtures" || name === "docs") continue;
+    const p = join(dir, name);
+    if (statSync(p).isDirectory()) longFiles(p, out);
+    else if (/[.](mjs|js|css|cs)$/.test(name) && !/[.](test|min|generated)[.]/.test(name) && !/generated/.test(name) && readFileSync(p, "utf8").split("\n").length > 401) out.push(relative(ROOT, p));
+  }
+  return out;
+}
 const flags = process.argv.slice(2).filter((a) => a.startsWith("--"));
 const quick = flags.includes("--quick");      // --quick leaves out the browser gates (look, accessibility, speed: about two minutes)
 const only = process.argv.slice(2).filter((a) => !a.startsWith("--"));   // "tests", "types" or "lint" to run one part
@@ -116,6 +126,12 @@ if (run("html")) {
   for (const d of ["shared", "msclassic", "personal", "monoframe"]) { try { walk(join(ROOT, d)); } catch { /* not here */ } }
   log += hits.length ? "inline styles:\n" + hits.join("\n") + "\n" : "";
   ratchet("inlineStyles", n);
+}
+
+// C7: no runtime file (.mjs .js .css .cs) over 400 lines. Not counted: tests, generated, vendored, tools, data, archive. Count may only go down.
+if (run("html")) {
+  const n = longFiles(ROOT).length;
+  ratchet("longFiles", n);
 }
 
 // keys, tokens and private keys must never reach git (scripts/secret-scan.mjs)

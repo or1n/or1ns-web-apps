@@ -18,6 +18,7 @@ const files = walk(ROOT).filter((f) => /\.(mjs|js)$/.test(f) && !/[\\/]chrome-ex
 let bad = 0;
 for (const f of files) { const r = spawnSync("node", ["--check", f], { encoding: "utf8" }); if (r.status) { bad++; add("syntax", relative(ROOT, f), false, (r.stderr || "").split("\n").find((l) => /Error/.test(l)) || "syntax error"); } }
 add("syntax", `${files.length} scripts`, bad === 0, bad ? `${bad} with errors` : "");
+try { const b = JSON.parse(readFileSync(join(ROOT, "scripts", "check-baseline.json"), "utf8")); add("size", "runtime files over 400 lines (C7 ratchet, check.mjs)", true, `${b.longFiles ?? "?"} allowed; goal 0`); } catch { add("size", "runtime files over 400 lines", null, "baseline unreadable"); }
 
 // 2) tests
 if (!fast) {
