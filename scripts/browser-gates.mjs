@@ -97,6 +97,9 @@ async function visit(dbg, base, suite, path, v, axeSrc, wantShot) {
     const ctx = (await tab.call("Page.createIsolatedWorld", { frameId: frame, worldName: "axe" })).executionContextId;
     await tab.eval(axeSrc, ctx);
     out.axe = await tab.eval(`axe.run(document, { runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"] }, resultTypes: ["violations"] }).then((r) => r.violations.map((x) => ({ id: x.id, nodes: x.nodes.length, where: x.nodes.slice(0, 3).map((n) => n.target.join(' ') + ' :: ' + String(n.any[0] ? n.any[0].message : n.failureSummary).slice(0, 110)) })))`, ctx);
+    // the look shot waits for fonts and every picture, then one frame, so a late font or icon never shifts pixels
+    await tab.eval(`Promise.all([document.fonts ? document.fonts.ready : 0, ...[...document.images].map((i) => (i.complete ? 0 : i.decode().catch(() => 0)))]).then(() => new Promise((r) => requestAnimationFrame(() => r(1))))`).catch(() => {});
+    await sleep(150);
     if (wantShot) out.png = Buffer.from((await tab.call("Page.captureScreenshot", { format: "png" })).data, "base64");
     return out;
   } finally { await tab.close(dbg); }
