@@ -31,7 +31,7 @@ Everything runs on one PC and listens on loopback only, one server per suite:
   before anything is served beyond this PC.
 - No route uses `SELECT *` (ratchet is 0); view DTOs with paging and caps are still being finished (§10.4, §13.2).
 - A loopback client must send a loopback `Host` name (or one in `allowedHosts` in `shared/security.json`), which blocks DNS rebinding (421 otherwise).
-- Done 2026-12-15: only the pinned extension id may call the hub; one CSP source (`shared/security.json` via `guard.mjs`); sensitive Origin-less writes (`/api/shutdown`, `/api/buffwatch/open`, `/api/feedback`) need the local write token (`X-MSC-Token`, file `write-token` in the user data folder; it keeps strangers and pasted commands out, not malware running as you).
+- Done 2026-12-15: only the pinned extension id may call the hub; one CSP source (`shared/security.json` via `guard.mjs`); sensitive Origin-less writes (`/api/shutdown`, `/api/mwatch/open`, `/api/feedback`) need the local write token (`X-MSC-Token`, file `write-token` in the user data folder; it keeps strangers and pasted commands out, not malware running as you).
 - Login: `shared/node/auth` (OIDC with PKCE, server-side sessions, CSRF, login limits) is built and tested but switched off (`auth.mode` in `shared/security.json`); until it is on, the servers rely on loopback.
 - Done 2026-12-20 (roadmap B7): `style-src 'self'` only, no inline styles (use classes, `sty()` from `shared/js/view.mjs`, `adoptCss()`). Still open: `connect-src`/`img-src` allow any https host.
 - Hosting on a NAS behind a reverse proxy with HTTPS, one domain per suite, is planned (§11).

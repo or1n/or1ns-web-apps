@@ -30,8 +30,7 @@ One shared design and code base and three suites of local web apps. Each suite i
 <img src="https://raw.githubusercontent.com/or1n/or1ns-web-shared/main/assets/app-icons/nx.png" width="20" height="20" alt=""> <b><a href="https://github.com/or1n/or1ns-web-msclassic-nx-portfolio">NX Portfolio</a></b><br>Cash items in meso and money<br><br>
 <img src="https://raw.githubusercontent.com/or1n/or1ns-web-shared/main/assets/app-icons/market.png" width="20" height="20" alt=""> <b><a href="https://github.com/or1n/or1ns-web-msclassic-market-chromium-extension">Chrome extension</a></b><br>Reads public market pages into the hub<br><br>
 <img src="https://raw.githubusercontent.com/or1n/or1ns-web-shared/main/assets/app-icons/buff.png" width="20" height="20" alt=""> <b><a href="https://github.com/or1n/or1ns-web-msclassic-tray">Tray</a></b><br>Starts and stops the servers<br><br>
-<img src="https://raw.githubusercontent.com/or1n/or1ns-web-shared/main/assets/app-icons/potion.png" width="20" height="20" alt=""> <b><a href="https://github.com/or1n/or1ns-web-msclassic-potion-market">Potion Market</a></b><br>Archived: potion prices per HP and MP<br><br>
-<img src="https://raw.githubusercontent.com/or1n/or1ns-web-shared/main/assets/app-icons/haste.png" width="20" height="20" alt=""> <b>MWatch</b> (in this repo, <code>msclassic/apps/buff-watch</code>)<br>Windows companion of Maple Watch: overlay, start key, recording<br><br>
+<img src="https://raw.githubusercontent.com/or1n/or1ns-web-shared/main/assets/app-icons/haste.png" width="20" height="20" alt=""> <b>MWatch</b> (in this repo, <code>msclassic/apps/mwatch</code>)<br>Windows companion of Maple Watch: overlay, start key, recording<br><br>
 
 </td>
 <td valign="top">
@@ -74,7 +73,7 @@ One Wiki page that merged the vitals overlay and the buff watch: it reads buff i
 ### Desktop apps (first version)
 | App | What it does | How it works | How it is coded |
 | --- | --- | --- | --- |
-| MWatch | Overlay, start key, recording and status for Maple Watch | Listens to the hub's event stream, draws click-through alerts, gets your key through Raw Input | C# on .NET 10, WinUI 3, MVVM, source-generated JSON, `LibraryImport`; `msclassic/apps/buff-watch` |
+| MWatch | Overlay, start key, recording and status for Maple Watch | Listens to the hub's event stream, draws click-through alerts, gets your key through Raw Input | C# on .NET 10, WinUI 3, MVVM, source-generated JSON, `LibraryImport`; `msclassic/apps/mwatch` |
 | MSClassic tray | Starts, stops and watches the MSClassic server | Reads `config.json`, runs `node`, restarts on folder changes | One shared C# tray program (`shared/tray`), WinUI 3 |
 | Personal tray | The same for the Personal suite on 8780 | Same program, other config | Same program |
 | Monoframe tray | The same for Monoframe on 8790 | Same program, other config | Same program |

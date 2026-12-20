@@ -133,7 +133,7 @@
   },
   "hub-hub-vitals-html": {
    "requests": 227,
-   "bytes": 469639,
+   "bytes": 309641,
    "loadMs": 227,
    "lcpMs": 408,
    "cls": 0.027
@@ -175,7 +175,7 @@
   },
   "hub-nx-portfolio": {
    "requests": 116,
-   "bytes": 534371,
+   "bytes": 327401,
    "loadMs": 219,
    "lcpMs": 144,
    "cls": 0

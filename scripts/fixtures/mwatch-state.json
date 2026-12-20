@@ -1,0 +1,12 @@
+{
+  "preset": "Default",
+  "sharing": true,
+  "count": "3 of 4",
+  "buffs": [{ "i": 0, "name": "Haste", "learned": true, "duration": 300, "cls": "up", "status": "up 4:12", "hotkey": "F1", "icon": "/api/icons/x.png" }],
+  "rec": { "i": 0, "name": "Haste", "armed": false, "secs": 0, "frames": 0, "session": "s1" },
+  "review": { "name": "Haste", "frames": 10, "kept": 8, "session": "s1" },
+  "cfg": { "key": "F9", "secs": 60, "every": 250, "autoStop": true },
+  "at": 1766000000000,
+  "seq": 7,
+  "arm": { "key": "F9", "armed": false }
+}

@@ -12,7 +12,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const check = process.argv.includes("--check"), priv = process.argv.includes("--private");
 const T = JSON.parse(readFileSync(join(root, "shared/design/tokens/maple.tokens.json"), "utf8"));
 const EXT = join(root, "msclassic/apps/chrome-extensions/msclassic-market");
-const MW = join(root, "msclassic/apps/buff-watch/MWatch");
+const MW = join(root, "msclassic/apps/mwatch/MWatch");
 let stale = 0;
 const out = (file, text) => {
   if (check) { if (!existsSync(file) || readFileSync(file, "utf8") !== text) { stale++; console.error("out of date: " + file); } return; }

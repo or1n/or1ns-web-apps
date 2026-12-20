@@ -17,7 +17,7 @@ async function get(url, ms = 8000) {
 }
 
 const procs = (() => { try { return execFileSync("tasklist", ["/fo", "csv", "/nh"], { encoding: "utf8" }).toLowerCase(); } catch { return ""; } })();
-for (const [name, label] of [["msclassictray.exe", "MSClassic tray"], ["bwatcher.exe", "MWatch"]]) say(procs.includes(`"${name}"`), `${label} is running`);
+for (const [name, label] of [["msclassictray.exe", "MSClassic tray"], ["mwatch.exe", "MWatch"]]) say(procs.includes(`"${name}"`), `${label} is running`);
 
 const health = await get(`${HUB}/__health`);
 say(health.status === 200 && /"ok":true/.test(health.text), "hub /__health", health.status === 200 ? "" : `status ${health.status}`);
