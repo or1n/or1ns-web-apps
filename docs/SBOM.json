@@ -1,0 +1,123 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.5",
+  "version": 1,
+  "metadata": {
+    "component": {
+      "type": "application",
+      "name": "or1n-web-apps",
+      "bom-ref": "or1n-web-apps",
+      "version": "0.0.189"
+    }
+  },
+  "components": [
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40biomejs/biome@2.6.11",
+      "name": "@biomejs/biome",
+      "version": "2.6.11",
+      "purl": "pkg:npm/%40biomejs/biome@2.6.11",
+      "scope": "optional",
+      "properties": [
+        {
+          "name": "msc:declared-in",
+          "value": "package.json"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40types/node@26.6.12",
+      "name": "@types/node",
+      "version": "26.6.12",
+      "purl": "pkg:npm/%40types/node@26.6.12",
+      "scope": "optional",
+      "properties": [
+        {
+          "name": "msc:declared-in",
+          "value": "package.json"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/axe-core@4.14.1",
+      "name": "axe-core",
+      "version": "4.14.1",
+      "purl": "pkg:npm/axe-core@4.14.1",
+      "scope": "optional",
+      "properties": [
+        {
+          "name": "msc:declared-in",
+          "value": "package.json"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "vendored:axe-core@4.14.1",
+      "name": "axe-core",
+      "version": "4.14.1",
+      "scope": "required",
+      "properties": [
+        {
+          "name": "msc:vendored-at",
+          "value": "scripts/vendor/axe-core"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/lit-html@3.3.3",
+      "name": "lit-html",
+      "version": "3.3.3",
+      "purl": "pkg:npm/lit-html@3.3.3",
+      "scope": "optional",
+      "properties": [
+        {
+          "name": "msc:declared-in",
+          "value": "package.json"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "vendored:lit-html@3.3.3",
+      "name": "lit-html",
+      "version": "3.3.3",
+      "scope": "required",
+      "properties": [
+        {
+          "name": "msc:vendored-at",
+          "value": "shared/vendor/lit-html"
+        }
+      ]
+    },
+    {
+      "type": "platform",
+      "bom-ref": "node@26.15.0",
+      "name": "node",
+      "version": "26.15.0",
+      "properties": [
+        {
+          "name": "msc:note",
+          "value": "built-ins only (node:http, node:sqlite, node:crypto); no npm packages at runtime"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/typescript@7.0.2",
+      "name": "typescript",
+      "version": "7.0.2",
+      "purl": "pkg:npm/typescript@7.0.2",
+      "scope": "optional",
+      "properties": [
+        {
+          "name": "msc:declared-in",
+          "value": "package.json"
+        }
+      ]
+    }
+  ]
+}

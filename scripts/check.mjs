@@ -113,6 +113,8 @@ if (run("html")) {
     hosts += (code.match(/https?:\/\/(127\.0\.0\.1|localhost)(:\d+)?/g) || []).length;
   }
   ratchet("selectStar", star);
+  // G-7: SQL built with ${} in hub and personal server code (placeholders and schema helpers are allow-listed in scripts/lib/sql-interp.mjs); only goes down
+  ratchet("sqlInterpolations", (await import("./lib/sql-interp.mjs")).countTree(ROOT));
   ratchet("hostUrls", hosts);
 }
 

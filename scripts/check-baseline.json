@@ -7,5 +7,6 @@
   "wideTypeErrors": 0,
   "rawColors": 51,
   "inlineStyles": 1,
-  "longFiles": 0
+  "longFiles": 0,
+  "sqlInterpolations": 100
 }
