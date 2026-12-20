@@ -103,6 +103,19 @@ if (run("tokens")) {
   ratchet("rawColors", raw);
 }
 
+// B7: the page policy has no style-src 'unsafe-inline', so a style="..." attribute, a <style> element or setAttribute("style") in served code
+// would be blocked in the browser. Use classes, sty() (shared/js/view.mjs) or adoptCss() (shared/js/css-sheet.mjs). Count may only go down (0).
+// Not counted: the Chrome extension (its own pages, not served under the suite policy), tests, fixtures and comment lines.
+if (run("html")) {
+  let n = 0; const hits = [];
+  const walk = (d) => { for (const name of readdirSync(d)) { if (SKIP.has(name) || name === "chrome-extensions" || name === "fixtures") continue; const p = join(d, name); if (statSync(p).isDirectory()) walk(p); else if (/\.(html|m?js)$/.test(name) && !/\.test\.m?js$/.test(name)) {
+    readFileSync(p, "utf8").split("\n").forEach((l, i) => { if (/^\s*(\/\/|\*|\/\*)/.test(l)) return; const m = l.match(/\sstyle\s*=\s*["'$\\{]|<style[\s>]|setAttribute\(\s*["']style["']/g); if (m) { n += m.length; hits.push(`${p}:${i + 1}`); } });
+  } } };
+  for (const d of ["shared", "msclassic", "personal", "monoframe"]) { try { walk(join(ROOT, d)); } catch { /* not here */ } }
+  log += hits.length ? "inline styles:\n" + hits.join("\n") + "\n" : "";
+  ratchet("inlineStyles", n);
+}
+
 // keys, tokens and private keys must never reach git (scripts/secret-scan.mjs)
 if (run("secrets")) {
   const { scanTree } = await import("./secret-scan.mjs");
@@ -111,15 +124,15 @@ if (run("secrets")) {
   else say("secrets: none");
 }
 
-// the extension in a real browser (scripts/e2e-extension.mjs): runs when E2E_BROWSER names a Chrome that accepts --load-extension (Chrome for Testing or
-// Chromium), or when asked for by name (node scripts/check.mjs extension). Without such a browser it is skipped and says so; it never fails a run for that.
-if (process.env.E2E_BROWSER ? run("extension") : only.includes("extension")) {
+// the extension in a real browser (scripts/e2e-extension.mjs): runs in every full check with the installed Chrome (Stable, Beta, Dev, Edge) or the browser E2E_BROWSER names; it
+// loads the extension through the DevTools command Extensions.loadUnpacked. Without a browser it is skipped and says so; it never fails a run for that.
+if (run("extension")) {
   const r = spawnSync(process.execPath, [join(ROOT, "scripts", "e2e-extension.mjs")], { cwd: ROOT, encoding: "utf8" });
   const tail = String(r.stdout || "").trim().split("\n").slice(-12).join("\n");
   if (r.status === 0) say("extension: browser test passed");
   else if (r.status === 2) say("extension: browser test skipped (no Chrome that loads extensions; set E2E_BROWSER)");
   else { failed = true; say(`extension: browser test FAILED\n${tail}`); }
-} else say("extension: browser test not run (set E2E_BROWSER to a Chrome for Testing or Chromium to include it)");
+} else say("extension: browser test not run (only part of a full check)");
 
 writeFileSync(BASE, JSON.stringify(base, null, 2) + "\n");
 writeFileSync(LOG, log);

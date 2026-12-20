@@ -31,6 +31,10 @@ const SERVERS = [["hub", "msclassic", "/health"], ["hub ready", "msclassic", "/r
 const up = new Set();
 for (const [n, suite, p] of SERVERS) { const r = await get(suiteOrigin(suite) + p); if (r.status) up.add(suite); add("servers", `${n} :${suitePort(suite)}`, r.status ? r.status < 500 && (p !== "/ready" || r.ok) : null, r.status ? "" : "not running (start it from its tray)"); }
 const HUB = suiteOrigin("msclassic");
+{ // B10: the slowest SQL query shapes the hub has seen since it started (over 100 ms); shown, never a failure
+  const r = up.has("msclassic") ? await get(HUB + "/ready") : null, sq = r?.json?.slow_queries;
+  add("performance", "slowest SQL query", sq ? true : null, !sq ? "hub not running or not on this PC" : sq.top.length ? `${sq.top[0].max_ms} ms: ${sq.top[0].shape.slice(0, 80)} (${sq.slow} slow of ${sq.queries})` : `none over ${sq.threshold_ms} ms (${sq.queries} queries)`);
+}
 for (const [p, check] of /** @type {[string, ((j: any) => unknown) | null][]} */ ([["/api/inflation", (j) => j && j.best && j.forecast], ["/api/market-calibration", (j) => j && j.priors], ["/api/scan-plan?scope=scrolls", (j) => j && j.total > 0], ["/api/crate-queue", (j) => j && j.crates?.length], ["/api/storage", (j) => j && j.local], ["/robots.txt", null]])) {
   const r = p === "/robots.txt" ? { ok: (await fetch(HUB + p).then((x) => x.text(), () => "")).includes("Disallow"), json: 1 } : await get(HUB + p);
   add("hub endpoints", p, up.has("msclassic") ? !!(r.ok && (!check || check(r.json))) : null, !up.has("msclassic") ? "hub not running: cannot tell" : r.ok ? "" : "no answer");
