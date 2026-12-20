@@ -24,4 +24,14 @@ for (const [lib, files] of Object.entries(LIBS)) {
   writeFileSync(join(to, "VERSION"), version + "\n");
   notes.push(`${lib} ${version}: ${files.length} files`);
 }
+// axe-core (MPL-2.0, used only by scripts/browser-gates.mjs, never served to a page): vendored whole-file with its licence beside it
+{
+  const from = join(ROOT, "node_modules", "axe-core"), to = join(ROOT, "scripts", "vendor", "axe-core");
+  rmSync(to, { recursive: true, force: true }); mkdirSync(to, { recursive: true });
+  for (const f of ["axe.min.js", "LICENSE"]) cpSync(join(from, f), join(to, f));
+  const v = JSON.parse(readFileSync(join(from, "package.json"), "utf8")).version;
+  writeFileSync(join(to, "VERSION"), v + "\n");
+  writeFileSync(join(to, "NOTICE.md"), `axe-core ${v}, Deque Systems, MPL-2.0 (see LICENSE). Unmodified axe.min.js; source: https://github.com/dequelabs/axe-core. Used only by scripts/browser-gates.mjs.\n`);
+  notes.push(`axe-core ${v}: 2 files (scripts/vendor)`);
+}
 console.log(notes.join("\n"));

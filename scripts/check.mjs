@@ -14,7 +14,9 @@ import { fileURLToPath } from "node:url";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const SKIP = new Set(["node_modules", "data", "bin", "obj", "dist", "vendor", ".git"]);
-const only = process.argv.slice(2);            // "tests", "types" or "lint" to run one part
+const flags = process.argv.slice(2).filter((a) => a.startsWith("--"));
+const quick = flags.includes("--quick");      // --quick leaves out the browser gates (look, accessibility, speed: about two minutes)
+const only = process.argv.slice(2).filter((a) => !a.startsWith("--"));   // "tests", "types" or "lint" to run one part
 const run = (part) => !only.length || only.includes(part);
 const BASE = join(ROOT, "scripts", "check-baseline.json");
 const base = (() => { try { return JSON.parse(readFileSync(BASE, "utf8")); } catch { return {}; } })();
@@ -134,9 +136,21 @@ if (run("extension")) {
   else { failed = true; say(`extension: browser test FAILED\n${tail}`); }
 } else say("extension: browser test not run (only part of a full check)");
 
+// C6 browser gates (scripts/browser-gates.mjs): screenshots in dark mode with the menu on the left, axe-core accessibility counts and speed
+// budgets for every page of every app, on a throwaway copy with empty data. Uses the installed Chrome / Edge by itself; skipped (and said so) without one
+// or with --quick. Update the baselines after an intended change:  node scripts/browser-gates.mjs --update
+if (only.includes("browser") || (!only.length && !quick)) {
+  const r = spawnSync(process.execPath, [join(ROOT, "scripts", "browser-gates.mjs")], { cwd: ROOT, encoding: "utf8", timeout: 600000 });
+  const out = String(r.stdout || "").trim().split("\n");
+  log += out.join("\n") + "\n";
+  if (r.status === 0) say(`browser gates: ${out.at(-1)}`);
+  else if (r.status === 2) say("browser gates: skipped (no Chrome or Edge found; set E2E_BROWSER)");
+  else { failed = true; say(`browser gates: FAILED\n${out.filter((l) => /^FAIL|^browser gates/.test(l)).slice(0, 25).join("\n")}\n(full list in the log)`); }
+} else say(`browser gates: not run (${quick ? "--quick" : "part not selected"})`);
+
 writeFileSync(BASE, JSON.stringify(base, null, 2) + "\n");
 writeFileSync(LOG, log);
 // a stamp release.mjs reads: a full, passing check in the last hour lets --skip-check through (A8, A10)
-if (!only.length) writeFileSync(join(ROOT, "data", "logs", "last-check.json"), JSON.stringify({ ok: !failed, at: new Date().toISOString(), node: process.version }) + "\n");
+if (!only.length && !quick) writeFileSync(join(ROOT, "data", "logs", "last-check.json"), JSON.stringify({ ok: !failed, at: new Date().toISOString(), node: process.version }) + "\n");
 say(`${failed ? "FAILED" : "ok"} — full output: ${relative(process.cwd(), LOG)}`);
 process.exit(failed ? 1 : 0);
