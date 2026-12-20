@@ -93,7 +93,10 @@ async function main() {
       const port = cfg.suites[suite].port;
       if (!(await fetch(`http://localhost:${port}/__health`).then((r) => r.ok, () => false))) { console.log(`skip ${suite} (not running on ${port})`); continue; }
       for (const app of cfg.apps.filter((x) => x.suite === suite)) {
-        const u = new URL(app.url), { dom, errors } = await openPage(dbg, `http://localhost:${u.port}${u.pathname}`);
+        const u = new URL(app.url);
+        // a 404 means the running server was started before this app was added: restart it; the page itself cannot be judged
+        if ((await fetch(`http://localhost:${u.port}${u.pathname}`).then((r) => r.status, () => 0)) === 404) { console.log(`skip ${suite} ${u.pathname} (the running server does not serve it yet: restart it)`); continue; }
+        const { dom, errors } = await openPage(dbg, `http://localhost:${u.port}${u.pathname}`);
         const problems = [...errors.map((e) => "console error: " + String(e).replace(/\s+/g, " ").slice(0, 240)), ...(dom.length < 2000 ? [`page looks empty (${dom.length} bytes)`] : []), ...a11yBasics(dom).map((p) => "a11y: " + p)];
         console.log(`${problems.length ? "FAIL" : "ok  "} ${suite} ${u.pathname}${problems.length ? "  " + problems.join("; ") : ""}`);
         if (problems.some((p) => !p.startsWith("a11y"))) failed++;

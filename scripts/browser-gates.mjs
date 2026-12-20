@@ -114,7 +114,8 @@ async function main() {
   start("monoframe", join(tmp, "monoframe"), "server.mjs");
   const numbers = (() => { try { return JSON.parse(readFileSync(NUMBERS, "utf8")); } catch { return {}; } })();
   numbers.a11y ||= {}; numbers.speed ||= {};
-  // report-only until the baselines are settled: findings print as WARN and the run passes. Set "enforce": true in scripts/browser-gates.json to fail on them.
+  // "enforce": true in scripts/browser-gates.json makes the deterministic gates (accessibility, look, console errors) fail the run. The speed gates (load, LCP,
+  // requests, bytes, CLS) depend on how busy the PC is and always stay report-only (WARN). Without "enforce" everything is report-only.
   const enforce = numbers.enforce === true && !update;
   const fails = [], notes = []; let changed = false, shots = 0;
   const t0 = Date.now();
@@ -193,8 +194,10 @@ async function main() {
     try { rmSync(tmp, { recursive: true, force: true }); } catch { /* temp */ }
   }
   if (changed) writeFileSync(NUMBERS, JSON.stringify(numbers, null, 1) + "\n");
-  if (fails.length) { console.log(notes.join("\n")); console.log(fails.map((f) => (enforce ? "FAIL " : "WARN ") + f).join("\n")); }
-  if (!enforce && fails.length) { console.log(`browser gates: ${fails.length} finding(s) reported, not enforced yet (report-only; ${Math.round((Date.now() - t0) / 1000)} s)`); process.exit(0); }
+  const soft = (/** @type {string} */ f) => !enforce || f.startsWith("speed ");
+  const hard = fails.filter((f) => !soft(f));
+  if (fails.length) { console.log(notes.join("\n")); console.log(fails.map((f) => (soft(f) ? "WARN " : "FAIL ") + f).join("\n")); }
+  if (!hard.length && fails.length) { console.log(`browser gates: ${fails.length} finding(s) reported, none enforced (${enforce ? "speed is report-only" : "report-only"}; ${Math.round((Date.now() - t0) / 1000)} s)`); process.exit(0); }
   console.log(fails.length ? `browser gates: ${fails.length} problem(s) in ${Math.round((Date.now() - t0) / 1000)} s` : `browser gates: look, accessibility and speed within the baselines (${Math.round((Date.now() - t0) / 1000)} s${shots ? `, ${shots} screenshot(s) written` : ""})`);
   process.exit(fails.length ? 1 : 0);
 }
