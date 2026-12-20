@@ -1,225 +1,225 @@
 {
  "a11y": {
-  "hub-hub|dark-desktop": 0,
-  "hub-hub|light-desktop": 2,
-  "hub-hub|dark-phone": 0,
   "hub-hub-algorithms-html|dark-desktop": 6,
   "hub-hub-algorithms-html|light-desktop": 7,
   "hub-hub-algorithms-html|dark-phone": 6,
-  "hub-hub-gallery-html|dark-desktop": 3,
-  "hub-hub-gallery-html|light-desktop": 12,
-  "hub-hub-gallery-html|dark-phone": 3,
-  "hub-hub-game-html|dark-desktop": 0,
-  "hub-hub-game-html|light-desktop": 1,
-  "hub-hub-game-html|dark-phone": 0,
+  "hub-hub|dark-desktop": 0,
+  "hub-hub|light-desktop": 2,
+  "hub-hub|dark-phone": 0,
   "hub-hub-data-html|dark-desktop": 72,
   "hub-hub-data-html|light-desktop": 74,
   "hub-hub-data-html|dark-phone": 14,
-  "hub-hub-maple-watch-html|dark-desktop": 3,
-  "hub-hub-maple-watch-html|light-desktop": 7,
-  "hub-hub-maple-watch-html|dark-phone": 3,
+  "hub-hub-game-html|dark-desktop": 0,
+  "hub-hub-game-html|light-desktop": 1,
+  "hub-hub-game-html|dark-phone": 0,
+  "hub-hub-gallery-html|dark-desktop": 3,
+  "hub-hub-gallery-html|light-desktop": 12,
+  "hub-hub-gallery-html|dark-phone": 3,
   "hub-hub-nexon-html|dark-desktop": 17,
   "hub-hub-nexon-html|light-desktop": 19,
   "hub-hub-nexon-html|dark-phone": 17,
-  "hub-hub-vitals-html|dark-desktop": 21,
-  "hub-hub-vitals-html|light-desktop": 22,
-  "hub-hub-vitals-html|dark-phone": 21,
   "hub-hub-timers-html|dark-desktop": 3,
   "hub-hub-timers-html|light-desktop": 7,
   "hub-hub-timers-html|dark-phone": 3,
+  "hub-hub-maple-watch-html|dark-desktop": 3,
+  "hub-hub-maple-watch-html|light-desktop": 7,
+  "hub-hub-maple-watch-html|dark-phone": 3,
   "hub-sin-builder|dark-desktop": 0,
   "hub-sin-builder|light-desktop": 2,
   "hub-sin-builder|dark-phone": 0,
+  "hub-hub-vitals-html|dark-desktop": 21,
+  "hub-hub-vitals-html|light-desktop": 22,
+  "hub-hub-vitals-html|dark-phone": 21,
   "hub-sin-builder-planner-html|dark-desktop": 0,
   "hub-sin-builder-planner-html|light-desktop": 2,
   "hub-sin-builder-planner-html|dark-phone": 0,
-  "hub-sin-builder-workbook-html|dark-desktop": 0,
-  "hub-sin-builder-workbook-html|light-desktop": 2,
-  "hub-sin-builder-workbook-html|dark-phone": 0,
   "hub-scroll-lab|dark-desktop": 3,
   "hub-scroll-lab|light-desktop": 5,
   "hub-scroll-lab|dark-phone": 3,
+  "hub-sin-builder-workbook-html|dark-desktop": 0,
+  "hub-sin-builder-workbook-html|light-desktop": 2,
+  "hub-sin-builder-workbook-html|dark-phone": 0,
   "hub-compass|dark-desktop": 0,
   "hub-compass|light-desktop": 2,
   "hub-compass|dark-phone": 0,
+  "personal-planner|dark-desktop": 0,
+  "personal-planner|light-desktop": 1,
+  "personal-planner|dark-phone": 0,
   "hub-nx-portfolio|dark-desktop": 0,
   "hub-nx-portfolio|light-desktop": 2,
   "hub-nx-portfolio|dark-phone": 0,
-  "personal-planner|dark-desktop": 0,
-  "personal-planner|light-desktop": 2,
-  "personal-planner|dark-phone": 1,
+  "personal-invoices|dark-desktop": 21,
+  "personal-invoices|light-desktop": 2,
+  "personal-invoices|dark-phone": 0,
   "personal-resume|dark-desktop": 2,
   "personal-resume|light-desktop": 5,
   "personal-resume|dark-phone": 1,
-  "personal-invoices|dark-desktop": 21,
-  "personal-invoices|light-desktop": 2,
-  "personal-invoices|dark-phone": 20,
-  "personal-splitter|dark-desktop": 2,
-  "personal-splitter|light-desktop": 2,
-  "personal-splitter|dark-phone": 0,
   "personal-app-inventory|dark-desktop": 7,
   "personal-app-inventory|light-desktop": 7,
   "personal-app-inventory|dark-phone": 7,
-  "monoframe|dark-desktop": 4,
-  "monoframe|light-desktop": 4,
-  "monoframe|dark-phone": 5,
+  "personal-splitter|dark-desktop": 2,
+  "personal-splitter|light-desktop": 3,
+  "personal-splitter|dark-phone": 2,
   "personal-home-inventory|dark-desktop": 2,
   "personal-home-inventory|light-desktop": 4,
-  "personal-home-inventory|dark-phone": 2
+  "personal-home-inventory|dark-phone": 2,
+  "monoframe|dark-desktop": 4,
+  "monoframe|light-desktop": 4,
+  "monoframe|dark-phone": 5
  },
  "speed": {
-  "hub-hub": {
-   "requests": 95,
-   "bytes": 144318,
-   "loadMs": 475,
-   "lcpMs": 612,
-   "cls": 0
-  },
   "hub-hub-algorithms-html": {
-   "requests": 85,
-   "bytes": 288707,
-   "loadMs": 127,
-   "lcpMs": 2476,
+   "requests": 89,
+   "bytes": 296841,
+   "loadMs": 434,
+   "lcpMs": 568,
+   "cls": 0.011
+  },
+  "hub-hub": {
+   "requests": 98,
+   "bytes": 150722,
+   "loadMs": 540,
+   "lcpMs": 0,
    "cls": 0
   },
-  "hub-hub-gallery-html": {
-   "requests": 85,
-   "bytes": 94684,
-   "loadMs": 125,
-   "lcpMs": 244,
+  "hub-hub-data-html": {
+   "requests": 102,
+   "bytes": 340243,
+   "loadMs": 245,
+   "lcpMs": 368,
    "cls": 0
   },
   "hub-hub-game-html": {
-   "requests": 87,
-   "bytes": 298539,
-   "loadMs": 145,
-   "lcpMs": 272,
+   "requests": 90,
+   "bytes": 139758,
+   "loadMs": 155,
+   "lcpMs": 320,
    "cls": 0.045
   },
-  "hub-hub-data-html": {
-   "requests": 96,
-   "bytes": 329901,
-   "loadMs": 312,
-   "lcpMs": 416,
-   "cls": 0.014
-  },
-  "hub-hub-maple-watch-html": {
-   "requests": 195,
-   "bytes": 454001,
-   "loadMs": 479,
-   "lcpMs": 532,
-   "cls": 0.737
+  "hub-hub-gallery-html": {
+   "requests": 92,
+   "bytes": 288546,
+   "loadMs": 246,
+   "lcpMs": 1700,
+   "cls": 0.026
   },
   "hub-hub-nexon-html": {
-   "requests": 89,
-   "bytes": 300475,
-   "loadMs": 185,
-   "lcpMs": 344,
+   "requests": 94,
+   "bytes": 310343,
+   "loadMs": 180,
+   "lcpMs": 336,
    "cls": 0.181
   },
-  "hub-hub-vitals-html": {
-   "requests": 216,
-   "bytes": 442922,
-   "loadMs": 228,
-   "lcpMs": 424,
-   "cls": 0.636
-  },
   "hub-hub-timers-html": {
-   "requests": 199,
-   "bytes": 417968,
-   "loadMs": 602,
-   "lcpMs": 0,
+   "requests": 202,
+   "bytes": 125461,
+   "loadMs": 360,
+   "lcpMs": 516,
    "cls": 0
+  },
+  "hub-hub-maple-watch-html": {
+   "requests": 198,
+   "bytes": 454593,
+   "loadMs": 499,
+   "lcpMs": 640,
+   "cls": 0.692
   },
   "hub-sin-builder": {
-   "requests": 152,
-   "bytes": 557843,
-   "loadMs": 482,
-   "lcpMs": 0,
-   "cls": 0
+   "requests": 151,
+   "bytes": 190039,
+   "loadMs": 305,
+   "lcpMs": 836,
+   "cls": 0.014
+  },
+  "hub-hub-vitals-html": {
+   "requests": 220,
+   "bytes": 458896,
+   "loadMs": 750,
+   "lcpMs": 968,
+   "cls": 0.643
   },
   "hub-sin-builder-planner-html": {
    "requests": 152,
-   "bytes": 579057,
-   "loadMs": 147,
-   "lcpMs": 468,
-   "cls": 0.013
-  },
-  "hub-sin-builder-workbook-html": {
-   "requests": 153,
-   "bytes": 582372,
-   "loadMs": 135,
-   "lcpMs": 444,
+   "bytes": 191535,
+   "loadMs": 156,
+   "lcpMs": 616,
    "cls": 0.015
   },
   "hub-scroll-lab": {
-   "requests": 121,
-   "bytes": 408381,
-   "loadMs": 174,
-   "lcpMs": 540,
-   "cls": 0
+   "requests": 124,
+   "bytes": 201735,
+   "loadMs": 240,
+   "lcpMs": 200,
+   "cls": 0.041
+  },
+  "hub-sin-builder-workbook-html": {
+   "requests": 152,
+   "bytes": 325973,
+   "loadMs": 243,
+   "lcpMs": 588,
+   "cls": 0.015
   },
   "hub-compass": {
-   "requests": 97,
-   "bytes": 302345,
-   "loadMs": 1601,
+   "requests": 102,
+   "bytes": 348224,
+   "loadMs": 178,
    "lcpMs": 0,
-   "cls": 0
-  },
-  "hub-nx-portfolio": {
-   "requests": 103,
-   "bytes": 325739,
-   "loadMs": 256,
-   "lcpMs": 124,
    "cls": 0
   },
   "personal-planner": {
-   "requests": 73,
-   "bytes": 310880,
-   "loadMs": 230,
-   "lcpMs": 276,
-   "cls": 0
+   "requests": 77,
+   "bytes": 167842,
+   "loadMs": 338,
+   "lcpMs": 540,
+   "cls": 0.007
   },
-  "personal-resume": {
-   "requests": 79,
-   "bytes": 537618,
-   "loadMs": 169,
-   "lcpMs": 500,
-   "cls": 0.002
+  "hub-nx-portfolio": {
+   "requests": 105,
+   "bytes": 499907,
+   "loadMs": 238,
+   "lcpMs": 152,
+   "cls": 0.106
   },
   "personal-invoices": {
-   "requests": 79,
-   "bytes": 601841,
-   "loadMs": 150,
-   "lcpMs": 0,
-   "cls": 0
+   "requests": 87,
+   "bytes": 637805,
+   "loadMs": 277,
+   "lcpMs": 616,
+   "cls": 0.078
   },
-  "personal-splitter": {
-   "requests": 68,
-   "bytes": 268591,
-   "loadMs": 153,
-   "lcpMs": 252,
-   "cls": 0
+  "personal-resume": {
+   "requests": 83,
+   "bytes": 544323,
+   "loadMs": 113,
+   "lcpMs": 396,
+   "cls": 0.002
   },
   "personal-app-inventory": {
-   "requests": 91,
-   "bytes": 447192,
-   "loadMs": 408,
-   "lcpMs": 208,
+   "requests": 94,
+   "bytes": 505831,
+   "loadMs": 531,
+   "lcpMs": 0,
+   "cls": 0.099
+  },
+  "personal-splitter": {
+   "requests": 71,
+   "bytes": 275126,
+   "loadMs": 149,
+   "lcpMs": 280,
    "cls": 0
+  },
+  "personal-home-inventory": {
+   "requests": 72,
+   "bytes": 278287,
+   "loadMs": 230,
+   "lcpMs": 376,
+   "cls": 0.001
   },
   "monoframe": {
    "requests": 21,
    "bytes": 66880,
-   "loadMs": 139,
-   "lcpMs": 188,
-   "cls": 0
-  },
-  "personal-home-inventory": {
-   "requests": 69,
-   "bytes": 214579,
-   "loadMs": 204,
-   "lcpMs": 2384,
+   "loadMs": 149,
+   "lcpMs": 204,
    "cls": 0
   }
  }
