@@ -40,6 +40,16 @@
     "/api/log": {
       "post": {
         "summary": "Page errors and notes from the browser go to the server log (cut to plain fields).",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
         "x-max-body-bytes": 262144,
         "responses": {
           "200": {
@@ -87,6 +97,16 @@
     "/api/shutdown": {
       "post": {
         "summary": "Stop the hub (needs the local write token when sent without an Origin).",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
         "x-max-body-bytes": 1024,
         "responses": {
           "200": {
@@ -512,6 +532,16 @@
     "/api/game/extract": {
       "post": {
         "summary": "Run the game extract again from the installed game (needs the local write token when sent without an Origin); the new, edited and removed items are reported in /api/game/status.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
         "x-max-body-bytes": 1024,
         "responses": {
           "200": {
@@ -529,6 +559,16 @@
     "/api/game/refused/clear": {
       "post": {
         "summary": "Forget the list of refused items (the pop-up's dismiss).",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
         "x-max-body-bytes": 1024,
         "responses": {
           "200": {
@@ -699,6 +739,16 @@
     "/api/ledger/snapshot": {
       "post": {
         "summary": "Take today's snapshot now (it also runs hourly): adds only the items that have no row for today.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
         "x-max-body-bytes": 1024,
         "responses": {
           "200": {
@@ -766,6 +816,16 @@
             }
           }
         ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
         "x-max-body-bytes": 2097152,
         "responses": {
           "200": {
@@ -793,6 +853,16 @@
             }
           }
         ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
         "x-max-body-bytes": 65536,
         "responses": {
           "200": {
@@ -820,6 +890,16 @@
             }
           }
         ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
         "x-max-body-bytes": 65536,
         "responses": {
           "200": {
@@ -1586,6 +1666,16 @@
     "/api/overlay/live": {
       "post": {
         "summary": "live preview while designing: MWatch draws the design over the game until 'on' is false",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
         "x-max-body-bytes": 16777216,
         "responses": {
           "200": {
@@ -1603,6 +1693,16 @@
     "/api/overlay/alert": {
       "post": {
         "summary": "Buff alerts: the Maple Watch page posts one when a buff is gone; the overlay window polls the latest one.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
         "x-max-body-bytes": 65536,
         "responses": {
           "200": {
@@ -1634,6 +1734,16 @@
     "/api/nx-teach": {
       "post": {
         "summary": "a recording's own notes (the map-change recorder: brightness and match scores per look) next to its pictures NX reader: an icon you named after it was not recognised (its picture and how the matching ",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
         "x-max-body-bytes": 16777216,
         "responses": {
           "200": {
@@ -1648,9 +1758,19 @@
         }
       }
     },
-    "/api/buffwatch/sendkey": {
+    "/api/mwatch/sendkey": {
       "post": {
         "summary": "Key send request (W3): the page asks, MWatch decides. Off by default in MWatch; this route only checks the key name and the rate.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
         "x-max-body-bytes": 4096,
         "responses": {
           "200": {
@@ -1668,6 +1788,16 @@
     "/api/meowdb/api-capture": {
       "post": {
         "summary": "The JSON behind meowdb's price charts: the daily history (asking prices as 'meowdb', sold prices as 'meowdb-sold') and the market summary are filed straight into the database (daily_prices, meowdb_mar",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
         "x-max-body-bytes": 16777216,
         "responses": {
           "200": {
@@ -1685,6 +1815,16 @@
     "/api/mesowatch/item": {
       "post": {
         "summary": "The write routes for crafting, NPC shops, looks, the item index and fashion were removed: nothing posted to them (lib/direct-ingest.mjs files them from the direct readers). One item from meso.watch, r",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
         "x-max-body-bytes": 16777216,
         "responses": {
           "200": {
@@ -1702,6 +1842,16 @@
     "/api/fix-categories": {
       "post": {
         "summary": "Read /api/fix-categories",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
         "x-max-body-bytes": 1024,
         "responses": {
           "200": {
@@ -1719,6 +1869,16 @@
     "/api/meowdb/card": {
       "post": {
         "summary": "Read /api/meowdb/card",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
         "x-max-body-bytes": 16777216,
         "responses": {
           "200": {
@@ -1733,9 +1893,19 @@
         }
       }
     },
-    "/api/buffwatch/note": {
+    "/api/mwatch/note": {
       "post": {
-        "summary": "Write /api/buffwatch/note",
+        "summary": "Write /api/mwatch/note",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
         "x-max-body-bytes": 4194304,
         "responses": {
           "200": {
@@ -1750,9 +1920,19 @@
         }
       }
     },
-    "/api/buffwatch/frame": {
+    "/api/mwatch/frame": {
       "post": {
-        "summary": "Write /api/buffwatch/frame",
+        "summary": "Write /api/mwatch/frame",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
         "x-max-body-bytes": 8388608,
         "responses": {
           "200": {
@@ -1767,9 +1947,9 @@
         }
       }
     },
-    "/api/buffwatch/sessions": {
+    "/api/mwatch/sessions": {
       "get": {
-        "summary": "Read /api/buffwatch/sessions",
+        "summary": "Read /api/mwatch/sessions",
         "responses": {
           "200": {
             "description": "OK"
@@ -1783,9 +1963,9 @@
         }
       }
     },
-    "/api/buffwatch/file": {
+    "/api/mwatch/file": {
       "get": {
-        "summary": "Read /api/buffwatch/file",
+        "summary": "Read /api/mwatch/file",
         "responses": {
           "200": {
             "description": "OK"
@@ -1799,9 +1979,9 @@
         }
       }
     },
-    "/api/buffwatch/frames": {
+    "/api/mwatch/frames": {
       "get": {
-        "summary": "Read /api/buffwatch/frames",
+        "summary": "Read /api/mwatch/frames",
         "responses": {
           "200": {
             "description": "OK"
@@ -1815,9 +1995,19 @@
         }
       }
     },
-    "/api/buffwatch/open": {
+    "/api/mwatch/open": {
       "post": {
-        "summary": "Write /api/buffwatch/open",
+        "summary": "Write /api/mwatch/open",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
         "x-max-body-bytes": 4096,
         "responses": {
           "200": {
@@ -1832,9 +2022,19 @@
         }
       }
     },
-    "/api/buffwatch/arm": {
+    "/api/mwatch/arm": {
       "post": {
         "summary": "Start key: the page arms a key; MWatch (which only reads whether that key is down) reports a press; the page picks it up.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
         "x-max-body-bytes": 4096,
         "responses": {
           "200": {
@@ -1849,9 +2049,19 @@
         }
       }
     },
-    "/api/buffwatch/press": {
+    "/api/mwatch/press": {
       "post": {
-        "summary": "Write /api/buffwatch/press",
+        "summary": "Write /api/mwatch/press",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
         "x-max-body-bytes": 1024,
         "responses": {
           "200": {
@@ -1866,9 +2076,19 @@
         }
       }
     },
-    "/api/buffwatch/state": {
+    "/api/mwatch/state": {
       "post": {
-        "summary": "Write /api/buffwatch/state",
+        "summary": "Write /api/mwatch/state",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
         "x-max-body-bytes": 1048576,
         "responses": {
           "200": {
@@ -1883,9 +2103,19 @@
         }
       }
     },
-    "/api/buffwatch/command": {
+    "/api/mwatch/command": {
       "post": {
-        "summary": "Write /api/buffwatch/command",
+        "summary": "Write /api/mwatch/command",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
         "x-max-body-bytes": 4096,
         "responses": {
           "200": {
@@ -2186,6 +2416,16 @@
       },
       "post": {
         "summary": "Jobs",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
         "x-max-body-bytes": 524288,
         "responses": {
           "200": {
@@ -2265,6 +2505,16 @@
       },
       "post": {
         "summary": "Read /api/item-stats",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
         "x-max-body-bytes": 4194304,
         "responses": {
           "200": {
@@ -2514,7 +2764,17 @@
       },
       "post": {
         "summary": "Real-money price of 1000 mesos (g2g.com), newest per currency.",
-        "x-max-body-bytes": 16777216,
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-max-body-bytes": 4096,
         "responses": {
           "200": {
             "description": "OK"
@@ -2531,6 +2791,16 @@
     "/api/icons/meowdb-miss": {
       "post": {
         "summary": "ids cdn.meowdb.com has no icon for: { ids: [..] } added to data/icons/meowdb/_missing.json",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
         "x-max-body-bytes": 1048576,
         "responses": {
           "200": {
@@ -2548,6 +2818,16 @@
     "/api/item-detail": {
       "post": {
         "summary": "Base stats, level, stat ranges and the game's item id for one item (from the site's item data).",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
         "x-max-body-bytes": 262144,
         "responses": {
           "200": {
@@ -2565,6 +2845,16 @@
     "/api/sales": {
       "post": {
         "summary": "Mark a listing unavailable (gone, sold, fake) or bring it back. Sales seen on the market (one row per sale; the same sale is never stored twice) and the market's daily numbers per item.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
         "x-max-body-bytes": 16777216,
         "responses": {
           "200": {
@@ -2582,7 +2872,17 @@
     "/api/market-snapshot": {
       "post": {
         "summary": "Read /api/market-snapshot",
-        "x-max-body-bytes": 16777216,
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-max-body-bytes": 65536,
         "responses": {
           "200": {
             "description": "OK"
@@ -2599,7 +2899,17 @@
     "/api/icons/resolve": {
       "post": {
         "summary": "Fill in the game id and picture of items that have none (from maplestory.io, saved locally). Body: { limit, item_id }.",
-        "x-max-body-bytes": 16777216,
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-max-body-bytes": 65536,
         "responses": {
           "200": {
             "description": "OK"
@@ -2616,7 +2926,17 @@
     "/api/items/relink": {
       "post": {
         "summary": "The extension found an item's real cozy.markets id with the site's search: the hub's item moves to it (merged if it is there already).",
-        "x-max-body-bytes": 16777216,
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-max-body-bytes": 4096,
         "responses": {
           "200": {
             "description": "OK"
@@ -2633,7 +2953,17 @@
     "/api/item-places": {
       "post": {
         "summary": "Where each item sits in the game (category, sub category, class, level), as the site's own lists say: the central item database groups by it.",
-        "x-max-body-bytes": 16777216,
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-max-body-bytes": 1048576,
         "responses": {
           "200": {
             "description": "OK"

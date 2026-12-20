@@ -4,8 +4,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { build } from "./gen-api.mjs";
 
-const NO_VALIDATOR = new Set(`post /api/buffwatch/arm|post /api/buffwatch/command|post /api/buffwatch/frame|post /api/buffwatch/note|post /api/buffwatch/open|post /api/buffwatch/press|post /api/buffwatch/sendkey|post /api/buffwatch/state|post /api/fix-categories|post /api/game/extract|post /api/game/refused/clear|post /api/icons/meowdb-miss|post /api/icons/resolve|post /api/item-detail|post /api/item-places|post /api/item-stats|post /api/items/relink|post /api/jobs|post /api/jobs/{id}([0-9a-f]{10})|post /api/jobs/{id}([0-9a-f]{10})/retry|post /api/jobs/{id}([0-9a-f]{10})/stop|post /api/ledger/snapshot|post /api/log|post /api/market-snapshot|post /api/meowdb/api-capture|post /api/meowdb/card|post /api/meso-prices|post /api/mesowatch/item|post /api/nx-teach|post /api/overlay/alert|post /api/overlay/live|post /api/sales|post /api/shutdown`.split("|"));
-const BIG_BODY = new Set(`post /api/buffwatch/frame|post /api/buffwatch/note|post /api/ext-log|post /api/external-ids|post /api/icons/resolve|post /api/item-places|post /api/item-stats|post /api/items/relink|post /api/jobs/{id}([0-9a-f]{10})|post /api/market-snapshot|post /api/meowdb/api-capture|post /api/meowdb/card|post /api/meso-prices|post /api/mesowatch/item|post /api/nx-teach|post /api/overlay/live|post /api/rules|post /api/sales|post /api/skills`.split("|"));
+const NO_VALIDATOR = new Set([]);   // empty: every write route has a validator; a new one must bring its own
+const BIG_BODY = new Set(`post /api/mwatch/frame|post /api/mwatch/note|post /api/ext-log|post /api/external-ids|post /api/item-stats|post /api/jobs/{id}([0-9a-f]{10})|post /api/meowdb/api-capture|post /api/meowdb/card|post /api/mesowatch/item|post /api/nx-teach|post /api/overlay/live|post /api/rules|post /api/sales|post /api/skills`.split("|"));
 
 const writes = () => {
   const out = [];
