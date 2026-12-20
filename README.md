@@ -93,6 +93,12 @@ This umbrella repo links the MSClassic repos as submodules (`git clone --recurse
 
 This umbrella repo holds no game art and gathers no data. Each app credits what it uses: the [hub](https://github.com/or1n/or1ns-web-msclassic-hub) lists its sources, and the other repos name the sites their data comes from. MapleStory is by Nexon (originally Wizet); all rights belong to them.
 
+## Security review
+The suite has an ASVS 5.0 level 2 self-assessment and an outside review pack: [docs/SECURITY-REVIEW.md](docs/SECURITY-REVIEW.md) and [docs/SECURITY-REVIEW-SCOPE.md](docs/SECURITY-REVIEW-SCOPE.md). The Personal suite sits behind login.
+
+## Screenshots
+All screenshots are taken in dark mode with the suite menu on the left, at a 1366 x 768 page, with demo data (the built-in `jane-doe` profile on Personal). Each app repo shows its own under `docs/screenshots/`.
+
 ## Checking and saving changes
 - `node scripts/check.mjs`: tests, type check, lint, raw HTML count, secret scan and the ratchets in `scripts/check-baseline.json`.
 - `node scripts/release.mjs <folder> "what changed"`: bumps that repo's `VERSION`, commits only the named files and pushes. `node scripts/install-hooks.mjs` installs the pre-commit guard after a fresh clone.
