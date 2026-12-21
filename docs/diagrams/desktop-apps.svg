@@ -1,33 +1,33 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 837 408" width="837" height="408" role="img" aria-label="Desktop apps: how they are built" font-family="Segoe UI, system-ui, -apple-system, Arial, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 837 400" width="837" height="400" role="img" aria-label="Desktop apps: how they are built" font-family="Segoe UI, system-ui, -apple-system, Arial, sans-serif">
 <title>Desktop apps: how they are built</title>
 <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#9aa7b4"/></marker></defs>
-<rect width="837" height="408" rx="14" fill="#0d1117"/>
+<rect width="837" height="400" rx="14" fill="#0d1117"/>
 <text x="30" y="36" fill="#f0f6fc" font-size="19" font-weight="700">Desktop apps: how they are built</text>
 <text x="30" y="58" fill="#8b949e" font-size="13">C#, .NET, WinUI 3; all talk to local servers only</text>
-<path d="M280 161L332 161" fill="none" stroke="#8b949e" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="8 5" stroke-linecap="round" marker-end="url(#a)"/>
+<path d="M280 275L294 275L294 161L332 161" fill="none" stroke="#8b949e" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="8 5" stroke-linecap="round" marker-end="url(#a)"/>
 <path d="M499 166L614.6 166" fill="none" stroke="#9aa7b4" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a)"/>
-<path d="M280 171L296 171L296 226L598.6 226L598.6 288L614.6 288" fill="none" stroke="#8b949e" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="8 5" stroke-linecap="round" marker-end="url(#a)"/>
-<path d="M415.5 250L415.5 204" fill="none" stroke="#8b949e" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="8 5" stroke-linecap="round" marker-end="url(#a)"/>
-<rect x="30" y="128" width="250" height="76" rx="8" fill="#161b22" stroke="#58a6ff" stroke-width="1.6"/>
-<text x="42" y="151" fill="#f0f6fc" font-size="13.5" font-weight="700">Trays (MSClassic, Personal)</text>
-<text x="42" y="173" fill="#8b949e" font-size="12">one shared C# program</text>
-<text x="42" y="189" fill="#8b949e" font-size="12">start, stop, watch servers</text>
+<path d="M280 285L304 285L304 332L598.6 332L598.6 280L614.6 280" fill="none" stroke="#8b949e" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="8 5" stroke-linecap="round" marker-end="url(#a)"/>
+<path d="M415.5 242L415.5 204" fill="none" stroke="#8b949e" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="8 5" stroke-linecap="round" marker-end="url(#a)"/>
+<rect x="30" y="242" width="250" height="76" rx="8" fill="#161b22" stroke="#58a6ff" stroke-width="1.6"/>
+<text x="42" y="265" fill="#f0f6fc" font-size="13.5" font-weight="700">Trays (MSClassic, Personal)</text>
+<text x="42" y="287" fill="#8b949e" font-size="12">one shared C# program</text>
+<text x="42" y="303" fill="#8b949e" font-size="12">start, stop, watch servers</text>
 <rect x="332" y="128" width="167" height="76" rx="8" fill="#161b22" stroke="#58a6ff" stroke-width="1.6"/>
 <text x="344" y="151" fill="#f0f6fc" font-size="13.5" font-weight="700">MWatch</text>
 <text x="344" y="173" fill="#8b949e" font-size="12">MVVM, SSE client</text>
 <text x="344" y="189" fill="#8b949e" font-size="12">Raw Input, overlay</text>
-<rect x="332" y="250" width="167" height="76" rx="8" fill="#161b22" stroke="#58a6ff" stroke-width="1.6"/>
-<text x="344" y="273" fill="#f0f6fc" font-size="13.5" font-weight="700">.NET 10 + WinUI 3</text>
-<text x="344" y="295" fill="#8b949e" font-size="12">Windows App SDK, Mica</text>
-<text x="344" y="311" fill="#8b949e" font-size="12">source-generated JSON</text>
+<rect x="332" y="242" width="167" height="76" rx="8" fill="#161b22" stroke="#58a6ff" stroke-width="1.6"/>
+<text x="344" y="265" fill="#f0f6fc" font-size="13.5" font-weight="700">.NET 10 + WinUI 3</text>
+<text x="344" y="287" fill="#8b949e" font-size="12">Windows App SDK, Mica</text>
+<text x="344" y="303" fill="#8b949e" font-size="12">source-generated JSON</text>
 <rect x="614.6" y="136" width="192" height="60" rx="8" fill="#161b22" stroke="#58a6ff" stroke-width="1.6"/>
 <text x="626.6" y="159" fill="#f0f6fc" font-size="13.5" font-weight="700">Local hub :8770</text>
 <text x="626.6" y="181" fill="#8b949e" font-size="12">127.0.0.1 only</text>
-<rect x="614.6" y="258" width="192" height="60" rx="8" fill="#161b22" stroke="#58a6ff" stroke-width="1.6"/>
-<text x="626.6" y="281" fill="#f0f6fc" font-size="13.5" font-weight="700">Personal suite :8780</text>
-<text x="626.6" y="303" fill="#8b949e" font-size="12">started by its tray</text>
+<rect x="614.6" y="250" width="192" height="60" rx="8" fill="#161b22" stroke="#58a6ff" stroke-width="1.6"/>
+<text x="626.6" y="273" fill="#f0f6fc" font-size="13.5" font-weight="700">Personal suite :8780</text>
+<text x="626.6" y="295" fill="#8b949e" font-size="12">started by its tray</text>
 <rect data-role="label" x="521" y="157" width="72" height="16" rx="4" fill="#0d1117"/><text x="557" y="169" text-anchor="middle" fill="#c9d1d9" font-size="11">SSE + POST</text>
-<rect x="30" y="345" width="14" height="12" rx="3" fill="#161b22" stroke="#58a6ff" stroke-width="1.6"/><text x="50" y="356" fill="#8b949e" font-size="11">Part of the app</text>
-<path d="M30 375h30" stroke="#8b949e" stroke-width="1.6" stroke-dasharray="8 5" stroke-linecap="round" fill="none" marker-end="url(#a)"/><text x="68" y="378" fill="#8b949e" font-size="11">Read only or optional</text>
-<path d="M227.36 375h30" stroke="#9aa7b4" stroke-width="1.6" fill="none" marker-end="url(#a)"/><text x="265.36" y="378" fill="#8b949e" font-size="11">Data flow</text>
+<rect x="30" y="337" width="14" height="12" rx="3" fill="#161b22" stroke="#58a6ff" stroke-width="1.6"/><text x="50" y="348" fill="#8b949e" font-size="11">Part of the app</text>
+<path d="M30 367h30" stroke="#8b949e" stroke-width="1.6" stroke-dasharray="8 5" stroke-linecap="round" fill="none" marker-end="url(#a)"/><text x="68" y="370" fill="#8b949e" font-size="11">Read only or optional</text>
+<path d="M227.36 367h30" stroke="#9aa7b4" stroke-width="1.6" fill="none" marker-end="url(#a)"/><text x="265.36" y="370" fill="#8b949e" font-size="11">Data flow</text>
 </svg>

@@ -25,7 +25,48 @@ const FS = 12, FS_T = 13.5, LH = 16, PAD = 12, GUTTER = 36, LANE = 8, BAND_GAP =
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 const tw = (s, fs, bold) => String(s).length * fs * (bold ? CHAR_W_BOLD : CHAR_W);
 
+/** Cost of a layout: errors weigh most, then crossings, then label faults. */
+export function layoutCost(svg) {
+  const { errors, warnings } = lintSvg(svg);
+  let c = errors.length * 1000;
+  for (const w of warnings) c += w.rule === "crossing" ? Number(/^(\d+)/.exec(w.msg)?.[1] || 1) * 10 : w.rule === "transform-skipped" || w.rule === "curve-skipped" ? 0 : 5;
+  return c;
+}
+/** Builds the SVG. Unless the spec has "fixedRows": true, rows inside a column are searched (swap hill-climb) for the fewest crossings and faults. */
 export function buildSvg(spec) {
+  let best = spec, svg = render(spec), cost = layoutCost(svg);
+  if (spec.fixedRows || cost === 0) return svg;
+  for (let pass = 0; pass < 4 && cost > 0; pass++) {
+    let improved = false;
+    for (let ci = 0; ci < best.columns.length; ci++) {
+      const ns = best.columns[ci].nodes, rowOf = (n, i) => n.row ?? i;
+      for (let a = 0; a < ns.length; a++) for (let b = a + 1; b < ns.length; b++) for (const mode of ["swap", "move"]) {
+        if (cost === 0) break;
+        const cand = JSON.parse(JSON.stringify(best)), cn = cand.columns[ci].nodes, ra = rowOf(cn[a], a), rb = rowOf(cn[b], b);
+        if (mode === "swap") { if (ra === rb) continue; cn[a].row = rb; cn[b].row = ra; } else { cn[a].row = rb; if (ra === rb) continue; }
+        let s2; try { s2 = render(cand); } catch { continue; }
+        const c2 = layoutCost(s2);
+        if (c2 < cost) { best = cand; svg = s2; cost = c2; improved = true; }
+      }
+    }
+    if (!improved) break;
+  }
+  if (cost > 0) {   // small diagrams: try every row permutation of every column together
+    const perms = (a) => (a.length <= 1 ? [a] : a.flatMap((x, i) => perms([...a.slice(0, i), ...a.slice(i + 1)]).map((p) => [x, ...p])));
+    const per = best.columns.map((c) => perms(c.nodes.map((n, i) => n.row ?? i)));
+    if (per.reduce((p, l) => p * l.length, 1) <= 1500) {
+      const walk = (ci, chosen) => {
+        if (cost === 0) return;
+        if (ci === per.length) { const cand = JSON.parse(JSON.stringify(best)); cand.columns.forEach((c, k) => c.nodes.forEach((n, i) => { n.row = chosen[k][i]; })); let s2; try { s2 = render(cand); } catch { return; } const c2 = layoutCost(s2); if (c2 < cost) { best = cand; svg = s2; cost = c2; } return; }
+        for (const p of per[ci]) walk(ci + 1, [...chosen, p]);
+      };
+      walk(0, []);
+    }
+  }
+  return svg;
+}
+
+function render(spec) {
   const cols = spec.columns.map((c, ci) => ({ ...c, ci, nodes: c.nodes.map((n, i) => ({ ...n, ci, row: n.row ?? i })) }));
   const nodes = new Map(cols.flatMap((c) => c.nodes).map((n) => [n.id, n]));
   const edges = (spec.edges || []).map((e) => ({ ...e, s: nodes.get(e.reverse ? e.to : e.from), t: nodes.get(e.reverse ? e.from : e.to) }));   // reverse: the arrow head sits at the start; the line is routed from the earlier column
@@ -85,7 +126,16 @@ export function buildSvg(spec) {
     }
     const st = STYLES[e.style || "flow"], mk = e.reverse ? 'marker-start="url(#a)"' : 'marker-end="url(#a)"';
     paths.push(`<path d="M${pts.map((p) => `${Math.round(p[0] * 10) / 10} ${Math.round(p[1] * 10) / 10}`).join("L")}" fill="none" stroke="${st[0]}" stroke-width="1.6" stroke-linejoin="round"${st[1] ? ` stroke-dasharray="${st[1]}" stroke-linecap="round"` : ""} ${mk}/>`);
-    if (e.label) { const lw = tw(e.label, 11) + 10, p0 = e.mid || [(pts.at(-2)[0] + pts.at(-1)[0]) / 2, (pts.at(-2)[1] + pts.at(-1)[1]) / 2]; labels.push({ x: p0[0], y: p0[1], w: lw, text: e.label }); }
+    if (e.label) labels.push({ pts, mid: e.mid, w: tw(e.label, 11) + 10, text: e.label });
+  }
+  // label placement: try the middle of every segment of the line (and a few offsets); take the first spot that keeps 6 px from every box and from other labels
+  const placed = [];
+  for (const l of labels) {
+    const cands = [];
+    if (l.mid) cands.push(l.mid);
+    for (let i = l.pts.length - 2; i >= 0; i--) { const a = l.pts[i], b = l.pts[i + 1]; for (const f of [0.5, 0.35, 0.65, 0.2, 0.8]) cands.push([a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f]); }
+    const fits = (c) => { const r = { x: c[0] - l.w / 2, y: c[1] - 9, w: l.w, h: 16 }; return !([...nodes.values()].some((n) => Math.hypot(Math.max(n.x - (r.x + r.w), r.x - (n.x + n.w), 0), Math.max(n.y - (r.y + r.h), r.y - (n.y + n.h), 0)) < 6) || placed.some((q) => Math.max(q.x - (r.x + r.w), r.x - (q.x + q.w), 0) < 6 && Math.max(q.y - (r.y + r.h), r.y - (q.y + q.h), 0) < 20)); };
+    const c = cands.find(fits) || cands[0]; l.x = c[0]; l.y = c[1]; placed.push({ x: c[0] - l.w / 2, y: c[1] - 9, w: l.w, h: 16 });
   }
   const usedRoles = [...new Set([...nodes.values()].map((n) => n.role || "process"))];
   const notes = spec.notes?.lines || [];

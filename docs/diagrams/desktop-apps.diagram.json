@@ -9,7 +9,7 @@
           "id": "n0",
           "title": "Trays (MSClassic, Personal)",
           "role": "component",
-          "row": 0,
+          "row": 1,
           "lines": [
             "one shared C# program",
             "start, stop, watch servers"

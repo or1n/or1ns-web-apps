@@ -73,6 +73,8 @@ Everything numeric is computed on the server in pure modules under `msclassic/ap
 ### Maple Watch
 One Wiki page that merged the vitals overlay and the buff watch: it reads buff icons, countdown digits and HP, MP, EXP from the window you share, and applies recast rules. **MWatch** is its Windows companion (overlay, start key, recording). It reads pixels only and never touches the game process.
 
+Maple Watch has five tabs (Buff watch, Overlay, Alerts, Sessions, Visual design): HP/MP alerts with a potion picker, training sessions with quick reset and pause, a map reader (title letters plus the minimap picture of all 357 maps), and shortcuts you set yourself. The page captures the game window once; every reader parses that one capture, and MWatch only draws and sends keys.
+
 ![Maple Watch](docs/diagrams/maple-watch.svg)
 
 ### Desktop apps (first version)
@@ -109,4 +111,4 @@ All screenshots are taken in dark mode with the suite menu on the left, at a 136
 - `node scripts/sync.mjs "what changed"`: commits and pushes every repo, then the umbrella pointers (`--check` only tests, `--no-push` only commits).
 
 ## Rules for changes
-One rule page for every app, the hub, the extension, MWatch and the shared library: [`shared/UI-RULES.md`](shared/UI-RULES.md). Every folder that is worked on separately has a short `AGENTS.md` that points to it.
+All styling and UI behaviour come from the shared library (`shared/design`, `shared/js`; catalog in `shared/COMPONENTS.md`, layout in `shared/LAYOUT.md`), with one theme per suite (MSClassic, Personal, Monoframe). One rule page for every app, the hub, the extension, MWatch and the shared library: [`shared/UI-RULES.md`](shared/UI-RULES.md). Every folder that is worked on separately has a short `AGENTS.md` that points to it.

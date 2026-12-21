@@ -6,6 +6,9 @@
 //   text-overlap     two labels that overlap
 //   small-font       text under 11 px
 //   crossing         two lines that cross (warning: allowed, but fewer is better)
+//   label-near-box   an edge label (data-role="label") within 4 px of a box
+//   label-stacked    two edge labels closer than their height (or overlapping)
+//   arrow-overlap    two arrowheads closer than 7 px (they would draw over each other)
 //   curve-skipped    a curved path the linter cannot check (warning)
 // Usage: node scripts/diagram-lint.mjs [--json] [files or folders]   (default: every docs/diagrams/*.svg in the workspace)
 // Exit code 1 when any error is found. Rules and the how-to: shared/DIAGRAMS.md.
@@ -94,6 +97,17 @@ export function lintSvg(svg) {
   for (const s of segs) for (const r of boxes) { const len = clipLen(s, r); if (len > 2) E("line-through-box", `a line from (${Math.round(s.x1)},${Math.round(s.y1)}) to (${Math.round(s.x2)},${Math.round(s.y2)}) runs ${Math.round(len)} px through the box at (${r.x},${r.y})`); }
   const at = []; for (let i = 0; i < segs.length; i++) for (let j = i + 1; j < segs.length; j++) if (cross(segs[i], segs[j])) { const v = segs[i].x1 === segs[i].x2 ? segs[i] : segs[j], h = v === segs[i] ? segs[j] : segs[i]; at.push(`(${Math.round(v.x1)},${Math.round(h.y1)})`); }
   if (at.length) W("crossing", `${at.length} line crossing(s) at ${at.slice(0, 5).join(" ")}`);
+  const labels = rects.filter((r) => r.role === "label");
+  for (const l of labels) for (const b of boxes) {
+    const dx = Math.max(b.x - (l.x + l.w), l.x - (b.x + b.w), 0), dy = Math.max(b.y - (l.y + l.h), l.y - (b.y + b.h), 0);
+    if (Math.hypot(dx, dy) < 4) E("label-near-box", `edge label at (${Math.round(l.x)},${Math.round(l.y)}) is ${Math.round(Math.hypot(dx, dy))} px from the box at (${b.x},${b.y})`);
+  }
+  for (let i = 0; i < labels.length; i++) for (let j = i + 1; j < labels.length; j++) {
+    const a = labels[i], b = labels[j], dx = Math.max(b.x - (a.x + a.w), a.x - (b.x + b.w), 0), dy = Math.max(b.y - (a.y + a.h), a.y - (b.y + b.h), 0);
+    if (dx < 4 && dy < Math.max(a.h, b.h)) E("label-stacked", `edge labels at (${Math.round(a.x)},${Math.round(a.y)}) and (${Math.round(b.x)},${Math.round(b.y)}) are closer than their height`);
+  }
+  const tips = []; for (const m of svg.matchAll(/<path\b[^>]*>/g)) { const d = attr(m[0], "d"); if (!d || /[CcQqAaSsTt]/.test(d)) continue; const pts = [...d.matchAll(/(-?[\d.]+)[\s,]+(-?[\d.]+)/g)].map((q) => [Number(q[1]), Number(q[2])]); if (pts.length < 2) continue; if (/marker-end/.test(m[0])) tips.push(pts.at(-1)); if (/marker-start/.test(m[0])) tips.push(pts[0]); }
+  for (let i = 0; i < tips.length; i++) for (let j = i + 1; j < tips.length; j++) if (Math.hypot(tips[i][0] - tips[j][0], tips[i][1] - tips[j][1]) < 7) E("arrow-overlap", `two arrowheads at (${Math.round(tips[i][0])},${Math.round(tips[i][1])}) overlap`);
   return { errors, warnings };
 }
 

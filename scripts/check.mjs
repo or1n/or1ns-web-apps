@@ -151,6 +151,15 @@ if (run("html")) {
   ratchet("longFiles", n);
 }
 
+// M15: front-end parts live in shared/ (shared/COMPONENTS.md). Component-like classes (button, card, grid, table, tab, picker, still, stat row...) defined in an app's own CSS
+// are counted; the count may only go down. Offenders are listed in data/logs/app-css-offenders.txt (a report, not a failure) so they can be moved into the library.
+if (run("html")) {
+  const css = await import("./lib/app-css.mjs");
+  const found = css.scanTree(ROOT);
+  writeFileSync(join(ROOT, "data", "logs", "app-css-offenders.txt"), css.report(found));
+  ratchet("appCssComponents", found.count);
+}
+
 // keys, tokens and private keys must never reach git (scripts/secret-scan.mjs)
 if (run("secrets")) {
   const { scanTree } = await import("./secret-scan.mjs");
