@@ -3746,33 +3746,6 @@
         }
       }
     },
-    "/api/icons/resolve": {
-      "post": {
-        "summary": "Fill in the game id and picture of items that have none (from maplestory.io, saved locally). Body: { limit, item_id }.",
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object"
-              }
-            }
-          }
-        },
-        "x-max-body-bytes": 65536,
-        "responses": {
-          "200": {
-            "description": "OK"
-          },
-          "400": {
-            "description": "Bad request (problem+json)"
-          },
-          "413": {
-            "description": "Body too large"
-          }
-        }
-      }
-    },
     "/api/items/relink": {
       "post": {
         "summary": "The extension found an item's real cozy.markets id with the site's search: the hub's item moves to it (merged if it is there already).",

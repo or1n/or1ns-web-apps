@@ -52,7 +52,6 @@ Routes not listed here are still plain `if` checks in the servers (see `docs/API
 | POST | `/api/icons/meowdb-miss` | ids cdn.meowdb.com has no icon for: { ids: [..] } added to data/icons/meowdb/_missing.json | 1048576 bytes |
 | GET | `/api/icons/meowdb-needed` | game ids whose picture is not MSClassic's own yet (taken from maplestory.io, or a meowdb link not kept here) | - |
 | GET | `/api/icons/missing` | Read /api/icons/missing | - |
-| POST | `/api/icons/resolve` | Fill in the game id and picture of items that have none (from maplestory.io, saved locally). Body: { limit, item_id }. | 65536 bytes |
 | GET | `/api/inflation` | Price over time for several items by name (cozy.markets and meso.watch together): one point a day, the median of the day's sales or snapshots. What the sales and the listings say about the market: sol | - |
 | POST | `/api/ingest` | Save one extension scan (format msclassic-market-v3) under data/cozy-markets/items. | 16777216 bytes |
 | POST | `/api/item-detail` | Base stats, level, stat ranges and the game's item id for one item (from the site's item data). | 262144 bytes |

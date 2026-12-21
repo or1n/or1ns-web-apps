@@ -13,7 +13,7 @@ import { build } from "./gen-api.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 // routes that act outside the sandbox (stop the hub, run the game extract, fetch other sites, open a folder window): not fuzzed, covered by their own tests
-const SKIP = new Set(["post /api/shutdown", "post /api/game/extract", "post /api/icons/resolve", "post /api/mwatch/open"]);
+const SKIP = new Set(["post /api/shutdown", "post /api/game/extract", "post /api/mwatch/open"]);
 const LEAK = /\bat [\w$.<>]+ \(|node:internal|\.mjs:\d+|\b[A-Za-z]:\\|(?<![A-Za-z])[A-Za-z]:[/](?:Users|code|Windows)|[/](?:Users|home)[/]|SQLITE_|no such table|syntax error near|node_modules/;
 
 let tmp = "", base = "", proc = null;
