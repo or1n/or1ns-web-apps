@@ -2689,6 +2689,33 @@
         }
       }
     },
+    "/api/mesowatch/recent": {
+      "post": {
+        "summary": "The meso.watch recent-listings feed: { rows: [{ id: \"basil:<game id>\", price, qty, seller, map, room, channel, seen }] } (up to 5000), filed as one scan of listings per known item.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-max-body-bytes": 4194304,
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad request (problem+json)"
+          },
+          "413": {
+            "description": "Body too large"
+          }
+        }
+      }
+    },
     "/api/fix-categories": {
       "post": {
         "summary": "Read /api/fix-categories",

@@ -14,6 +14,7 @@ const BIG_REASON = {
  "post /api/jobs/{id}([0-9a-f]{10})": "a job's checkpoint and result (scan progress, found rows) are stored as sent",
  "post /api/meowdb/api-capture": "the raw JSON behind a price chart (history for one item, years of days)",
  "post /api/meowdb/card": "the item card page as HTML (up to 4 MiB) that the hub parses itself",
+ "post /api/mesowatch/recent": "the world-wide recent listings feed of meso.watch, up to 5000 rows in one batch",
  "post /api/mesowatch/item": "the sold list of one item plus the page JSON it came from",
  "post /api/nx-teach": "a map-change recording's notes: brightness and match scores per frame",
  "post /api/overlay/live": "the overlay design plus its icon as base64 (icon up to 1 MB)",

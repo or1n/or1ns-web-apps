@@ -100,6 +100,7 @@ Routes not listed here are still plain `if` checks in the servers (see `docs/API
 | GET | `/api/meso-prices` | Read /api/meso-prices | - |
 | POST | `/api/meso-prices` | Real-money price of 1000 mesos (g2g.com), newest per currency. | 4096 bytes |
 | POST | `/api/mesowatch/item` | The write routes for crafting, NPC shops, looks, the item index and fashion were removed: nothing posted to them (lib/direct-ingest.mjs files them from the direct readers). One item from meso.watch, r | 16777216 bytes |
+| POST | `/api/mesowatch/recent` | The meso.watch recent-listings feed: { rows: [{ id: "basil:<game id>", price, qty, seller, map, room, channel, seen }] } (up to 5000), filed as one scan of listings per known item. | 4194304 bytes |
 | POST | `/api/mwatch/arm` | Start key: the page arms a key; MWatch (which only reads whether that key is down) reports a press; the page picks it up. | 4096 bytes |
 | POST | `/api/mwatch/command` | Write /api/mwatch/command | 4096 bytes |
 | GET | `/api/mwatch/file` | Read /api/mwatch/file | - |
