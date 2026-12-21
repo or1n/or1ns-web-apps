@@ -14,6 +14,11 @@ One shared design and code base and three suites of local web apps. Each suite i
 
 <p align="center"><img src="docs/diagrams/overview.svg" alt="How the three suites, the shared base, ingest, safety and backup fit together"></p>
 
+### How the data is linked
+![Hub data model](docs/diagrams/data-model.svg)
+Every app reads from the hub; the hub holds one record per game item id. The game files lead, the Chrome extension adds what the sites know (prices, sales, listings, cards, wear) with each source's tag. An item knows where it comes from (NPC shops and prices, monster drops, quest rewards, crafting) and the same sale or listing seen on two sites is stored once. Rules: `shared/UI-RULES.md` section 11.
+
+
 <table>
 <tr>
 <th align="left" width="40%">🍁 MSClassic<br><sub>pixel-art theme · port 8770</sub></th>

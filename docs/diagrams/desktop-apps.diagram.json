@@ -1,0 +1,89 @@
+{
+  "title": "Desktop apps: how they are built",
+  "subtitle": "C#, .NET, WinUI 3; all talk to local servers only",
+  "alt": "Desktop apps: how they are built",
+  "columns": [
+    {
+      "nodes": [
+        {
+          "id": "n0",
+          "title": "Trays (MSClassic, Personal)",
+          "role": "component",
+          "row": 0,
+          "lines": [
+            "one shared C# program",
+            "start, stop, watch servers"
+          ]
+        }
+      ]
+    },
+    {
+      "nodes": [
+        {
+          "id": "n1",
+          "title": "MWatch",
+          "role": "component",
+          "row": 0,
+          "lines": [
+            "MVVM, SSE client",
+            "Raw Input, overlay"
+          ]
+        },
+        {
+          "id": "n4",
+          "title": ".NET 10 + WinUI 3",
+          "role": "component",
+          "row": 1,
+          "lines": [
+            "Windows App SDK, Mica",
+            "source-generated JSON"
+          ]
+        }
+      ]
+    },
+    {
+      "nodes": [
+        {
+          "id": "n2",
+          "title": "Local hub :8770",
+          "role": "component",
+          "row": 0,
+          "lines": [
+            "127.0.0.1 only"
+          ]
+        },
+        {
+          "id": "n3",
+          "title": "Personal suite :8780",
+          "role": "component",
+          "row": 1,
+          "lines": [
+            "started by its tray"
+          ]
+        }
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from": "n0",
+      "to": "n1",
+      "style": "optional"
+    },
+    {
+      "from": "n1",
+      "to": "n2",
+      "label": "SSE + POST"
+    },
+    {
+      "from": "n0",
+      "to": "n3",
+      "style": "optional"
+    },
+    {
+      "from": "n4",
+      "to": "n1",
+      "style": "optional"
+    }
+  ]
+}

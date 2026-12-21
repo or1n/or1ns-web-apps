@@ -159,6 +159,17 @@ if (run("secrets")) {
   else say("secrets: none");
 }
 
+// schematics (shared/DIAGRAMS.md): every SVG under a diagrams folder is linted (text that overflows a box, lines through boxes, overlapping boxes or text are errors),
+// and every <name>.diagram.json must match its <name>.svg (the spec is the source; rebuild with node scripts/diagram-build.mjs)
+if (run("diagrams")) {
+  const { lintSvg, listSvgs } = await import("./diagram-lint.mjs"), { buildSvg, listSpecs } = await import("./diagram-build.mjs");
+  let files = 0, errs = 0, stale = 0; const lines = [];
+  for (const f of listSvgs(ROOT)) { files++; const r = lintSvg(readFileSync(f, "utf8")); errs += r.errors.length; for (const e of r.errors.slice(0, 3)) lines.push(`  ${relative(ROOT, f)}: ${e.rule}: ${e.msg}`); }
+  for (const s of listSpecs(ROOT)) { let ok = false; try { ok = buildSvg(JSON.parse(readFileSync(s, "utf8"))) === readFileSync(s.replace(/[.]diagram[.]json$/, ".svg"), "utf8"); } catch { /* missing or unreadable: stale */ } if (!ok) { stale++; lines.push(`  ${relative(ROOT, s)}: the SVG is out of date: run node scripts/diagram-build.mjs`); } }
+  if (errs || stale) { failed = true; say(`diagrams: ${errs} error(s), ${stale} out of date\n${lines.slice(0, 20).join("\n")}`); }
+  else say(`diagrams: ${files} files, no errors`);
+}
+
 // the extension in a real browser (scripts/e2e-extension.mjs): runs in every full check with the installed Chrome (Stable, Beta, Dev, Edge) or the browser E2E_BROWSER names; it
 // loads the extension through the DevTools command Extensions.loadUnpacked. Without a browser it is skipped and says so; it never fails a run for that.
 if (run("extension")) {

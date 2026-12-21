@@ -1,0 +1,183 @@
+{
+  "title": "How the web apps fit together",
+  "subtitle": "One shared base, three suites on three ports, each suite one server with its apps mounted by path",
+  "alt": "The MSClassic apps, Chrome extension and MWatch use the hub on port 8770 and its SQLite database; the Personal apps use the Personal server on 8780 and JSON files; the Monoframe site uses a static server on 8790; all three servers are built on the shared base.",
+  "columns": [
+    {
+      "title": "Apps and clients",
+      "nodes": [
+        {
+          "id": "ms",
+          "title": "MSClassic apps",
+          "role": "component",
+          "row": 0,
+          "lines": [
+            "Wiki, Sin Builder, Scroll Lab,",
+            "Market, NX Portfolio, Maple Watch"
+          ]
+        },
+        {
+          "id": "ext",
+          "title": "Chrome extension",
+          "role": "source",
+          "row": 1,
+          "lines": [
+            "reads public market pages,",
+            "posts to the hub (POST /api/ingest)"
+          ]
+        },
+        {
+          "id": "mw",
+          "title": "MWatch (Windows)",
+          "role": "component",
+          "row": 2,
+          "lines": [
+            "overlay, alerts, key sender,",
+            "live state from the hub (SSE)"
+          ]
+        },
+        {
+          "id": "pa",
+          "title": "Personal apps",
+          "role": "component",
+          "row": 3,
+          "lines": [
+            "Planner, Resume, Invoices,",
+            "Splitter, App Inventory"
+          ]
+        },
+        {
+          "id": "site",
+          "title": "Studio site",
+          "role": "component",
+          "row": 4,
+          "lines": [
+            "bilingual, static pages"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Suite servers",
+      "nodes": [
+        {
+          "id": "hub",
+          "title": "MSClassic hub :8770",
+          "role": "process",
+          "row": 1,
+          "lines": [
+            "Node 26, node:http, node:sqlite,",
+            "formulas/ (all maths), SSE"
+          ]
+        },
+        {
+          "id": "psrv",
+          "title": "Personal server :8780",
+          "role": "process",
+          "row": 3,
+          "lines": [
+            "Node 26, node:http,",
+            "JSON files per app"
+          ]
+        },
+        {
+          "id": "msrv",
+          "title": "Monoframe server :8790",
+          "role": "process",
+          "row": 4,
+          "lines": [
+            "Node 26, static files"
+          ]
+        },
+        {
+          "id": "shared",
+          "title": "Shared base (or1ns-web-shared)",
+          "role": "process",
+          "row": 5,
+          "lines": [
+            "design tokens, components, suite server,",
+            "guard (CSP, Trusted Types, origin checks):",
+            "all three servers are built on it"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Data",
+      "nodes": [
+        {
+          "id": "db",
+          "title": "SQLite database + backups",
+          "role": "store",
+          "row": 1,
+          "lines": [
+            "items, listings, sold, history",
+            "restore-checked backup, one-file export"
+          ]
+        },
+        {
+          "id": "json",
+          "title": "JSON files per app",
+          "role": "store",
+          "row": 3,
+          "lines": [
+            "profile folders,",
+            "planner secrets AES-256-GCM"
+          ]
+        },
+        {
+          "id": "none",
+          "title": "No data",
+          "role": "store",
+          "row": 4,
+          "lines": [
+            "content is in the page files"
+          ]
+        }
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from": "ms",
+      "to": "hub"
+    },
+    {
+      "from": "ext",
+      "to": "hub"
+    },
+    {
+      "from": "mw",
+      "to": "hub"
+    },
+    {
+      "from": "pa",
+      "to": "psrv"
+    },
+    {
+      "from": "site",
+      "to": "msrv"
+    },
+    {
+      "from": "hub",
+      "to": "db"
+    },
+    {
+      "from": "psrv",
+      "to": "json"
+    },
+    {
+      "from": "msrv",
+      "to": "none",
+      "style": "optional"
+    }
+  ],
+  "notes": {
+    "title": "Ingest and safety in short",
+    "lines": [
+      "Ingest: extension reads declared fields only, then POST with size cap, origin check and rate limit, resolveItem() on the game id, an unresolved queue, SQLite (hub only).",
+      "Safety: loopback only, strict CSP + Trusted Types (lit-html only), captured data is hostile, a blocking ladder (5 min to 7 days), secrets scanned before every commit.",
+      "Details: docs/diagrams/ingest-flow.svg and docs/diagrams/safety.svg; rules in shared/UI-RULES.md."
+    ]
+  }
+}

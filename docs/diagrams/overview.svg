@@ -1,152 +1,75 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 900" width="1240" font-family="Segoe UI, Helvetica, Arial, sans-serif" role="img" aria-label="Overview of the three suites, the shared base, ingest, safety and backup">
-<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#adbac7"/></marker></defs>
-<rect width="1240" height="900" rx="14" fill="#1c2128"/>
-<text x="20" y="30" font-size="18" font-weight="800" fill="#e6edf3">How the web apps fit together</text>
-<text x="1220" y="30" text-anchor="end" font-size="12" fill="#adbac7">solid arrow = data call · dashed = shared code or safety</text>
-<rect x="20" y="46" width="600" height="250" rx="12" fill="#e0a030" fill-opacity="0.14" stroke="#e0a030" stroke-width="2"/>
-<text x="34" y="68" font-size="15" font-weight="800" fill="#e0a030">MSCLASSIC · pixel-art · port 8770</text>
-<rect x="636" y="46" width="330" height="250" rx="12" fill="#4c9be8" fill-opacity="0.14" stroke="#4c9be8" stroke-width="2"/>
-<text x="650" y="68" font-size="15" font-weight="800" fill="#4c9be8">PERSONAL · flat · port 8780</text>
-<rect x="982" y="46" width="238" height="250" rx="12" fill="#b07cd8" fill-opacity="0.14" stroke="#b07cd8" stroke-width="2"/>
-<text x="996" y="68" font-size="15" font-weight="800" fill="#b07cd8">MONOFRAME · port 8790</text>
-<rect x="34" y="76" width="108" height="52" rx="8" fill="#2d333b" stroke="#768390" stroke-width="1.5"/>
-<text x="88" y="96" text-anchor="middle" font-size="13" font-weight="700" fill="#e6edf3">Wiki</text>
-<text x="88" y="114" text-anchor="middle" font-size="12" fill="#adbac7">items, prices</text>
-<rect x="150" y="76" width="108" height="52" rx="8" fill="#2d333b" stroke="#768390" stroke-width="1.5"/>
-<text x="204" y="96" text-anchor="middle" font-size="13" font-weight="700" fill="#e6edf3">Sin Builder</text>
-<text x="204" y="114" text-anchor="middle" font-size="12" fill="#adbac7">gear for damage</text>
-<rect x="266" y="76" width="108" height="52" rx="8" fill="#2d333b" stroke="#768390" stroke-width="1.5"/>
-<text x="320" y="96" text-anchor="middle" font-size="13" font-weight="700" fill="#e6edf3">Scroll Lab</text>
-<text x="320" y="114" text-anchor="middle" font-size="12" fill="#adbac7">scroll maths</text>
-<rect x="382" y="76" width="108" height="52" rx="8" fill="#2d333b" stroke="#768390" stroke-width="1.5"/>
-<text x="436" y="96" text-anchor="middle" font-size="13" font-weight="700" fill="#e6edf3">Market</text>
-<text x="436" y="114" text-anchor="middle" font-size="12" fill="#adbac7">inflation, timing</text>
-<rect x="498" y="76" width="108" height="52" rx="8" fill="#2d333b" stroke="#768390" stroke-width="1.5"/>
-<text x="552" y="96" text-anchor="middle" font-size="13" font-weight="700" fill="#e6edf3">NX Portfolio</text>
-<text x="552" y="114" text-anchor="middle" font-size="12" fill="#adbac7">cash items</text>
-<rect x="34" y="142" width="182" height="56" rx="8" fill="#2d333b" stroke="#e0a030" stroke-width="1.5"/>
-<text x="125" y="162" text-anchor="middle" font-size="14" font-weight="700" fill="#e6edf3">Chrome extension</text>
-<text x="125" y="180" text-anchor="middle" font-size="12" fill="#adbac7">reads public market pages</text>
-<rect x="228" y="142" width="182" height="56" rx="8" fill="#2d333b" stroke="#e0a030" stroke-width="1.5"/>
-<text x="319" y="162" text-anchor="middle" font-size="14" font-weight="700" fill="#e6edf3">Maple Watch page</text>
-<text x="319" y="180" text-anchor="middle" font-size="12" fill="#adbac7">buffs, HP, MP, EXP</text>
-<rect x="422" y="142" width="182" height="56" rx="8" fill="#2d333b" stroke="#e0a030" stroke-width="1.5"/>
-<text x="513" y="162" text-anchor="middle" font-size="14" font-weight="700" fill="#e6edf3">MWatch (Windows)</text>
-<text x="513" y="180" text-anchor="middle" font-size="12" fill="#adbac7">overlay, alerts, key sender</text>
-<rect x="34" y="214" width="570" height="66" rx="8" fill="#2d333b" stroke="#e0a030" stroke-width="1.5"/>
-<text x="319" y="234" text-anchor="middle" font-size="15" font-weight="700" fill="#e6edf3">MSClassic hub server</text>
-<text x="319" y="252" text-anchor="middle" font-size="12" fill="#adbac7">Node 26 · node:http · node:sqlite · formulas/ (all maths) · SSE</text>
-<rect x="650" y="76" width="146" height="50" rx="8" fill="#2d333b" stroke="#768390" stroke-width="1.5"/>
-<text x="723" y="96" text-anchor="middle" font-size="13" font-weight="700" fill="#e6edf3">Planner</text>
-<rect x="804" y="76" width="146" height="50" rx="8" fill="#2d333b" stroke="#768390" stroke-width="1.5"/>
-<text x="877" y="96" text-anchor="middle" font-size="13" font-weight="700" fill="#e6edf3">Resume</text>
-<rect x="650" y="134" width="146" height="50" rx="8" fill="#2d333b" stroke="#768390" stroke-width="1.5"/>
-<text x="723" y="154" text-anchor="middle" font-size="13" font-weight="700" fill="#e6edf3">Invoices</text>
-<rect x="804" y="134" width="146" height="50" rx="8" fill="#2d333b" stroke="#768390" stroke-width="1.5"/>
-<text x="877" y="154" text-anchor="middle" font-size="13" font-weight="700" fill="#e6edf3">Splitter</text>
-<rect x="650" y="192" width="300" height="28" rx="8" fill="#2d333b" stroke="#768390" stroke-width="1.5"/>
-<text x="800" y="212" text-anchor="middle" font-size="13" font-weight="700" fill="#e6edf3">App Inventory</text>
-<rect x="650" y="228" width="300" height="52" rx="8" fill="#2d333b" stroke="#4c9be8" stroke-width="1.5"/>
-<text x="800" y="248" text-anchor="middle" font-size="14" font-weight="700" fill="#e6edf3">Personal server</text>
-<text x="800" y="266" text-anchor="middle" font-size="12" fill="#adbac7">Node 26 · node:http · JSON files per app</text>
-<rect x="996" y="76" width="210" height="50" rx="8" fill="#2d333b" stroke="#768390" stroke-width="1.5"/>
-<text x="1101" y="96" text-anchor="middle" font-size="13" font-weight="700" fill="#e6edf3">Studio site</text>
-<text x="1101" y="114" text-anchor="middle" font-size="12" fill="#adbac7">bilingual, static pages</text>
-<rect x="996" y="214" width="210" height="66" rx="8" fill="#2d333b" stroke="#b07cd8" stroke-width="1.5"/>
-<text x="1101" y="234" text-anchor="middle" font-size="14" font-weight="700" fill="#e6edf3">Monoframe server</text>
-<text x="1101" y="252" text-anchor="middle" font-size="12" fill="#adbac7">Node 26 · static files</text>
-<line x1="125" y1="198" x2="125" y2="214" stroke="#adbac7" stroke-width="2" marker-end="url(#a)"/>
-<line x1="319" y1="198" x2="319" y2="214" stroke="#adbac7" stroke-width="2" marker-end="url(#a)"/>
-<line x1="513" y1="198" x2="513" y2="214" stroke="#adbac7" stroke-width="2" marker-end="url(#a)"/>
-<line x1="800" y1="220" x2="800" y2="228" stroke="#adbac7" stroke-width="2" marker-end="url(#a)"/>
-<line x1="1100" y1="126" x2="1100" y2="214" stroke="#adbac7" stroke-width="2" marker-end="url(#a)"/>
-<rect x="34" y="322" width="570" height="54" rx="8" fill="#2d333b" stroke="#e0a030" stroke-width="1.5"/>
-<text x="319" y="342" text-anchor="middle" font-size="14" font-weight="700" fill="#e6edf3">SQLite database + backups</text>
-<text x="319" y="360" text-anchor="middle" font-size="12" fill="#adbac7">items, listings, sold, history · restore-checked backup · one-file export</text>
-<rect x="650" y="322" width="300" height="54" rx="8" fill="#2d333b" stroke="#4c9be8" stroke-width="1.5"/>
-<text x="800" y="342" text-anchor="middle" font-size="14" font-weight="700" fill="#e6edf3">JSON files per app</text>
-<text x="800" y="360" text-anchor="middle" font-size="12" fill="#adbac7">profile folders · planner secrets AES-256-GCM</text>
-<rect x="996" y="322" width="210" height="54" rx="8" fill="#2d333b" stroke="#b07cd8" stroke-width="1.5" stroke-dasharray="6 4"/>
-<text x="1101" y="342" text-anchor="middle" font-size="14" font-weight="700" fill="#e6edf3">No data</text>
-<text x="1101" y="360" text-anchor="middle" font-size="12" fill="#adbac7">content in the page files</text>
-<line x1="319" y1="280" x2="319" y2="322" stroke="#adbac7" stroke-width="2" marker-end="url(#a)"/>
-<line x1="800" y1="280" x2="800" y2="322" stroke="#adbac7" stroke-width="2" marker-end="url(#a)"/>
-<rect x="20" y="400" width="1200" height="98" rx="12" fill="#57ab5a" fill-opacity="0.14" stroke="#57ab5a" stroke-width="2"/>
-<text x="34" y="422" font-size="15" font-weight="800" fill="#57ab5a">SHARED BASE · or1ns-web-shared (one UI/UX library and suite server for all three)</text>
-<rect x="34" y="428" width="220" height="56" rx="8" fill="#2d333b" stroke="#768390" stroke-width="1.5"/>
-<text x="144" y="448" text-anchor="middle" font-size="14" font-weight="700" fill="#e6edf3">Design tokens</text>
-<text x="144" y="466" text-anchor="middle" font-size="12" fill="#adbac7">one JSON file, generated CSS</text>
-<rect x="266" y="428" width="220" height="56" rx="8" fill="#2d333b" stroke="#768390" stroke-width="1.5"/>
-<text x="376" y="448" text-anchor="middle" font-size="14" font-weight="700" fill="#e6edf3">Components</text>
-<text x="376" y="466" text-anchor="middle" font-size="12" fill="#adbac7">tables, loader, cursor</text>
-<rect x="498" y="428" width="220" height="56" rx="8" fill="#2d333b" stroke="#768390" stroke-width="1.5"/>
-<text x="608" y="448" text-anchor="middle" font-size="14" font-weight="700" fill="#e6edf3">Suite server</text>
-<text x="608" y="466" text-anchor="middle" font-size="12" fill="#adbac7">createSuite: routes, assets, headers</text>
-<rect x="730" y="428" width="220" height="56" rx="8" fill="#2d333b" stroke="#768390" stroke-width="1.5"/>
-<text x="840" y="448" text-anchor="middle" font-size="14" font-weight="700" fill="#e6edf3">Guard</text>
-<text x="840" y="466" text-anchor="middle" font-size="12" fill="#adbac7">CSP, Trusted Types, origin checks</text>
-<rect x="962" y="428" width="244" height="56" rx="8" fill="#2d333b" stroke="#768390" stroke-width="1.5"/>
-<text x="1084" y="448" text-anchor="middle" font-size="14" font-weight="700" fill="#e6edf3">Two styles</text>
-<text x="1084" y="466" text-anchor="middle" font-size="12" fill="#adbac7">maple-pixel (MSClassic) · standard</text>
-<line x1="608" y1="400" x2="608" y2="380" stroke="#57ab5a" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#a)"/>
-<rect x="20" y="520" width="396" height="360" rx="12" fill="#e0a030" fill-opacity="0.14" stroke="#e0a030" stroke-width="2"/>
-<text x="34" y="542" font-size="15" font-weight="800" fill="#e0a030">INGEST FLOW (MSClassic)</text>
-<rect x="36" y="554" width="364" height="44" rx="8" fill="#2d333b" stroke="#768390" stroke-width="1.5"/>
-<text x="218" y="574" text-anchor="middle" font-size="13" font-weight="700" fill="#e6edf3">1. Chrome extension</text>
-<text x="218" y="592" text-anchor="middle" font-size="12" fill="#adbac7">reads public pages, declared fields only</text>
-<rect x="36" y="607" width="364" height="44" rx="8" fill="#2d333b" stroke="#768390" stroke-width="1.5"/>
-<text x="218" y="627" text-anchor="middle" font-size="13" font-weight="700" fill="#e6edf3">2. POST /api/ingest</text>
-<text x="218" y="645" text-anchor="middle" font-size="12" fill="#adbac7">size cap, origin check, rate limit</text>
-<rect x="36" y="660" width="364" height="44" rx="8" fill="#2d333b" stroke="#768390" stroke-width="1.5"/>
-<text x="218" y="680" text-anchor="middle" font-size="13" font-weight="700" fill="#e6edf3">3. resolveItem()</text>
-<text x="218" y="698" text-anchor="middle" font-size="12" fill="#adbac7">match on game item_id, never a guess</text>
-<rect x="36" y="713" width="364" height="44" rx="8" fill="#2d333b" stroke="#768390" stroke-width="1.5"/>
-<text x="218" y="733" text-anchor="middle" font-size="13" font-weight="700" fill="#e6edf3">4. Unresolved queue</text>
-<text x="218" y="751" text-anchor="middle" font-size="12" fill="#adbac7">no match: kept aside, reviewed later</text>
-<rect x="36" y="766" width="364" height="44" rx="8" fill="#2d333b" stroke="#768390" stroke-width="1.5"/>
-<text x="218" y="786" text-anchor="middle" font-size="13" font-weight="700" fill="#e6edf3">5. SQLite (hub only)</text>
-<text x="218" y="804" text-anchor="middle" font-size="12" fill="#adbac7">bound parameters, no SELECT *</text>
-<rect x="36" y="819" width="364" height="44" rx="8" fill="#2d333b" stroke="#768390" stroke-width="1.5"/>
-<text x="218" y="839" text-anchor="middle" font-size="13" font-weight="700" fill="#e6edf3">6. Apps and Wiki</text>
-<text x="218" y="857" text-anchor="middle" font-size="12" fill="#adbac7">paged, field groups, results only</text>
-<rect x="432" y="520" width="396" height="360" rx="12" fill="#e5534b" fill-opacity="0.14" stroke="#e5534b" stroke-width="2"/>
-<text x="446" y="542" font-size="15" font-weight="800" fill="#e5534b">SAFETY MEASURES</text>
-<rect x="448" y="554" width="364" height="44" rx="8" fill="#2d333b" stroke="#e5534b" stroke-width="1.5"/>
-<text x="630" y="574" text-anchor="middle" font-size="13" font-weight="700" fill="#e6edf3">Loopback only</text>
-<text x="630" y="592" text-anchor="middle" font-size="12" fill="#adbac7">servers listen on this PC; allowedOrigin fixed</text>
-<rect x="448" y="607" width="364" height="44" rx="8" fill="#2d333b" stroke="#e5534b" stroke-width="1.5"/>
-<text x="630" y="627" text-anchor="middle" font-size="13" font-weight="700" fill="#e6edf3">Strict CSP + Trusted Types</text>
-<text x="630" y="645" text-anchor="middle" font-size="12" fill="#adbac7">lit-html only, no raw HTML writes</text>
-<rect x="448" y="660" width="364" height="44" rx="8" fill="#2d333b" stroke="#e5534b" stroke-width="1.5"/>
-<text x="630" y="680" text-anchor="middle" font-size="13" font-weight="700" fill="#e6edf3">Captured data is hostile</text>
-<text x="630" y="698" text-anchor="middle" font-size="12" fill="#adbac7">extension reads, never executes</text>
-<rect x="448" y="713" width="364" height="44" rx="8" fill="#2d333b" stroke="#e5534b" stroke-width="1.5"/>
-<text x="630" y="733" text-anchor="middle" font-size="13" font-weight="700" fill="#e6edf3">Blocking ladder</text>
-<text x="630" y="751" text-anchor="middle" font-size="12" fill="#adbac7">warning, 5 min, 10 min, 30 min, 24 h, 7 days</text>
-<rect x="448" y="766" width="364" height="44" rx="8" fill="#2d333b" stroke="#e5534b" stroke-width="1.5"/>
-<text x="630" y="786" text-anchor="middle" font-size="13" font-weight="700" fill="#e6edf3">Secrets</text>
-<text x="630" y="804" text-anchor="middle" font-size="12" fill="#adbac7">scan before every commit, AES-256-GCM at rest</text>
-<rect x="448" y="819" width="364" height="44" rx="8" fill="#2d333b" stroke="#e5534b" stroke-width="1.5"/>
-<text x="630" y="839" text-anchor="middle" font-size="13" font-weight="700" fill="#e6edf3">Ratchets and tests</text>
-<text x="630" y="857" text-anchor="middle" font-size="12" fill="#adbac7">types, lint, raw HTML, secrets stay at zero</text>
-<rect x="844" y="520" width="376" height="360" rx="12" fill="#57ab5a" fill-opacity="0.14" stroke="#57ab5a" stroke-width="2"/>
-<text x="858" y="542" font-size="15" font-weight="800" fill="#57ab5a">BACKUP, EXPORT, IMPORT</text>
-<rect x="860" y="554" width="344" height="44" rx="8" fill="#2d333b" stroke="#57ab5a" stroke-width="1.5"/>
-<text x="1032" y="574" text-anchor="middle" font-size="13" font-weight="700" fill="#e6edf3">1. Backup</text>
-<text x="1032" y="592" text-anchor="middle" font-size="12" fill="#adbac7">VACUUM INTO in a worker thread</text>
-<rect x="860" y="607" width="344" height="44" rx="8" fill="#2d333b" stroke="#57ab5a" stroke-width="1.5"/>
-<text x="1032" y="627" text-anchor="middle" font-size="13" font-weight="700" fill="#e6edf3">2. Scrub + integrity check</text>
-<text x="1032" y="645" text-anchor="middle" font-size="12" fill="#adbac7">secrets removed, database verified</text>
-<rect x="860" y="660" width="344" height="44" rx="8" fill="#2d333b" stroke="#57ab5a" stroke-width="1.5"/>
-<text x="1032" y="680" text-anchor="middle" font-size="13" font-weight="700" fill="#e6edf3">3. Restore check</text>
-<text x="1032" y="698" text-anchor="middle" font-size="12" fill="#adbac7">a restore proof counts for 7 days</text>
-<rect x="860" y="713" width="344" height="44" rx="8" fill="#2d333b" stroke="#57ab5a" stroke-width="1.5"/>
-<text x="1032" y="733" text-anchor="middle" font-size="13" font-weight="700" fill="#e6edf3">4. One-file export</text>
-<text x="1032" y="751" text-anchor="middle" font-size="12" fill="#adbac7">download from the hub Backup tile</text>
-<rect x="860" y="766" width="344" height="44" rx="8" fill="#2d333b" stroke="#57ab5a" stroke-width="1.5"/>
-<text x="1032" y="786" text-anchor="middle" font-size="13" font-weight="700" fill="#e6edf3">5. Prefs documents</text>
-<text x="1032" y="804" text-anchor="middle" font-size="12" fill="#adbac7">per app, newest copy wins, size capped</text>
-<rect x="860" y="819" width="344" height="44" rx="8" fill="#2d333b" stroke="#57ab5a" stroke-width="1.5"/>
-<text x="1032" y="839" text-anchor="middle" font-size="13" font-weight="700" fill="#e6edf3">6. Off-device copy</text>
-<text x="1032" y="857" text-anchor="middle" font-size="12" fill="#adbac7">planned: NAS Hyper Backup</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1220 930" width="1220" height="930" role="img" aria-label="The MSClassic apps, Chrome extension and MWatch use the hub on port 8770 and its SQLite database; the Personal apps use the Personal server on 8780 and JSON files; the Monoframe site uses a static server on 8790; all three servers are built on the shared base." font-family="Segoe UI, system-ui, -apple-system, Arial, sans-serif">
+<title>How the web apps fit together</title>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#9aa7b4"/></marker></defs>
+<rect width="1220" height="930" rx="14" fill="#0d1117"/>
+<text x="30" y="36" fill="#f0f6fc" font-size="19" font-weight="700">How the web apps fit together</text>
+<text x="30" y="58" fill="#8b949e" font-size="13">One shared base, three suites on three ports, each suite one server with its apps mounted by path</text>
+<text x="30" y="114" fill="#8b949e" font-size="12" font-weight="700">APPS AND CLIENTS</text>
+<text x="366" y="114" fill="#8b949e" font-size="12" font-weight="700">SUITE SERVERS</text>
+<text x="733" y="114" fill="#8b949e" font-size="12" font-weight="700">DATA</text>
+<path d="M290 166L352 166L352 262L366 262" fill="none" stroke="#9aa7b4" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a)"/>
+<path d="M290 272L366 272" fill="none" stroke="#9aa7b4" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a)"/>
+<path d="M290 378L352 378L352 282L366 282" fill="none" stroke="#9aa7b4" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a)"/>
+<path d="M290 484L366 484" fill="none" stroke="#9aa7b4" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a)"/>
+<path d="M290 582L366 582" fill="none" stroke="#9aa7b4" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a)"/>
+<path d="M673 272L733 272" fill="none" stroke="#9aa7b4" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a)"/>
+<path d="M673 484L733 484" fill="none" stroke="#9aa7b4" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a)"/>
+<path d="M673 582L733 582" fill="none" stroke="#8b949e" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="8 5" stroke-linecap="round" marker-end="url(#a)"/>
+<rect x="30" y="128" width="260" height="76" rx="8" fill="#161b22" stroke="#58a6ff" stroke-width="1.6"/>
+<text x="42" y="151" fill="#f0f6fc" font-size="13.5" font-weight="700">MSClassic apps</text>
+<text x="42" y="173" fill="#8b949e" font-size="12">Wiki, Sin Builder, Scroll Lab,</text>
+<text x="42" y="189" fill="#8b949e" font-size="12">Market, NX Portfolio, Maple Watch</text>
+<rect x="30" y="234" width="260" height="76" rx="8" fill="#161b22" stroke="#f778ba" stroke-width="1.6"/>
+<text x="42" y="257" fill="#f0f6fc" font-size="13.5" font-weight="700">Chrome extension</text>
+<text x="42" y="279" fill="#8b949e" font-size="12">reads public market pages,</text>
+<text x="42" y="295" fill="#8b949e" font-size="12">posts to the hub (POST /api/ingest)</text>
+<rect x="30" y="340" width="260" height="76" rx="8" fill="#161b22" stroke="#58a6ff" stroke-width="1.6"/>
+<text x="42" y="363" fill="#f0f6fc" font-size="13.5" font-weight="700">MWatch (Windows)</text>
+<text x="42" y="385" fill="#8b949e" font-size="12">overlay, alerts, key sender,</text>
+<text x="42" y="401" fill="#8b949e" font-size="12">live state from the hub (SSE)</text>
+<rect x="30" y="446" width="260" height="76" rx="8" fill="#161b22" stroke="#58a6ff" stroke-width="1.6"/>
+<text x="42" y="469" fill="#f0f6fc" font-size="13.5" font-weight="700">Personal apps</text>
+<text x="42" y="491" fill="#8b949e" font-size="12">Planner, Resume, Invoices,</text>
+<text x="42" y="507" fill="#8b949e" font-size="12">Splitter, App Inventory</text>
+<rect x="30" y="552" width="260" height="60" rx="8" fill="#161b22" stroke="#58a6ff" stroke-width="1.6"/>
+<text x="42" y="575" fill="#f0f6fc" font-size="13.5" font-weight="700">Studio site</text>
+<text x="42" y="597" fill="#8b949e" font-size="12">bilingual, static pages</text>
+<rect x="366" y="234" width="307" height="76" rx="8" fill="#161b22" stroke="#a371f7" stroke-width="1.6"/>
+<text x="378" y="257" fill="#f0f6fc" font-size="13.5" font-weight="700">MSClassic hub :8770</text>
+<text x="378" y="279" fill="#8b949e" font-size="12">Node 26, node:http, node:sqlite,</text>
+<text x="378" y="295" fill="#8b949e" font-size="12">formulas/ (all maths), SSE</text>
+<rect x="366" y="446" width="307" height="76" rx="8" fill="#161b22" stroke="#a371f7" stroke-width="1.6"/>
+<text x="378" y="469" fill="#f0f6fc" font-size="13.5" font-weight="700">Personal server :8780</text>
+<text x="378" y="491" fill="#8b949e" font-size="12">Node 26, node:http,</text>
+<text x="378" y="507" fill="#8b949e" font-size="12">JSON files per app</text>
+<rect x="366" y="552" width="307" height="60" rx="8" fill="#161b22" stroke="#a371f7" stroke-width="1.6"/>
+<text x="378" y="575" fill="#f0f6fc" font-size="13.5" font-weight="700">Monoframe server :8790</text>
+<text x="378" y="597" fill="#8b949e" font-size="12">Node 26, static files</text>
+<rect x="366" y="642" width="307" height="92" rx="8" fill="#161b22" stroke="#a371f7" stroke-width="1.6"/>
+<text x="378" y="665" fill="#f0f6fc" font-size="13.5" font-weight="700">Shared base (or1ns-web-shared)</text>
+<text x="378" y="687" fill="#8b949e" font-size="12">design tokens, components, suite server,</text>
+<text x="378" y="703" fill="#8b949e" font-size="12">guard (CSP, Trusted Types, origin checks):</text>
+<text x="378" y="719" fill="#8b949e" font-size="12">all three servers are built on it</text>
+<rect x="733" y="234" width="287" height="76" rx="8" fill="#161b22" stroke="#f0883e" stroke-width="1.6"/>
+<text x="745" y="257" fill="#f0f6fc" font-size="13.5" font-weight="700">SQLite database + backups</text>
+<text x="745" y="279" fill="#8b949e" font-size="12">items, listings, sold, history</text>
+<text x="745" y="295" fill="#8b949e" font-size="12">restore-checked backup, one-file export</text>
+<rect x="733" y="446" width="287" height="76" rx="8" fill="#161b22" stroke="#f0883e" stroke-width="1.6"/>
+<text x="745" y="469" fill="#f0f6fc" font-size="13.5" font-weight="700">JSON files per app</text>
+<text x="745" y="491" fill="#8b949e" font-size="12">profile folders,</text>
+<text x="745" y="507" fill="#8b949e" font-size="12">planner secrets AES-256-GCM</text>
+<rect x="733" y="552" width="287" height="60" rx="8" fill="#161b22" stroke="#f0883e" stroke-width="1.6"/>
+<text x="745" y="575" fill="#f0f6fc" font-size="13.5" font-weight="700">No data</text>
+<text x="745" y="597" fill="#8b949e" font-size="12">content is in the page files</text>
+<rect x="30" y="762" width="1160" height="92" rx="8" fill="#161b22" stroke="#30363d"/>
+<text x="42" y="784" fill="#f0f6fc" font-size="13.5" font-weight="700">Ingest and safety in short</text>
+<text x="42" y="806" fill="#8b949e" font-size="12">Ingest: extension reads declared fields only, then POST with size cap, origin check and rate limit, resolveItem() on the game id, an unresolved queue, SQLite (hub only).</text>
+<text x="42" y="822" fill="#8b949e" font-size="12">Safety: loopback only, strict CSP + Trusted Types (lit-html only), captured data is hostile, a blocking ladder (5 min to 7 days), secrets scanned before every commit.</text>
+<text x="42" y="838" fill="#8b949e" font-size="12">Details: docs/diagrams/ingest-flow.svg and docs/diagrams/safety.svg; rules in shared/UI-RULES.md.</text>
+<rect x="30" y="867" width="14" height="12" rx="3" fill="#161b22" stroke="#58a6ff" stroke-width="1.6"/><text x="50" y="878" fill="#8b949e" font-size="11">Part of the app</text>
+<rect x="162.4" y="867" width="14" height="12" rx="3" fill="#161b22" stroke="#f778ba" stroke-width="1.6"/><text x="182.4" y="878" fill="#8b949e" font-size="11">Input or source</text>
+<rect x="294.8" y="867" width="14" height="12" rx="3" fill="#161b22" stroke="#a371f7" stroke-width="1.6"/><text x="314.8" y="878" fill="#8b949e" font-size="11">Code that does the work</text>
+<rect x="476.48" y="867" width="14" height="12" rx="3" fill="#161b22" stroke="#f0883e" stroke-width="1.6"/><text x="496.48" y="878" fill="#8b949e" font-size="11">Stored data</text>
+<path d="M30 897h30" stroke="#9aa7b4" stroke-width="1.6" fill="none" marker-end="url(#a)"/><text x="68" y="900" fill="#8b949e" font-size="11">Data flow</text>
+<path d="M153.44 897h30" stroke="#8b949e" stroke-width="1.6" stroke-dasharray="8 5" stroke-linecap="round" fill="none" marker-end="url(#a)"/><text x="191.44" y="900" fill="#8b949e" font-size="11">Read only or optional</text>
 </svg>
