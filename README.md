@@ -102,3 +102,6 @@ All screenshots are taken in dark mode with the suite menu on the left, at a 136
 - `node scripts/check.mjs`: tests, type check, lint, raw HTML count, secret scan and the ratchets in `scripts/check-baseline.json`.
 - `node scripts/release.mjs <folder> "what changed"`: bumps that repo's `VERSION`, commits only the named files and pushes. `node scripts/install-hooks.mjs` installs the pre-commit guard after a fresh clone.
 - `node scripts/sync.mjs "what changed"`: commits and pushes every repo, then the umbrella pointers (`--check` only tests, `--no-push` only commits).
+
+## Rules for changes
+One rule page for every app, the hub, the extension, MWatch and the shared library: [`shared/UI-RULES.md`](shared/UI-RULES.md). Every folder that is worked on separately has a short `AGENTS.md` that points to it.
