@@ -2542,7 +2542,7 @@
     },
     "/api/overlay": {
       "get": {
-        "summary": "The one overlay config: { design (shared by buff and HP/MP alerts), parts, parseFps 1 to 10, legacy? }. Old files with hpmpDesign are read as the one design.",
+        "summary": "The overlay document v4 { v, rev, parseFps, screen, watch.areas (Buff/Vitals/HP/MP/EXP/Map watch area), groups, elements (alert | panel, max 64), design, parts, legacy? }; ?v=3 gives the v3 aura shape and ?v=2 the old { design, parts, parseFps } for older MWatch builds. 422 when the file is newer than this program.",
         "responses": {
           "200": {
             "description": "OK"
@@ -2556,7 +2556,7 @@
         }
       },
       "post": {
-        "summary": "Save the overlay config: any of { design, parts: { buffs: { on } }, parseFps (1 to 10) }; the old { hpmpDesign } post is read as design. MWatch uses it at once.",
+        "summary": "Save the overlay: a v4 document whose rev equals the stored rev (409 with the stored document if stale, 400 for unknown keys or caps, 413 over 256 KiB), a v3 body from an older page (migrated to v4, same rev rule), or an old body { design, parts, parseFps }.",
         "requestBody": {
           "required": true,
           "content": {

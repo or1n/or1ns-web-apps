@@ -111,15 +111,15 @@
    "cls": 0.048
   },
   "hub-hub-timers-html": {
-   "requests": 208,
+   "requests": 71,
    "bytes": 279824,
    "loadMs": 207,
    "lcpMs": 332,
    "cls": 0.072
   },
   "hub-hub-maple-watch-html": {
-   "requests": 205,
-   "bytes": 319270,
+   "requests": 61,
+   "bytes": 215965,
    "loadMs": 169,
    "lcpMs": 272,
    "cls": 0.073
@@ -132,8 +132,8 @@
    "cls": 0.015
   },
   "hub-hub-vitals-html": {
-   "requests": 227,
-   "bytes": 470084,
+   "requests": 62,
+   "bytes": 212416,
    "loadMs": 273,
    "lcpMs": 424,
    "cls": 0.027
