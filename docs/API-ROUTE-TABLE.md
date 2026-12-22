@@ -124,8 +124,8 @@ Routes not listed here are still plain `if` checks in the servers (see `docs/API
 | GET | `/api/nexon/posts` | Saved Nexon posts (kind, q, limit). | - |
 | GET | `/api/npc-shops` | Read /api/npc-shops | - |
 | POST | `/api/nx-teach` | a recording's own notes (the map-change recorder: brightness and match scores per look) next to its pictures NX reader: an icon you named after it was not recognised (its picture and how the matching  | 16777216 bytes |
-| GET | `/api/overlay` | The saved overlay design. | - |
-| POST | `/api/overlay` | Save an overlay layout: { design } (buff alerts) and/or { hpmpDesign } (HP and MP alerts, same shape, saved apart); MWatch uses them at once. | 262144 bytes |
+| GET | `/api/overlay` | The one overlay config: { design (shared by buff and HP/MP alerts), parts, parseFps 1 to 10, legacy? }. Old files with hpmpDesign are read as the one design. | - |
+| POST | `/api/overlay` | Save the overlay config: any of { design, parts: { buffs: { on } }, parseFps (1 to 10) }; the old { hpmpDesign } post is read as design. MWatch uses it at once. | 262144 bytes |
 | GET | `/api/overlay/alert` | Read /api/overlay/alert | - |
 | POST | `/api/overlay/alert` | Buff alerts: the Maple Watch page posts one when a buff is gone; the overlay window polls the latest one. | 65536 bytes |
 | POST | `/api/overlay/live` | live preview while designing: MWatch draws the design over the game until 'on' is false | 2097152 bytes |
