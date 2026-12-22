@@ -73,7 +73,7 @@ Everything numeric is computed on the server in pure modules under `msclassic/ap
 ### Maple Watch
 One Wiki page that merged the vitals overlay and the buff watch: it reads buff icons, countdown digits and HP, MP, EXP from the window you share, and applies recast rules. **MWatch** is its Windows companion (overlay, start key, recording). It reads pixels only and never touches the game process.
 
-Maple Watch has five tabs (Buff watch, Overlay, Alerts, Sessions, Visual design): HP/MP alerts with a potion picker, training sessions with quick reset and pause, a map reader (title letters plus the minimap picture of all 357 maps), and shortcuts you set yourself. The page captures the game window once; every reader parses that one capture, and MWatch only draws and sends keys.
+Maple Watch has three tabs (Buffs, Vitals, Sessions; the HP/MP alerts and the visual alert layouts sit inside Buffs and Vitals): HP/MP alerts with a potion picker, training sessions with quick reset and pause, a map reader (title letters plus the minimap picture of all 357 maps), and shortcuts you set yourself. The page captures the game window once; every reader parses that one capture, and MWatch only draws and sends keys.
 
 ![Maple Watch](docs/diagrams/maple-watch.svg)
 

@@ -2556,7 +2556,7 @@
         }
       },
       "post": {
-        "summary": "Save the overlay design: { design: {...} }; MWatch uses it at once.",
+        "summary": "Save an overlay layout: { design } (buff alerts) and/or { hpmpDesign } (HP and MP alerts, same shape, saved apart); MWatch uses them at once.",
         "requestBody": {
           "required": true,
           "content": {
