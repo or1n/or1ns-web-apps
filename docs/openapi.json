@@ -2540,47 +2540,6 @@
         }
       }
     },
-    "/api/overlay": {
-      "get": {
-        "summary": "The overlay document v4 { v, rev, parseFps, screen, watch.areas (Buff/Vitals/HP/MP/EXP/Map watch area), groups, elements (alert | panel, max 64), design, parts, legacy? }; ?v=3 gives the v3 aura shape and ?v=2 the old { design, parts, parseFps } for older MWatch builds. 422 when the file is newer than this program.",
-        "responses": {
-          "200": {
-            "description": "OK"
-          },
-          "400": {
-            "description": "Bad request (problem+json)"
-          },
-          "413": {
-            "description": "Body too large"
-          }
-        }
-      },
-      "post": {
-        "summary": "Save the overlay: a v4 document whose rev equals the stored rev (409 with the stored document if stale, 400 for unknown keys or caps, 413 over 256 KiB), a v3 body from an older page (migrated to v4, same rev rule), or an old body { design, parts, parseFps }.",
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object"
-              }
-            }
-          }
-        },
-        "x-max-body-bytes": 262144,
-        "responses": {
-          "200": {
-            "description": "OK"
-          },
-          "400": {
-            "description": "Bad request (problem+json)"
-          },
-          "413": {
-            "description": "Body too large"
-          }
-        }
-      }
-    },
     "/api/data-gaps": {
       "get": {
         "summary": "Items with missing data, paged: ?limit= (500 default, up to 20000 on this PC, 200 elsewhere), ?cursor=; the answer has gaps, total, next_cursor, cards.",
@@ -2805,74 +2764,6 @@
         }
       }
     },
-    "/api/overlay/live": {
-      "post": {
-        "summary": "live preview while designing: MWatch draws the design over the game until 'on' is false",
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object"
-              }
-            }
-          }
-        },
-        "x-max-body-bytes": 2097152,
-        "responses": {
-          "200": {
-            "description": "OK"
-          },
-          "400": {
-            "description": "Bad request (problem+json)"
-          },
-          "413": {
-            "description": "Body too large"
-          }
-        }
-      }
-    },
-    "/api/overlay/alert": {
-      "post": {
-        "summary": "Buff alerts: the Maple Watch page posts one when a buff is gone; the overlay window polls the latest one.",
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object"
-              }
-            }
-          }
-        },
-        "x-max-body-bytes": 65536,
-        "responses": {
-          "200": {
-            "description": "OK"
-          },
-          "400": {
-            "description": "Bad request (problem+json)"
-          },
-          "413": {
-            "description": "Body too large"
-          }
-        }
-      },
-      "get": {
-        "summary": "Read /api/overlay/alert",
-        "responses": {
-          "200": {
-            "description": "OK"
-          },
-          "400": {
-            "description": "Bad request (problem+json)"
-          },
-          "413": {
-            "description": "Body too large"
-          }
-        }
-      }
-    },
     "/api/nx-teach": {
       "post": {
         "summary": "a recording's own notes (the map-change recorder: brightness and match scores per look) next to its pictures NX reader: an icon you named after it was not recognised (its picture and how the matching ",
@@ -2887,33 +2778,6 @@
           }
         },
         "x-max-body-bytes": 16777216,
-        "responses": {
-          "200": {
-            "description": "OK"
-          },
-          "400": {
-            "description": "Bad request (problem+json)"
-          },
-          "413": {
-            "description": "Body too large"
-          }
-        }
-      }
-    },
-    "/api/mwatch/sendkey": {
-      "post": {
-        "summary": "Key send request (W3): the page asks, MWatch decides. Off by default in MWatch; this route only checks the key name and the rate.",
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object"
-              }
-            }
-          }
-        },
-        "x-max-body-bytes": 4096,
         "responses": {
           "200": {
             "description": "OK"
@@ -3049,6 +2913,142 @@
           }
         },
         "x-max-body-bytes": 8388608,
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad request (problem+json)"
+          },
+          "413": {
+            "description": "Body too large"
+          }
+        }
+      }
+    },
+    "/api/overlay": {
+      "get": {
+        "summary": "The overlay document v4 { v, rev, parseFps, screen, watch.areas (Buff/Vitals/HP/MP/EXP/Map watch area), groups, elements (alert | panel, max 64), design, parts, legacy? }; ?v=3 gives the v3 aura shape and ?v=2 the old { design, parts, parseFps } for older MWatch builds. 422 when the file is newer than this program.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad request (problem+json)"
+          },
+          "413": {
+            "description": "Body too large"
+          }
+        }
+      },
+      "post": {
+        "summary": "Save the overlay: a v4 document whose rev equals the stored rev (409 with the stored document if stale, 400 for unknown keys or caps, 413 over 256 KiB), a v3 body from an older page (migrated to v4, same rev rule), or an old body { design, parts, parseFps }.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-max-body-bytes": 262144,
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad request (problem+json)"
+          },
+          "413": {
+            "description": "Body too large"
+          }
+        }
+      }
+    },
+    "/api/overlay/live": {
+      "post": {
+        "summary": "live preview while designing: MWatch draws the design over the game until 'on' is false",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-max-body-bytes": 2097152,
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad request (problem+json)"
+          },
+          "413": {
+            "description": "Body too large"
+          }
+        }
+      }
+    },
+    "/api/overlay/alert": {
+      "post": {
+        "summary": "Buff alerts: the Maple Watch page posts one when a buff is gone; the overlay window polls the latest one.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-max-body-bytes": 65536,
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad request (problem+json)"
+          },
+          "413": {
+            "description": "Body too large"
+          }
+        }
+      },
+      "get": {
+        "summary": "Read /api/overlay/alert",
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad request (problem+json)"
+          },
+          "413": {
+            "description": "Body too large"
+          }
+        }
+      }
+    },
+    "/api/mwatch/sendkey": {
+      "post": {
+        "summary": "Key send request (W3): the page asks, MWatch decides. Off by default in MWatch; this route only checks the key name and the rate.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-max-body-bytes": 4096,
         "responses": {
           "200": {
             "description": "OK"

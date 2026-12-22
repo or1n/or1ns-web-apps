@@ -22,6 +22,7 @@
         "./shared/*"
       ],
       "/formulas/*": [
+        "./msclassic/apps/maple-watch/formulas/*",
         "./msclassic/apps/hub/formulas/*"
       ]
     }
@@ -33,7 +34,9 @@
     "shared/types/*.d.ts",
     "msclassic/apps/hub/*.mjs",
     "msclassic/apps/hub/lib/**/*.mjs",
-    "msclassic/apps/hub/formulas/**/*.mjs"
+    "msclassic/apps/hub/formulas/**/*.mjs",
+    "msclassic/apps/maple-watch/*.mjs",
+    "msclassic/apps/maple-watch/formulas/**/*.mjs"
   ],
   "exclude": [
     "**/node_modules/**",

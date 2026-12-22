@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 
 const at = (p) => fileURLToPath(new URL("../" + p, import.meta.url));
 const cs = (f) => readFileSync(at("msclassic/apps/mwatch/MWatch/Services/" + f), "utf8");
-const hub = readFileSync(at("msclassic/apps/hub/routes-data.mjs"), "utf8") + readFileSync(at("msclassic/apps/hub/routes-watch-sessions.mjs"), "utf8") + readFileSync(at("msclassic/apps/hub/routes-hotkeys.mjs"), "utf8");
+const hub = readFileSync(at("msclassic/apps/hub/routes-data.mjs"), "utf8") + readFileSync(at("msclassic/apps/maple-watch/routes-watch-sessions.mjs"), "utf8") + readFileSync(at("msclassic/apps/maple-watch/routes-hotkeys.mjs"), "utf8") + readFileSync(at("msclassic/apps/maple-watch/routes-live.mjs"), "utf8");
 const camel = (s) => s[0].toLowerCase() + s.slice(1);
 
 test("every route HubClient.cs calls is served by the hub, under the new name", () => {
@@ -33,5 +33,5 @@ test("C# models match the state fixture (names and nesting)", () => {
 test("the old route names stay only as the one alias in server.mjs", () => {
   const server = readFileSync(at("msclassic/apps/hub/server.mjs"), "utf8");
   assert.ok(server.includes('"/api/buffwatch/"'), "alias present (removable one release after MWatch is reinstalled)");
-  assert.ok(!/buffwatch/i.test(hub), "routes-data.mjs only knows /api/mwatch");
+  assert.ok(!/buffwatch/i.test(hub), "the hub only knows /api/mwatch");
 });

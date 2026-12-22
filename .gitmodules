@@ -28,3 +28,6 @@
 [submodule "msclassic/apps/mwatch"]
 	path = msclassic/apps/mwatch
 	url = https://github.com/or1n/or1ns-web-msclassic-mwatch.git
+[submodule "msclassic/apps/maple-watch"]
+	path = msclassic/apps/maple-watch
+	url = https://github.com/or1n/or1ns-web-msclassic-maple-watch.git

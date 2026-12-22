@@ -22,9 +22,11 @@
         "./shared/*"
       ],
       "/formulas/*": [
+        "./msclassic/apps/maple-watch/formulas/*",
         "./msclassic/apps/hub/formulas/*"
       ],
       "/hub/*": [
+        "./msclassic/apps/maple-watch/web/*",
         "./msclassic/apps/hub/web/*"
       ]
     }
