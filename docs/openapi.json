@@ -1421,6 +1421,298 @@
         }
       }
     },
+    "/api/alerts/hpmp": {
+      "get": {
+        "summary": "The HP and MP alert config: { hp: { on, below, itemId, icon, key, text }, mp: {...} } (?profile=, default 'default'). Icon is a hub picture path.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad request (problem+json)"
+          },
+          "413": {
+            "description": "Body too large"
+          }
+        }
+      },
+      "post": {
+        "summary": "Save the HP and MP alert config { profile?, hp, mp }; validated, stored in the settings store and pushed to MWatch as SSE event hpmp.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-max-body-bytes": 4096,
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad request (problem+json)"
+          },
+          "413": {
+            "description": "Body too large"
+          }
+        }
+      }
+    },
+    "/api/watch/restore-items": {
+      "get": {
+        "summary": "Use items that restore HP or MP (?kind=hp|mp&q=name, at most 100): { items: [{ id, name, hp, mp, hpPct, mpPct, icon }] }.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad request (problem+json)"
+          },
+          "413": {
+            "description": "Body too large"
+          }
+        }
+      }
+    },
+    "/api/sessions/start": {
+      "post": {
+        "summary": "Start a training session { profile?, mapId?, mapName } (a running one is stopped first).",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-max-body-bytes": 2048,
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad request (problem+json)"
+          },
+          "413": {
+            "description": "Body too large"
+          }
+        }
+      }
+    },
+    "/api/sessions/stop": {
+      "post": {
+        "summary": "Stop the running session { profile? }.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-max-body-bytes": 1024,
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad request (problem+json)"
+          },
+          "413": {
+            "description": "Body too large"
+          }
+        }
+      }
+    },
+    "/api/sessions/reset": {
+      "post": {
+        "summary": "Quick reset: zero EXP per hour, time and drops of the running session { profile? }.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-max-body-bytes": 1024,
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad request (problem+json)"
+          },
+          "413": {
+            "description": "Body too large"
+          }
+        }
+      }
+    },
+    "/api/sessions/pause": {
+      "post": {
+        "summary": "Pause the running session { profile? }: the clock and EXP counting stop (ticks add nothing); pausing twice is harmless. Pushed to MWatch as SSE event session { paused }.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-max-body-bytes": 1024,
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad request (problem+json)"
+          },
+          "413": {
+            "description": "Body too large"
+          }
+        }
+      }
+    },
+    "/api/sessions/resume": {
+      "post": {
+        "summary": "Resume a paused session { profile? }: paused time is left out of the elapsed time; resuming when not paused is harmless. Pushed as SSE event session { paused }.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-max-body-bytes": 1024,
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad request (problem+json)"
+          },
+          "413": {
+            "description": "Body too large"
+          }
+        }
+      }
+    },
+    "/api/sessions/tick": {
+      "post": {
+        "summary": "Add EXP gained (a delta) and drops to the running session { profile?, exp?, drops?: [{ itemId, qty }] } (at most 50 drops).",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-max-body-bytes": 8192,
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad request (problem+json)"
+          },
+          "413": {
+            "description": "Body too large"
+          }
+        }
+      }
+    },
+    "/api/sessions": {
+      "get": {
+        "summary": "Sessions of a profile, newest first (?profile=&map=<id>&limit=50, at most 200), with EXP per hour, time, paused (bool), pausedSeconds and drops.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad request (problem+json)"
+          },
+          "413": {
+            "description": "Body too large"
+          }
+        }
+      }
+    },
+    "/api/sessions/maps": {
+      "get": {
+        "summary": "Totals per map for a profile (?profile=): sessions, seconds, EXP and average EXP per hour.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad request (problem+json)"
+          },
+          "413": {
+            "description": "Body too large"
+          }
+        }
+      }
+    },
+    "/api/hotkeys": {
+      "get": {
+        "summary": "Every shortcut: { keys: { reset, pause, panic }, actions: [{ id, label, def }] } (?profile=, default 'default'). Unset or invalid keys come back as the defaults.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad request (problem+json)"
+          },
+          "413": {
+            "description": "Body too large"
+          }
+        }
+      },
+      "post": {
+        "summary": "Save the shortcuts { profile?, reset?, pause?, panic? } as combos like 'Ctrl+Shift+R'; known actions only, no reserved keys, no two actions on one key (400 with the reason). Pushed as SSE event hotkeys.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-max-body-bytes": 2048,
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad request (problem+json)"
+          },
+          "413": {
+            "description": "Body too large"
+          }
+        }
+      }
+    },
     "/api/ledger/item/{id}(\\d+)": {
       "get": {
         "summary": "The stored daily prices of one Cash item, oldest first (at most 400 days): { item, days: [{ day, price, source }] }.",
@@ -2291,7 +2583,7 @@
     },
     "/api/data-gaps": {
       "get": {
-        "summary": "Read /api/data-gaps",
+        "summary": "Items with missing data, paged: ?limit= (500 default, up to 20000 on this PC, 200 elsewhere), ?cursor=; the answer has gaps, total, next_cursor, cards.",
         "responses": {
           "200": {
             "description": "OK"

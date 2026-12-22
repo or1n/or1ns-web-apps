@@ -7,7 +7,7 @@ window.auditLayout = (nav) => {
   const r = content.getBoundingClientRect(), vw = document.documentElement.clientWidth;
   const c = document.createElement("canvas").getContext("2d"); let maxChars = 0;
   for (const p of content.querySelectorAll("p, .hint, li")) {
-    const t = (p.textContent || "").trim(); if (t.length < 60 || !p.offsetParent) continue;
+    const t = (p.textContent || "").trim(); if (t.length < 60 || !p.offsetParent) continue; if (p.tagName === "LI" && p.children.length > 1) continue; /* a data row (several cells), not running prose */
     const cs = getComputedStyle(p); c.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
     const w = p.getBoundingClientRect().width, aw = c.measureText(t.slice(0, 120)).width / Math.min(120, t.length);
     maxChars = Math.max(maxChars, Math.min(t.length, Math.round(w / aw)));

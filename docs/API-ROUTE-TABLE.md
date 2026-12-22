@@ -7,6 +7,8 @@ Routes not listed here are still plain `if` checks in the servers (see `docs/API
 |---|---|---|---|
 | GET | `/__build` | Build token: pages refresh themselves when code changes (this PC only). | - |
 | GET | `/__health` | Is this suite up (ok, pid, uptime). | - |
+| GET | `/api/alerts/hpmp` | The HP and MP alert config: { hp: { on, below, itemId, icon, key, text }, mp: {...} } (?profile=, default 'default'). Icon is a hub picture path. | - |
+| POST | `/api/alerts/hpmp` | Save the HP and MP alert config { profile?, hp, mp }; validated, stored in the settings store and pushed to MWatch as SSE event hpmp. | 4096 bytes |
 | POST | `/api/availability` | Your correction for one item: { id, available: true | false | null } (null returns it to the rule). | 2048 bytes |
 | GET | `/api/buffs` | Read /api/buffs | - |
 | GET | `/api/buffs/catalog` | Every timed buff (skill id, name, job, durations, picture) and the frame and shade pictures Maple Watch and MWatch recognise from. | - |
@@ -23,7 +25,7 @@ Routes not listed here are still plain `if` checks in the servers (see `docs/API
 | GET | `/api/crate-index` | Read /api/crate-index | - |
 | GET | `/api/crate-items` | The hub item ids of one crate (?crate=holiday-12-16, the NX catalog crate id), for scanning a crate the sites do not filter by yet. | - |
 | GET | `/api/crates` | Buffs (potions, food, blessings): effect, duration, which buffs share a slot (cannot be used together), where to buy and who drops it, with inactive entries kept (areas or sources that do not exist in | - |
-| GET | `/api/data-gaps` | Read /api/data-gaps | - |
+| GET | `/api/data-gaps` | Items with missing data, paged: ?limit= (500 default, up to 20000 on this PC, 200 elsewhere), ?cursor=; the answer has gaps, total, next_cursor, cards. | - |
 | GET | `/api/db/latest` | The latest scan per item (paged). | - |
 | GET | `/api/db/summary` | Counts of items by kind. | - |
 | GET | `/api/equip` | Equipment for a slot: items in the database with their stats, price and icon, ready for a picker. | - |
@@ -46,6 +48,8 @@ Routes not listed here are still plain `if` checks in the servers (see `docs/API
 | GET | `/api/gap-ids` | One cell of the coverage table: the items of one kind that miss one field, with the ids each source needs.   /api/gap-ids?grp=Gloves&field=icons   (grp 'All items' = every kind) | - |
 | GET | `/api/history` | The history of one item: market snapshots over time and the sales seen. | - |
 | GET | `/api/history-batch` | Read /api/history-batch | - |
+| GET | `/api/hotkeys` | Every shortcut: { keys: { reset, pause, panic }, actions: [{ id, label, def }] } (?profile=, default 'default'). Unset or invalid keys come back as the defaults. | - |
+| POST | `/api/hotkeys` | Save the shortcuts { profile?, reset?, pause?, panic? } as combos like 'Ctrl+Shift+R'; known actions only, no reserved keys, no two actions on one key (400 with the reason). Pushed as SSE event hotkeys. | 2048 bytes |
 | GET | `/api/hunt` | Re-filter saved scans without scanning again: cheapest listings with at least +min of a stat. | - |
 | GET | `/api/hunt-stats` | Listings of the newest scan of every item that pass stat rules (the extension's Hunt tab): ?stats=luk:5,dex:3 &match=all|any &cat=Equip &sub=Top,Bottom &job=Thief &lvMin= &lvMax= &name= &slots=<min slots left> &clean=1 &within=<minutes> &sort=price|newest|stat &limit=<=500. | - |
 | GET | `/api/icon` | One address for any game picture: /api/icon?src=<url> sends the MSClassic copy saved in the hub when there is one (skills: data/icons/skills, items: data/icons/meowdb), else the original address. Mapl | - |
@@ -142,6 +146,14 @@ Routes not listed here are still plain `if` checks in the servers (see `docs/API
 | GET | `/api/scanned-items` | Equips that have a saved scan (so Scroll Lab can offer them). | - |
 | GET | `/api/scroll-prices` | Scroll prices. | - |
 | GET | `/api/scroll-usage` | Scroll usage (cached 60 s). | - |
+| GET | `/api/sessions` | Sessions of a profile, newest first (?profile=&map=<id>&limit=50, at most 200), with EXP per hour, time, paused (bool), pausedSeconds and drops. | - |
+| GET | `/api/sessions/maps` | Totals per map for a profile (?profile=): sessions, seconds, EXP and average EXP per hour. | - |
+| POST | `/api/sessions/pause` | Pause the running session { profile? }: the clock and EXP counting stop (ticks add nothing); pausing twice is harmless. Pushed to MWatch as SSE event session { paused }. | 1024 bytes |
+| POST | `/api/sessions/reset` | Quick reset: zero EXP per hour, time and drops of the running session { profile? }. | 1024 bytes |
+| POST | `/api/sessions/resume` | Resume a paused session { profile? }: paused time is left out of the elapsed time; resuming when not paused is harmless. Pushed as SSE event session { paused }. | 1024 bytes |
+| POST | `/api/sessions/start` | Start a training session { profile?, mapId?, mapName } (a running one is stopped first). | 2048 bytes |
+| POST | `/api/sessions/stop` | Stop the running session { profile? }. | 1024 bytes |
+| POST | `/api/sessions/tick` | Add EXP gained (a delta) and drops to the running session { profile?, exp?, drops?: [{ itemId, qty }] } (at most 50 drops). | 8192 bytes |
 | POST | `/api/shutdown` | Stop the hub (needs the local write token when sent without an Origin). | 1024 bytes |
 | GET | `/api/site/charts/plan` | The items the extension job "chart-data" reads next (no chart stored in the last 7 days): { ids }, at most 200 (?limit=). | - |
 | GET | `/api/site/deals` | The newest stored deals, newest first (at most 200; ?limit=), no seller. | - |
@@ -162,6 +174,7 @@ Routes not listed here are still plain `if` checks in the servers (see `docs/API
 | GET | `/api/version` | Name, start time, pid and Node version of the hub. | - |
 | GET | `/api/watch/map-time` | Seconds per map for a profile (?profile=name&days=7, newest first, at most 200 rows). | - |
 | POST | `/api/watch/map-time` | Maple Watch adds the seconds spent on maps today: { profile, maps: [{ id, seconds }] } (at most 20 maps, 3600 s each). | 4096 bytes |
+| GET | `/api/watch/restore-items` | Use items that restore HP or MP (?kind=hp|mp&q=name, at most 100): { items: [{ id, name, hp, mp, hpPct, mpPct, icon }] }. | - |
 | GET | `/api/worn` | Worn counts per game id (ClassicRank). | - |
 | GET | `/health` | Is the hub alive. | - |
 | GET | `/invoices/api/profiles` | The profile names and the default one. | - |
