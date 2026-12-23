@@ -4,7 +4,7 @@ import { execFileSync } from "node:child_process";
 import { mkdtempSync, writeFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { checkStaged, checkPush } from "./secret-guard.mjs";
+import { checkStaged, checkPush, checkMessage, checkAuthor } from "./secret-guard.mjs";
 
 const fake = "ghp_" + "a1".repeat(20);   // built here so no token-shaped text sits in the file
 
@@ -22,4 +22,13 @@ test("a token or a .env file is stopped at commit and at push", () => {
     assert.equal(checkPush(dir, `refs/heads/main ${head} refs/heads/main ${none}\n`, "origin").length, 2);
     assert.deepEqual(checkPush(dir, `(delete) ${none} refs/heads/main ${head}\n`, "origin"), []);
   } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test("an assistant in the message or a private name is stopped", () => {
+  const words = [/jdoe/i];
+  assert.equal(checkMessage("Fix\n\nCo-Authored-By: Claude <x@y.z>\n", words).length, 1);   // secret-scan:allow
+  assert.equal(checkMessage("Fix for jdoe", words).length, 1);
+  assert.deepEqual(checkMessage("Fix the claude of the parser\n# generated with claude in a comment line\n", words), []);
+  assert.equal(checkAuthor("a <jdoe@example.com> 1 +0000", words).length, 1);
+  assert.deepEqual(checkAuthor("or1n <noreply@local> 1 +0000", words), []);
 });

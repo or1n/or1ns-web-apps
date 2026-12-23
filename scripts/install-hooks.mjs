@@ -41,6 +41,7 @@ for (const dir of repos) {
     writeFileSync(file, body);
     }
     addSecretGuard(file, "commit", isRoot);
+    addSecretGuard(join(hooks, "commit-msg"), 'message "$1"', isRoot);
     addSecretGuard(join(hooks, "pre-push"), 'push "$1"', isRoot);
     n++; console.log("guarded:", dir.slice(ROOT.length + 1) || ".");
   } catch (e) { console.warn("skipped", dir, e.message); }
