@@ -8,7 +8,7 @@
 
 [![Open repo](https://img.shields.io/badge/Open%20repo-or1ns--web--apps-2ea043?style=for-the-badge&logo=github)](https://github.com/or1n/or1ns-web-apps)
 
-One shared design and code base and three suites of local web apps. Each suite is one server on one port with its apps mounted by path; each app keeps its own data. Nothing needs a build step or installed packages to run (dev tools for tests, types and lint are in the root `package.json` only). Repos hold the methods (code, algorithms, parsers, tests); personal data stays on the PC and is never committed. `MAP.md` says where to change what.
+One shared design and code base and three suites of local web apps. Each suite is one server on one port with its apps mounted by path; each app keeps its own data. Nothing needs a build step or installed packages to run (dev tools for tests, types and lint are in the root `package.json` only). Repos hold the methods (code, algorithms, parsers, tests); personal data stays on the PC and is never committed.
 
 **Theme.** The library has two styles: `maple-pixel` (only for the MapleStory Classic web apps, MWatch and the Chrome extension) and `standard` (flat, no pixel art, for Personal and Monoframe). Both show a loading screen.
 
@@ -16,7 +16,7 @@ One shared design and code base and three suites of local web apps. Each suite i
 
 ### How the data is linked
 ![Hub data model](docs/diagrams/data-model.svg)
-Every app reads from the hub; the hub holds one record per game item id. The game files lead, the Chrome extension adds what the sites know (prices, sales, listings, cards, wear) with each source's tag. An item knows where it comes from (NPC shops and prices, monster drops, quest rewards, crafting) and the same sale or listing seen on two sites is stored once. Rules: `shared/UI-RULES.md` section 11.
+Every app reads from the hub; the hub holds one record per game item id. The game files lead, the Chrome extension adds what the sites know (prices, sales, listings, cards, wear) with each source's tag. An item knows where it comes from (NPC shops and prices, monster drops, quest rewards, crafting) and the same sale or listing seen on two sites is stored once.
 
 
 <table>
@@ -99,7 +99,7 @@ This umbrella repo links the MSClassic repos as submodules (`git clone --recurse
 This umbrella repo holds no game art and gathers no data. Each app credits what it uses: the [hub](https://github.com/or1n/or1ns-web-msclassic-hub) lists its sources, and the other repos name the sites their data comes from. MapleStory is by Nexon (originally Wizet); all rights belong to them.
 
 ## Security review
-The suite has an ASVS 5.0 level 2 self-assessment and an outside review pack: [docs/SECURITY-REVIEW.md](docs/SECURITY-REVIEW.md) and [docs/SECURITY-REVIEW-SCOPE.md](docs/SECURITY-REVIEW-SCOPE.md). The Personal suite sits behind login.
+The Personal suite sits behind login.
 
 ## Screenshots
 All screenshots are taken in dark mode with the suite menu on the left, at a 1366 x 768 page, with demo data (the built-in `jane-doe` profile on Personal). Each app repo shows its own under `docs/screenshots/`.
@@ -110,4 +110,3 @@ All screenshots are taken in dark mode with the suite menu on the left, at a 136
 - `node scripts/sync.mjs "what changed"`: commits and pushes every repo, then the umbrella pointers (`--check` only tests, `--no-push` only commits).
 
 ## Rules for changes
-All styling and UI behaviour come from the shared library (`shared/design`, `shared/js`; catalog in `shared/COMPONENTS.md`, layout in `shared/LAYOUT.md`), with one theme per suite (MSClassic, Personal, Monoframe). One rule page for every app, the hub, the extension, MWatch and the shared library: [`shared/UI-RULES.md`](shared/UI-RULES.md). Every folder that is worked on separately has a short `AGENTS.md` that points to it.

@@ -1,10 +1,22 @@
 # Applies to every app. Each app may add its own .gitignore as well.
 node_modules/
+# build output and editor folders
+bin/
+obj/
+dist/
+publish/
+.vs/
+.vscode/
+.idea/
+*.user
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
 *.log
 *.tmp
 .DS_Store
 Thumbs.db
-.claude/
 
 # Personal data: profiles, scans, generated scripts and caches stay on the PC that made them.
 **/data/profiles/

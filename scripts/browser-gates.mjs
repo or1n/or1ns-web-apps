@@ -1,4 +1,4 @@
-// Browser gates (roadmap C6): every page of every app in a real Chrome/Edge, on a throwaway copy of the code with empty data folders.
+// Browser gates: every page of every app in a real Chrome/Edge, on a throwaway copy of the code with empty data folders.
 //   look    : a dark-mode screenshot (menu on the left, 1280x720) is compared with scripts/baselines/<page>.png
 //   a11y    : axe-core (vendored in scripts/vendor/axe-core) on dark desktop, light desktop and dark phone; violation counts may only go down
 //   speed   : load time, request count, bytes, LCP and CLS per page; LCP/CLS/load have fixed budgets, requests and bytes may only go down

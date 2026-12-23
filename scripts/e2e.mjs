@@ -1,7 +1,7 @@
 // Browser smoke test (G13). Starts a COPY of the hub with an empty data folder on a spare port, opens each page in headless Edge/Chrome,
 // and checks: the page rendered, no browser error reached /api/log, and the basics of accessibility (page language, title, one h1,
 // image alt text, named buttons and inputs). It does not touch your real hub or database. Run:  node scripts/e2e.mjs
-// This is a basics check, not a full axe audit; an axe run needs the axe-core library vendored (roadmap G13 follow-up).
+// This is a basics check, not a full axe audit; an axe run needs the axe-core library vendored.
 import { cpSync, existsSync, mkdtempSync, openSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { spawn, spawnSync } from "node:child_process";
 import { tmpdir } from "node:os";
