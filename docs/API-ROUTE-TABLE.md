@@ -112,6 +112,7 @@ Routes not listed here are still plain `if` checks in the servers (see `docs/API
 | GET | `/api/mwatch/frames` | Read /api/mwatch/frames | - |
 | POST | `/api/mwatch/note` | Write /api/mwatch/note | 4194304 bytes |
 | POST | `/api/mwatch/open` | Write /api/mwatch/open | 4096 bytes |
+| POST | `/api/mwatch/play` | A sound for MWatch to play in place of the browser: notes [[hz, at s, length s]] or a line to say. 503 when MWatch is not connected. | 4096 bytes |
 | POST | `/api/mwatch/press` | Write /api/mwatch/press | 1024 bytes |
 | POST | `/api/mwatch/sendkey` | Key send request (W3): the page asks, MWatch decides. Off by default in MWatch; this route only checks the key name and the rate. | 4096 bytes |
 | GET | `/api/mwatch/sessions` | Read /api/mwatch/sessions | - |
