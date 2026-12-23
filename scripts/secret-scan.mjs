@@ -26,7 +26,7 @@ const SKIP = new Set(["node_modules", "data", "bin", "obj", "dist", "vendor", ".
 const TEXT = new Set([".js", ".mjs", ".cjs", ".ts", ".json", ".html", ".css", ".md", ".cs", ".ps1", ".cmd", ".bat", ".txt", ".yml", ".yaml", ".env", ".ini", ".xml", ".sh", ""]);
 
 /** A file that must never be committed, whatever is in it: environment files, keys, databases. */
-export const riskyFile = (path) => /(^|\/)(\.env(\.(?!example$)[\w-]+)?|id_(rsa|ed25519)|[^/]+\.(pem|pfx|p12|key|db|sqlite))$/i.test(path);
+export const riskyFile = (path) => /(^|\/)(AGENTS\.md|CLAUDE\.md|QUESTIONS\.md|TODO[\w-]*\.md|\.env(\.(?!example$)[\w-]+)?|id_(rsa|ed25519)|[^/]+\.(pem|pfx|p12|key|db|sqlite))$/i.test(path);
 
 /** Findings in one text: [{ rule, line }] */
 export function scanText(text) {
