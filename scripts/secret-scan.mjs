@@ -15,12 +15,18 @@ export const RULES = [
   ["Google API key", /\bAIza[0-9A-Za-z_-]{35}\b/],
   ["Slack token", /\bxox[abprs]-[A-Za-z0-9-]{10,}\b/],
   ["Stripe live key", /\b(sk|rk)_live_[A-Za-z0-9]{20,}\b/],
+  ["npm token", /\bnpm_[A-Za-z0-9]{36}\b/],
+  ["Signed web token", /\beyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\b/],
+  ["Password in a web address", /\b[a-z][a-z0-9+.-]*:\/\/[^\s:/@"'`${}<>]+:[^\s:/@"'`${}<>]{8,}@[\w.-]+\.[a-z]{2,}/i],
   ["Private key", /-----BEGIN ([A-Z]+ )?PRIVATE KEY-----/],
   ["Password or secret in code", /\b(password|passwd|secret|api[_-]?key|access[_-]?token)\b\s*[:=]\s*["'][^"'\s]{12,}["']/i],
 ];
 
 const SKIP = new Set(["node_modules", "data", "bin", "obj", "dist", "vendor", ".git", ".claude"]);
 const TEXT = new Set([".js", ".mjs", ".cjs", ".ts", ".json", ".html", ".css", ".md", ".cs", ".ps1", ".cmd", ".bat", ".txt", ".yml", ".yaml", ".env", ".ini", ".xml", ".sh", ""]);
+
+/** A file that must never be committed, whatever is in it: environment files, keys, databases. */
+export const riskyFile = (path) => /(^|\/)(\.env(\.(?!example$)[\w-]+)?|id_(rsa|ed25519)|[^/]+\.(pem|pfx|p12|key|db|sqlite))$/i.test(path);
 
 /** Findings in one text: [{ rule, line }] */
 export function scanText(text) {

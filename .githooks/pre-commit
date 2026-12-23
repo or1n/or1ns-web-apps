@@ -1,4 +1,6 @@
 #!/bin/sh
+# no secrets leave this machine (scripts/install-hooks.mjs)
+node "$(git rev-parse --show-toplevel)/scripts/hooks/secret-guard.mjs" commit || exit 1
 # every commit carries a new version (scripts/install-hooks.mjs)
 node "$(git rev-parse --show-toplevel)/scripts/hooks/version-guard.mjs" || exit 1
 # Runs before every commit: no secrets, all tests pass, type and lint counts not up.

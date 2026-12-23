@@ -16,6 +16,17 @@ const repos = [];
   for (const n of names) if (n.isDirectory() && !SKIP.has(n.name)) walk(join(dir, n.name), depth + 1);
 })(ROOT, 0);
 
+/** Adds the secret guard to a hook, keeping what is already in it. */
+function addSecretGuard(file, args, isRoot) {
+  const have = existsSync(file) ? readFileSync(file, "utf8") : "";
+  if (!have.includes("secret-guard.mjs")) {
+    const script = isRoot ? '"$(git rev-parse --show-toplevel)/scripts/hooks/secret-guard.mjs"' : `"${ROOT.split("\\").join("/")}/scripts/hooks/secret-guard.mjs"`;
+    const line = `# no secrets leave this machine (scripts/install-hooks.mjs)\nnode ${script} ${args} || exit 1\n`;
+    writeFileSync(file, have ? have.replace(/^(#![^\n]*\n)/, (m) => m + line) : `#!/bin/sh\n${line}`);
+  }
+  try { chmodSync(file, 0o755); } catch { /* windows */ }
+}
+
 let n = 0;
 for (const dir of repos) {
   try {
@@ -25,11 +36,13 @@ for (const dir of repos) {
     // never replace a hook that is already there (the root repo's .githooks/pre-commit runs the secret scan and the check): add the guard to it
     const line = isRoot ? 'node "$(git rev-parse --show-toplevel)/scripts/hooks/version-guard.mjs" || exit 1' : `node "${GUARD}" || exit 1`;
     const have = existsSync(file) ? readFileSync(file, "utf8") : "";
-    if (have.includes("version-guard.mjs")) { console.log("already guarded:", dir.slice(ROOT.length + 1) || "."); n++; continue; }
+    if (!have.includes("version-guard.mjs")) {
     const body = have ? have.replace(/^(#![^\n]*\n)/, "$1# every commit carries a new version (scripts/install-hooks.mjs)\n" + line.replace(/\$/g, "$$") + "\n") : `#!/bin/sh\n# installed by web-apps/scripts/install-hooks.mjs: every commit carries a new version\n${line}\n`;
     writeFileSync(file, body);
-    try { chmodSync(file, 0o755); } catch { /* windows */ }
-    n++; console.log("hook installed:", dir.slice(ROOT.length + 1) || ".");
+    }
+    addSecretGuard(file, "commit", isRoot);
+    addSecretGuard(join(hooks, "pre-push"), 'push "$1"', isRoot);
+    n++; console.log("guarded:", dir.slice(ROOT.length + 1) || ".");
   } catch (e) { console.warn("skipped", dir, e.message); }
 }
 console.log(`${n} repo(s) guarded`);

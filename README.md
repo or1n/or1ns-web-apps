@@ -106,7 +106,7 @@ All screenshots are taken in dark mode with the suite menu on the left, at a 136
 
 ## Checking and saving changes
 - `node scripts/check.mjs`: tests, type check, lint, raw HTML count, secret scan and the ratchets in `scripts/check-baseline.json`.
-- `node scripts/release.mjs <folder> "what changed"`: bumps that repo's `VERSION`, commits only the named files and pushes. `node scripts/install-hooks.mjs` installs the pre-commit guard after a fresh clone.
+- `node scripts/release.mjs <folder> "what changed"`: bumps that repo's `VERSION`, commits only the named files and pushes. `node scripts/install-hooks.mjs` installs the guards in every repo after a fresh clone: a new version on every commit, and no keys, tokens, `.env` or database files at commit or push (`scripts/hooks/secret-guard.mjs`).
 - `node scripts/sync.mjs "what changed"`: commits and pushes every repo, then the umbrella pointers (`--check` only tests, `--no-push` only commits).
 
 ## Rules for changes
