@@ -50,5 +50,5 @@ secrets.json
 # Archived outdated items (moved, not deleted)
 /archive/
 
-# Full mirror backups taken before history rewrites
-/data/backups/
+# Logs, scratch files and backups written while working: local only
+/data/
