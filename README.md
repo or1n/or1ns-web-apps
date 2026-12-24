@@ -108,7 +108,9 @@ This umbrella repo links the MSClassic repos as submodules (`git clone --recurse
 
 </details>
 
-## Thanks and credits
+## Credits and licence
+
+Code and design by or1n, under the [Apache License 2.0](LICENSE) ([NOTICE](NOTICE)). Third-party material is listed in [CREDITS.md](CREDITS.md) and keeps its own terms.
 
 This umbrella repo gathers no data. MapleStory art appears in its screenshots and app icons. Each app credits what it uses: the [hub](https://github.com/or1n/or1ns-web-msclassic-hub) lists its sources, and the other repos name the sites their data comes from. MapleStory is by Nexon (originally Wizet); all rights belong to them.
 
@@ -132,10 +134,6 @@ All screenshots are taken in dark mode with the suite menu on the left, at 1440 
 - `node scripts/sync.mjs "what changed"`: commits and pushes every repo, then the umbrella pointers (`--check` only tests, `--no-push` only commits).
 
 </details>
-
-## Licence
-
-Code and design by or1n, under the [Apache License 2.0](LICENSE) ([NOTICE](NOTICE)). Third-party material is listed in [CREDITS.md](CREDITS.md) and keeps its own terms.
 
 <!-- shared:begin -->
 > [!NOTE]
