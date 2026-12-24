@@ -176,7 +176,7 @@
     "title": "Ingest and safety in short",
     "lines": [
       "Ingest: extension reads declared fields only, then POST with size cap, origin check and rate limit, resolveItem() on the game id, an unresolved queue, SQLite (hub only).",
-      "Safety: loopback only, strict CSP + Trusted Types (lit-html only), captured data is hostile, a blocking ladder (5 min to 7 days), secrets scanned before every commit.",
+      "Safety: loopback only, strict CSP + Trusted Types (lit-html only), captured data is hostile, a 30 min block after repeated offences, secrets scanned before every commit.",
       "Details: docs/diagrams/ingest-flow.svg and docs/diagrams/safety.svg; rules in shared/UI-RULES.md."
     ]
   }

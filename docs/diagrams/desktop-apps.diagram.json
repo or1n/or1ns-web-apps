@@ -7,9 +7,9 @@
       "nodes": [
         {
           "id": "n0",
-          "title": "Trays (MSClassic, Personal)",
+          "title": "Trays (MSClassic, Personal, Monoframe)",
           "role": "component",
-          "row": 1,
+          "row": 2,
           "lines": [
             "one shared C# program",
             "start, stop, watch servers"
@@ -60,6 +60,15 @@
           "lines": [
             "started by its tray"
           ]
+        },
+        {
+          "id": "n5",
+          "title": "Monoframe site :8790",
+          "role": "component",
+          "row": 2,
+          "lines": [
+            "started by its tray"
+          ]
         }
       ]
     }
@@ -84,6 +93,10 @@
       "from": "n4",
       "to": "n1",
       "style": "optional"
+    },
+    {
+      "from": "n0",
+      "to": "n5"
     }
   ]
 }
