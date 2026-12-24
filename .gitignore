@@ -61,3 +61,5 @@ docs/security-matrix.data.json
 !NOTICE.md
 !CREDITS.md
 *.bak
+# old internal notes, also their READMEs
+/docs/archive/
