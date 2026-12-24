@@ -2,9 +2,7 @@
 
 **Local web apps on one shared design system: MapleStory Classic tools, personal tools and a studio site**
 
-<!-- shared:begin -->
-> **How this is made.** I'm a software developer (or1n). I build and learn in the open and use AI coding assistants, mainly Claude (Anthropic), to draft, review and explain code. I design, test and decide every change myself. This is stated openly.
-<!-- shared:end -->
+![Node 26](https://img.shields.io/badge/Node_26-5FA04E?style=flat-square&logo=nodedotjs&logoColor=white) ![SQLite](https://img.shields.io/badge/SQLite-003B57?style=flat-square&logo=sqlite&logoColor=white) ![lit-html](https://img.shields.io/badge/lit--html-324FFF?style=flat-square&logo=lit&logoColor=white) ![no build step](https://img.shields.io/badge/no_build_step-555555?style=flat-square)
 
 [![Open repo](https://img.shields.io/badge/Open%20repo-or1ns--web--apps-2ea043?style=for-the-badge&logo=github)](https://github.com/or1n/or1ns-web-apps)
 
@@ -68,15 +66,23 @@ Every app reads from the hub; the hub holds one record per game item id. The gam
 - **Backup and export.** `VACUUM INTO` in a worker thread, scrub and integrity check, a restore check that counts for 7 days, a one-file export, and per-app prefs documents where the newest copy wins.
 - **Base and suites.** One shared library ([or1ns-web-shared](https://github.com/or1n/or1ns-web-shared)) gives all three suites the same tokens, components, suite server and guard. MSClassic uses the `maple-pixel` style (with MWatch and the extension); Personal and Monoframe use the flat `standard` style. Each has a loading ring with percent, time left and what is being read.
 
-### How the maths is calculated
+<details>
+<summary><b>How the maths is calculated</b></summary>
+<br>
+
 Everything numeric is computed on the server in pure modules under `msclassic/apps/hub/formulas/` (scroll engine, Sin damage and optimiser, inflation, market model, kill odds, countdown reading), each with a `node:test` file next to it. Routes return only declared fields, paged and capped, memoised with content-hash ETags. Apps only draw the answers. Details: hub README (public after history clean-up).
+
+</details>
 
 ### Maple Watch
 One page reads the game window you choose to share: buff icons and their countdowns, HP, MP, EXP and the map. It alerts before a buff runs out or a gauge runs low, and lets you design the panel drawn over the game (backgrounds and bar styles after the game's own windows, spacing, buff row), with named profiles. **[MWatch](https://github.com/or1n/or1ns-web-msclassic-mwatch)** draws it over the game and plays the sounds; without MWatch the browser does both. Pixels only, never the game process. Code: **[Maple Watch](https://github.com/or1n/or1ns-web-msclassic-maple-watch)**.
 
 ![Maple Watch](docs/diagrams/maple-watch.svg)
 
-### Desktop apps (first version)
+<details>
+<summary><b>Desktop apps (first version)</b></summary>
+<br>
+
 | App | What it does | How it works | How it is coded |
 | --- | --- | --- | --- |
 | MWatch | Draws the Maple Watch overlay and alerts, plays the sounds, hotkeys, tray | Listens to the hub's event stream, click-through window drawn with GDI+, the same layout maths as the web page checked against shared vectors | C# on .NET 10, WinUI 3, MVVM, source-generated JSON, `LibraryImport`; [own repository](https://github.com/or1n/or1ns-web-msclassic-mwatch) |
@@ -86,13 +92,20 @@ One page reads the game window you choose to share: buff icons and their countdo
 
 ![Desktop apps](docs/diagrams/desktop-apps.svg)
 
-## How the repos relate
+</details>
+
+<details>
+<summary><b>How the repos relate</b></summary>
+<br>
+
 - **Shared base** is imported by path by every other repo (`/shared/...` in pages, `../shared/node/...` in servers).
 - **MSClassic:** the hub owns the database, API and maths; the apps and the extension draw hub answers and send data to it; the tray starts the server.
 - **Personal:** independent apps with their own JSON files, served by one tray-managed server.
 - **Monoframe:** a static site on the shared site kit.
 
 This umbrella repo links the MSClassic repos as submodules (`git clone --recurse-submodules`); the personal apps and Monoframe are their own repos under `personal/` and `monoframe/` (ignored by the umbrella).
+
+</details>
 
 ## Thanks and credits
 
@@ -101,12 +114,33 @@ This umbrella repo holds no game art and gathers no data. Each app credits what 
 ## Security review
 The Personal suite sits behind login.
 
-## Screenshots
-All screenshots are taken in dark mode with the suite menu on the left, at a 1366 x 768 page, with demo data (the built-in `jane-doe` profile on Personal). Each app repo shows its own under `docs/screenshots/`.
+<details>
+<summary><b>Screenshots</b></summary>
+<br>
 
-## Checking and saving changes
+All screenshots are taken in dark mode with the suite menu on the left, at 1440 x 900, with demo data (the built-in `jane-doe` profile on Personal). Each app repo shows its own under `docs/screenshots/`.
+
+<details>
+<summary><b>Checking and saving changes</b></summary>
+<br>
+
 - `node scripts/check.mjs`: tests, type check, lint, raw HTML count, secret scan and the ratchets in `scripts/check-baseline.json`.
 - `node scripts/release.mjs <folder> "what changed"`: bumps that repo's `VERSION`, commits only the named files and pushes. `node scripts/install-hooks.mjs` installs the guards in every repo after a fresh clone: a new version on every commit, and no keys, tokens, `.env` or database files at commit or push (`scripts/hooks/secret-guard.mjs`).
 - `node scripts/sync.mjs "what changed"`: commits and pushes every repo, then the umbrella pointers (`--check` only tests, `--no-push` only commits).
 
-## Rules for changes
+</details>
+
+</details>
+
+<details>
+<summary><b>Rules for changes</b></summary>
+<br>
+
+
+
+</details>
+
+<!-- shared:begin -->
+> [!NOTE]
+> **How this is made.** I'm a software developer (or1n). I build and learn in the open and use AI coding assistants, mainly Claude (Anthropic), to draft, review and explain code. I design, test and decide every change myself.
+<!-- shared:end -->
