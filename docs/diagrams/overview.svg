@@ -30,7 +30,7 @@
 <rect x="30" y="446" width="260" height="76" rx="8" fill="#161b22" stroke="#58a6ff" stroke-width="1.6"/>
 <text x="42" y="469" fill="#f0f6fc" font-size="13.5" font-weight="700">Personal apps</text>
 <text x="42" y="491" fill="#8b949e" font-size="12">Planner, Resume, Invoices,</text>
-<text x="42" y="507" fill="#8b949e" font-size="12">Splitter, App Inventory</text>
+<text x="42" y="507" fill="#8b949e" font-size="12">Splitter, Home and App Inventory</text>
 <rect x="30" y="552" width="260" height="60" rx="8" fill="#161b22" stroke="#58a6ff" stroke-width="1.6"/>
 <text x="42" y="575" fill="#f0f6fc" font-size="13.5" font-weight="700">Studio site</text>
 <text x="42" y="597" fill="#8b949e" font-size="12">bilingual, static pages</text>
