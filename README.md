@@ -41,7 +41,7 @@ Every app reads from the hub; the hub holds one record per game item id. The gam
 
 🗓 <b><a href="https://github.com/or1n/or1ns-web-personal-planner">Planner</a></b><br>Lists, day plan and week plan<br><br>
 📄 <b><a href="https://github.com/or1n/or1ns-web-personal-resume">Resume Builder</a></b><br>CV with A4 layout and ATS-readable output<br><br>
-🧾 <b><a href="https://github.com/or1n/or1ns-web-personal-invoices">Invoices</a></b><br>Invoices and quotes, live A4 preview and PDF<br><br>
+🧾 <b><a href="https://github.com/or1n/or1ns-web-personal-invoices">Invoices</a></b><br>Invoices, live A4 preview and PDF<br><br>
 ➗ <b><a href="https://github.com/or1n/or1ns-web-personal-splitter">Expense Splitter</a></b><br>Fair trip and event cost splitting<br><br>
 🏠 <b><a href="https://github.com/or1n/or1ns-web-personal-home-inventory">Home Inventory</a></b><br>Where everything is, with photos and QR labels<br><br>
 🗂 <b><a href="https://github.com/or1n/or1ns-web-personal-app-inventory">App Inventory</a></b><br>Installed programs and a reviewable clean-up script<br><br>

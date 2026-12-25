@@ -7,7 +7,7 @@
   "paths": {
     "/__health": {
       "get": {
-        "summary": "Is this suite up (ok, pid, uptime).",
+        "summary": "Is this suite up (ok; pid and uptime only for this PC).",
         "responses": {
           "200": {
             "description": "OK"
@@ -23,7 +23,7 @@
     },
     "/metrics": {
       "get": {
-        "summary": "Prometheus text: request counts by class, duration, uptime, memory.",
+        "summary": "Prometheus text: request counts by class, duration, uptime, memory (this PC only).",
         "responses": {
           "200": {
             "description": "OK"
@@ -64,7 +64,7 @@
         }
       },
       "get": {
-        "summary": "The newest log lines (n, level, src, q).",
+        "summary": "The newest log lines (n, level, src, q); this PC only.",
         "responses": {
           "200": {
             "description": "OK"
@@ -517,7 +517,7 @@
             }
           }
         },
-        "x-max-body-bytes": 8388608,
+        "x-max-body-bytes": 33554432,
         "responses": {
           "200": {
             "description": "OK"
@@ -3178,6 +3178,33 @@
           }
         },
         "x-max-body-bytes": 4096,
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad request (problem+json)"
+          },
+          "413": {
+            "description": "Body too large"
+          }
+        }
+      }
+    },
+    "/api/mwatch/prune": {
+      "post": {
+        "summary": "After a recording review: { session, keep: [files] } moves every other frame to the folder's _dropped; { session, discard: true } moves the whole folder to recordings/_discarded. Nothing is deleted.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-max-body-bytes": 1048576,
         "responses": {
           "200": {
             "description": "OK"

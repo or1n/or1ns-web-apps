@@ -126,7 +126,7 @@
   },
   "hub-sin-builder": {
    "requests": 161,
-   "bytes": 587052,
+   "bytes": 382878,
    "loadMs": 223,
    "lcpMs": 528,
    "cls": 0.015
