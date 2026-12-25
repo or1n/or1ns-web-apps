@@ -6,6 +6,7 @@
 //      Lower counts are written back, so the bar only moves one way.
 //   3. Biome lint: errors fail, warnings are counted against the baseline like type errors.
 //   4. Raw HTML writes (innerHTML and friends) are counted the same way.
+//   5. The C# apps build and their tests run, when a .NET SDK is present.
 // Output goes to data/logs/check-<time>.log; the screen shows the summary.
 import { execFileSync, spawnSync } from "node:child_process";
 import { readdirSync, statSync, readFileSync, writeFileSync, mkdirSync, rmSync } from "node:fs";
@@ -26,7 +27,7 @@ function longFiles(dir, out = []) {
 }
 const flags = process.argv.slice(2).filter((a) => a.startsWith("--"));
 const quick = flags.includes("--quick");      // --quick leaves out the browser gates (look, accessibility, speed: about two minutes)
-const only = process.argv.slice(2).filter((a) => !a.startsWith("--"));   // "tests", "types" or "lint" to run one part
+const only = process.argv.slice(2).filter((a) => !a.startsWith("--"));   // "tests", "types", "lint" or "dotnet" to run one part
 const run = (part) => !only.length || only.includes(part);
 const BASE = join(ROOT, "scripts", "check-baseline.json");
 const base = (() => { try { return JSON.parse(readFileSync(BASE, "utf8")); } catch { return {}; } })();
@@ -178,6 +179,14 @@ if (run("diagrams")) {
   if (errs || stale) { failed = true; say(`diagrams: ${errs} error(s), ${stale} out of date\n${lines.slice(0, 20).join("\n")}`); }
   else say(`diagrams: ${files} files, no errors`);
 }
+
+// the C# apps (scripts/dotnet-check.mjs): MWatch and the trays build, the MWatch tests run. Skipped, and said so, without a .NET SDK or with --quick.
+if (run("dotnet") && !(quick && !only.includes("dotnet"))) {
+  const r = (await import("./dotnet-check.mjs")).checkDotnet({ root: ROOT });
+  log += r.log;
+  for (const l of r.lines) say(l);
+  if (r.failed) failed = true;
+} else say(`dotnet: not run (${quick ? "--quick" : "part not selected"})`);
 
 // the extension in a real browser (scripts/e2e-extension.mjs): runs in every full check with the installed Chrome (Stable, Beta, Dev, Edge) or the browser E2E_BROWSER names; it
 // loads the extension through the DevTools command Extensions.loadUnpacked. Without a browser it is skipped and says so; it never fails a run for that.

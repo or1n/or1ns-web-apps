@@ -631,7 +631,7 @@
     },
     "/planner/api/tasks": {
       "post": {
-        "summary": "Save the whole task list of a profile (every task is checked, 30 days of trash kept).",
+        "summary": "Save a profile's tasks: the changed and removed ones, or the whole list (every task is checked, 30 days of trash kept).",
         "requestBody": {
           "required": true,
           "content": {
@@ -1423,7 +1423,7 @@
     },
     "/api/alerts/hpmp": {
       "get": {
-        "summary": "The HP and MP alert config: { hp: { on, below, itemId, icon, key, text }, mp: {...} } (?profile=, default 'default'). Icon is a hub picture path.",
+        "summary": "The HP and MP alert config: { hp: { on, below, itemId, icon, key, text }, mp: {...} } (?profile=; without it the profile the page used last). Icon is a hub picture path.",
         "responses": {
           "200": {
             "description": "OK"
@@ -1534,7 +1534,7 @@
     },
     "/api/sessions/reset": {
       "post": {
-        "summary": "Quick reset: zero EXP per hour, time and drops of the running session { profile? }.",
+        "summary": "Quick reset: zero EXP per hour, time and drops of the running session { profile? }; without a profile, the one the page used last (also for start, stop, pause, resume).",
         "requestBody": {
           "required": true,
           "content": {
@@ -1674,7 +1674,7 @@
     },
     "/api/hotkeys": {
       "get": {
-        "summary": "Every shortcut: { keys: { reset, pause, panic }, actions: [{ id, label, def }] } (?profile=, default 'default'). Unset or invalid keys come back as the defaults.",
+        "summary": "Every shortcut: { keys: { reset, pause, panic }, actions: [{ id, label, def }] } (?profile=; without it the profile the page used last). Unset or invalid keys come back as the defaults.",
         "responses": {
           "200": {
             "description": "OK"
@@ -1987,6 +1987,117 @@
         }
       }
     },
+    "/api/jobs/{id}([0-9a-f]{10})/claim": {
+      "post": {
+        "summary": "{ owner }: takes the job for one runner (3 min lease, renewed by heartbeat or a report with the same owner); 409 when another holds it or it is finished.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-max-body-bytes": 1024,
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad request (problem+json)"
+          },
+          "413": {
+            "description": "Body too large"
+          }
+        }
+      }
+    },
+    "/api/jobs/{id}([0-9a-f]{10})/heartbeat": {
+      "post": {
+        "summary": "{ owner }: renews the lease; answers { ok, stop_requested, lease_lost? }.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-max-body-bytes": 1024,
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad request (problem+json)"
+          },
+          "413": {
+            "description": "Body too large"
+          }
+        }
+      }
+    },
+    "/api/jobs/{id}([0-9a-f]{10})/requeue": {
+      "post": {
+        "summary": "{ owner }: gives a running job back (pending, due now, no try used, checkpoint kept).",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-max-body-bytes": 1024,
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad request (problem+json)"
+          },
+          "413": {
+            "description": "Body too large"
+          }
+        }
+      }
+    },
     "/api/jobs/next": {
       "post": {
         "summary": "{ host }: claims a retry that is due for that site (it becomes running at once), or { job: null }.",
@@ -2070,6 +2181,92 @@
             }
           }
         ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad request (problem+json)"
+          },
+          "413": {
+            "description": "Body too large"
+          }
+        }
+      }
+    },
+    "/api/price": {
+      "get": {
+        "summary": "The one price of up to 500 items (?ids=1,2): { buy, sell, usual, low, n, window, source, ageH, confidence } each.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad request (problem+json)"
+          },
+          "413": {
+            "description": "Body too large"
+          }
+        }
+      }
+    },
+    "/api/sin/variants": {
+      "post": {
+        "summary": "{ items: [{ hubId, slot, slots?, base? }], gains: { slot: { stat: biggest scroll gain } } } -> { items: { hubId: { name, variants } } }: the pre-scrolled versions listed in the last 6 hours, all items in one call.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-max-body-bytes": 262144,
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad request (problem+json)"
+          },
+          "413": {
+            "description": "Body too large"
+          }
+        }
+      }
+    },
+    "/api/item-poll": {
+      "post": {
+        "summary": "{ site, ds, ids }: these items were just read and had nothing new (so the queue knows we looked).",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-max-body-bytes": 262144,
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad request (problem+json)"
+          },
+          "413": {
+            "description": "Body too large"
+          }
+        }
+      }
+    },
+    "/api/forecast-check": {
+      "get": {
+        "summary": "How good the forecasts are: the last saved backtest against \"price stays flat\" and the scores of logged forecasts.",
         "responses": {
           "200": {
             "description": "OK"
@@ -3272,6 +3469,33 @@
         }
       }
     },
+    "/api/mwatch/window": {
+      "post": {
+        "summary": "MWatch reports the game window it picked { found, hwnd, title, exe (file name only), w, h }; GET /api/mwatch/state returns it as 'game' for 15 s.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-max-body-bytes": 4096,
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad request (problem+json)"
+          },
+          "413": {
+            "description": "Body too large"
+          }
+        }
+      }
+    },
     "/api/mwatch/state": {
       "post": {
         "summary": "Write /api/mwatch/state",
@@ -3497,7 +3721,7 @@
         }
       },
       "post": {
-        "summary": "Record a rate limit a site answered with: { host, path?, wait_ms?, at? }.",
+        "summary": "Record a rate limit a site answered with: { host, path?, kind?, status?, wait_ms?, retry_after_ms?, at?, cleared_at?, ... }. cleared_at alone closes that host's open events.",
         "requestBody": {
           "required": true,
           "content": {
@@ -3835,6 +4059,22 @@
     "/api/listings": {
       "get": {
         "summary": "Newest scan's listings of one item, with stats: what Scroll Lab prices states from.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad request (problem+json)"
+          },
+          "413": {
+            "description": "Body too large"
+          }
+        }
+      }
+    },
+    "/api/item-icons": {
+      "get": {
+        "summary": "Icon address per item name: { icons: { name: url } } (small: for pages that only need pictures).",
         "responses": {
           "200": {
             "description": "OK"

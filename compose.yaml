@@ -1,5 +1,5 @@
 # Run the hub the way a platform would: read-only image, non-root, data in named volumes, health check, loopback-only port.
-# It uses port 8771 on this PC so it never touches the live hub on 8770.   Start:  docker compose up --build   Open: http://localhost:8771/hub/
+# It uses port 8771 on this PC so it never touches the live hub on 8770.   Start:  docker compose up --build   Open: http://localhost:8771/wiki/
 services:
   hub:
     build:

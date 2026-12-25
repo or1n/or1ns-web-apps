@@ -35,6 +35,8 @@ Thumbs.db
 # Old standalone data folder, superseded by apps/hub/data (safe to delete)
 /msclassic/data/
 /monoframe/
+# its own private repo
+/msclassic/apps/wz-lab/
 
 # Secrets never go into git: keep them in environment variables on the server.
 .env

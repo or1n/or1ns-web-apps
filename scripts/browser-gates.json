@@ -65,7 +65,34 @@
   "personal-home-inventory|dark-phone": 0,
   "monoframe|dark-desktop": 0,
   "monoframe|light-desktop": 0,
-  "monoframe|dark-phone": 0
+  "monoframe|dark-phone": 0,
+  "hub-wiki-algorithms-html|dark-desktop": 0,
+  "hub-wiki-algorithms-html|light-desktop": 0,
+  "hub-wiki-algorithms-html|dark-phone": 0,
+  "hub-wiki-data-html|dark-desktop": 0,
+  "hub-wiki-data-html|light-desktop": 0,
+  "hub-wiki-data-html|dark-phone": 0,
+  "hub-wiki-gallery-html|dark-desktop": 0,
+  "hub-wiki-gallery-html|light-desktop": 0,
+  "hub-wiki-gallery-html|dark-phone": 0,
+  "hub-wiki-game-html|dark-desktop": 0,
+  "hub-wiki-game-html|light-desktop": 0,
+  "hub-wiki-game-html|dark-phone": 0,
+  "hub-maple-watch|dark-desktop": 0,
+  "hub-maple-watch|light-desktop": 0,
+  "hub-maple-watch|dark-phone": 0,
+  "hub-wiki-nexon-html|dark-desktop": 0,
+  "hub-wiki-nexon-html|light-desktop": 0,
+  "hub-wiki-nexon-html|dark-phone": 0,
+  "hub-wiki|dark-desktop": 0,
+  "hub-wiki|light-desktop": 0,
+  "hub-wiki|dark-phone": 0,
+  "hub-maple-watch-vitals-html|dark-desktop": 0,
+  "hub-maple-watch-vitals-html|light-desktop": 0,
+  "hub-maple-watch-vitals-html|dark-phone": 0,
+  "hub-maple-watch-timers-html|dark-desktop": 0,
+  "hub-maple-watch-timers-html|light-desktop": 0,
+  "hub-maple-watch-timers-html|dark-phone": 0
  },
  "speed": {
   "hub-hub-algorithms-html": {
@@ -221,6 +248,69 @@
    "loadMs": 92,
    "lcpMs": 144,
    "cls": 0
+  },
+  "hub-wiki-algorithms-html": {
+   "requests": 103,
+   "bytes": 358209,
+   "loadMs": 205,
+   "lcpMs": 364,
+   "cls": 0
+  },
+  "hub-wiki-data-html": {
+   "requests": 119,
+   "bytes": 408073,
+   "loadMs": 258,
+   "lcpMs": 360,
+   "cls": 0.006
+  },
+  "hub-wiki-gallery-html": {
+   "requests": 103,
+   "bytes": 344528,
+   "loadMs": 145,
+   "lcpMs": 232,
+   "cls": 0
+  },
+  "hub-wiki-game-html": {
+   "requests": 110,
+   "bytes": 378557,
+   "loadMs": 138,
+   "lcpMs": 256,
+   "cls": 0
+  },
+  "hub-maple-watch": {
+   "requests": 292,
+   "bytes": 829078,
+   "loadMs": 469,
+   "lcpMs": 904,
+   "cls": 0.046
+  },
+  "hub-wiki-nexon-html": {
+   "requests": 111,
+   "bytes": 379751,
+   "loadMs": 157,
+   "lcpMs": 300,
+   "cls": 0.022
+  },
+  "hub-wiki": {
+   "requests": 123,
+   "bytes": 441735,
+   "loadMs": 161,
+   "lcpMs": 204,
+   "cls": 0
+  },
+  "hub-maple-watch-vitals-html": {
+   "requests": 315,
+   "bytes": 887256,
+   "loadMs": 345,
+   "lcpMs": 1064,
+   "cls": 0.039
+  },
+  "hub-maple-watch-timers-html": {
+   "requests": 298,
+   "bytes": 833679,
+   "loadMs": 469,
+   "lcpMs": 984,
+   "cls": 0.046
   }
  },
  "enforce": false

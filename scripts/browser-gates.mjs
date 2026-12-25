@@ -29,8 +29,8 @@ const VARIANTS = [
 // [suite, path]: suite picks the server. Potion Market is left out on purpose.
 /** @type {[string, string][]} */
 const PAGES = [
-  ["hub", "/hub/"], ["hub", "/hub/algorithms.html"], ["hub", "/hub/data.html"], ["hub", "/hub/gallery.html"], ["hub", "/hub/game.html"],
-  ["hub", "/hub/maple-watch.html"], ["hub", "/hub/nexon.html"], ["hub", "/hub/timers.html"], ["hub", "/hub/vitals.html"],
+  ["hub", "/wiki/"], ["hub", "/wiki/algorithms.html"], ["hub", "/wiki/data.html"], ["hub", "/wiki/gallery.html"], ["hub", "/wiki/game.html"],
+  ["hub", "/maple-watch/"], ["hub", "/wiki/nexon.html"], ["hub", "/maple-watch/timers.html"], ["hub", "/maple-watch/vitals.html"],
   ["hub", "/sin-builder/"], ["hub", "/sin-builder/planner.html"], ["hub", "/sin-builder/workbook.html"], ["hub", "/scroll-lab/"], ["hub", "/nx-portfolio/"], ["hub", "/compass/"],
   ["personal", "/planner/"], ["personal", "/resume/"], ["personal", "/invoices/"], ["personal", "/splitter/"], ["personal", "/app-inventory/"], ["personal", "/home-inventory/"],
   ["monoframe", "/"],

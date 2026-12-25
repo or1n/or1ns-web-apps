@@ -5,9 +5,9 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 
 // interpolations that are known safe: they build placeholders or name fixed, code-owned identifiers
-export const ALLOWED = new Set(["placeholders", "marks", "qs", "ph", "cols", "cols()", "where", "order", "orderBy", "limit"]);
+export const ALLOWED = new Set(["placeholders", "marks", "qs", "ph", "cols", "cols()", "where", "order", "orderBy", "limit", "BOTH"]);
 // patterns: a "?,?,?" placeholder builder, and the column-list helpers that return code-owned names from the schema
-export const ALLOWED_PATTERNS = [/^[\w.]+\.map\(\(\) => "\?"\)\.join\(","\)$/, /^(cols|gameCols|pickCols)\(/, /^(ident|idents|tbl|andWhere|whereSql|oneOf|colsOf|notFlaggedSql)\(/];
+export const ALLOWED_PATTERNS = [/^[\w.]+\.map\(\(\) => "\?"\)\.join\(","\)$/, /^(cols|gameCols|pickCols)\(/, /^(ident|idents|tbl|andWhere|whereSql|oneOf|colsOf|notFlaggedSql|notSuspectSql)\(/];
 const isAllowed = (e) => ALLOWED.has(e) || ALLOWED_PATTERNS.some((r) => r.test(e));
 const SQL = /\b(SELECT\s[\s\S]*\sFROM|INSERT\s+(OR\s+\w+\s+)?INTO|UPDATE\s+\w+\s+SET|DELETE\s+FROM|CREATE\s+(TABLE|INDEX)|ALTER\s+TABLE|PRAGMA)\b/i;
 

@@ -67,7 +67,7 @@ async function hit(r, label, init) {
 test("every write route survives hostile bodies, headers and content types", async () => {
   const list = routes();
   assert.ok(list.length > 40, "route list looks too short");
-  const origin = { Origin: "https://cozy.markets" };   // an origin the hub lets write (the extension origin would need a device token)
+  const origin = { Origin: "http://127.0.0.1:8770" };   // an origin the hub lets write (the extension origin would need a device token)
   for (const r of list) {
     for (const [name, body] of bodies(r.limit)) {
       await hit(r, name, { headers: { "Content-Type": "application/json", ...origin }, body });
@@ -89,7 +89,7 @@ test("TRACE, DELETE and PATCH are never answered with a body echo or a 5xx", asy
   const { request } = await import("node:http");
   const u = new URL(base);
   for (const method of ["TRACE", "DELETE", "PATCH", "PROPFIND"]) {
-    const r = await new Promise((ok, no) => { const q = request({ host: u.hostname, port: u.port, method, path: "/api/log", headers: { Origin: "https://cozy.markets" } }, (res) => { let b = ""; res.on("data", (c) => { b += c; }); res.on("end", () => ok({ status: res.statusCode || 0, b })); }); q.on("error", no); q.end(); });
+    const r = await new Promise((ok, no) => { const q = request({ host: u.hostname, port: u.port, method, path: "/api/log", headers: { Origin: "http://127.0.0.1:8770" } }, (res) => { let b = ""; res.on("data", (c) => { b += c; }); res.on("end", () => ok({ status: res.statusCode || 0, b })); }); q.on("error", no); q.end(); });
     assert.ok(r.status < 500, `${method} answered ${r.status}`);
     assert.ok(!/TRACE \/api\/log/.test(r.b), `${method} echoed the request`);
   }
