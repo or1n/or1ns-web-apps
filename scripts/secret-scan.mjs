@@ -26,7 +26,9 @@ const SKIP = new Set(["node_modules", "data", "bin", "obj", "dist", "vendor", ".
 const TEXT = new Set([".js", ".mjs", ".cjs", ".ts", ".json", ".html", ".css", ".md", ".cs", ".ps1", ".cmd", ".bat", ".txt", ".yml", ".yaml", ".env", ".ini", ".xml", ".sh", ""]);
 
 /** A file that must never be committed, whatever is in it: environment files, keys, databases. */
-export const riskyFile = (path) => /(^|\/)(AGENTS\.md|CLAUDE\.md|QUESTIONS\.md|TODO[\w-]*\.md|\.env(\.(?!example$)[\w-]+)?|id_(rsa|ed25519)|[^/]+\.(pem|pfx|p12|key|db|sqlite))$/i.test(path);
+// saved data of the personal apps: never in any repo, whatever its .gitignore says
+const PRIVATE_DATA = /(^|\/)(\.master-key|secrets\.enc|cv\.json(\.[\w-]+)*(\.bak)?|cv-\d{4}-\d\d-\d\d\.json|invoices(-\d{4}-\d\d-\d\d)?\.json|events\.jsonl|home-inventory\.json)$|(^|\/)userdata\//i;
+export const riskyFile = (path) => PRIVATE_DATA.test(path) || /(^|\/)(AGENTS\.md|CLAUDE\.md|QUESTIONS\.md|TODO[\w-]*\.md|\.env(\.(?!example$)[\w-]+)?|id_(rsa|ed25519)|[^/]+\.(pem|pfx|p12|key|db|sqlite))$/i.test(path);
 
 /** Findings in one text: [{ rule, line }] */
 export function scanText(text) {
