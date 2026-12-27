@@ -2899,7 +2899,7 @@
     },
     "/api/looks-catalog": {
       "get": {
-        "summary": "Read /api/looks-catalog",
+        "summary": "Hair and face styles you can get, from the game files",
         "responses": {
           "200": {
             "description": "OK"
@@ -2915,7 +2915,7 @@
     },
     "/api/looks-available": {
       "get": {
-        "summary": "Read /api/looks-available",
+        "summary": "Hair and face coupon pools and starters, from the game files",
         "responses": {
           "200": {
             "description": "OK"
