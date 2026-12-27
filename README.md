@@ -32,7 +32,7 @@ Every app reads from the hub; the hub holds one record per game item id. The gam
 <img src="https://raw.githubusercontent.com/or1n/or1ns-web-shared/main/assets/app-icons/compass.png" width="20" height="20" alt=""> <b><a href="https://github.com/or1n/or1ns-web-msclassic-market">Market</a></b><br>Player market: inflation, timing, history<br><br>
 <img src="https://raw.githubusercontent.com/or1n/or1ns-web-shared/main/assets/app-icons/nx.png" width="20" height="20" alt=""> <b><a href="https://github.com/or1n/or1ns-web-msclassic-nx-portfolio">NX Portfolio</a></b><br>Cash items in meso and money<br><br>
 <img src="https://raw.githubusercontent.com/or1n/or1ns-web-shared/main/assets/app-icons/market.png" width="20" height="20" alt=""> <b><a href="https://github.com/or1n/or1ns-web-msclassic-market-chromium-extension">Chrome extension</a></b><br>Reads public market pages into the hub<br><br>
-<img src="https://raw.githubusercontent.com/or1n/or1ns-web-shared/main/assets/app-icons/buff.png" width="20" height="20" alt=""> <b><a href="https://github.com/or1n/or1ns-web-msclassic-tray">Tray</a></b><br>Starts and stops the servers<br><br>
+<img src="https://raw.githubusercontent.com/or1n/or1ns-web-shared/main/assets/app-icons/tray-msclassic.png" width="20" height="20" alt=""> <b><a href="https://github.com/or1n/or1ns-web-msclassic-tray">Tray</a></b><br>Starts and stops the servers<br><br>
 <img src="https://raw.githubusercontent.com/or1n/or1ns-web-shared/main/assets/app-icons/haste.png" width="20" height="20" alt=""> <b><a href="https://github.com/or1n/or1ns-web-msclassic-maple-watch">Maple Watch</a></b><br>Buff, HP, MP and EXP alerts and an overlay you design, from one shared screen<br><br>
 <img src="https://raw.githubusercontent.com/or1n/or1ns-web-shared/main/assets/app-icons/haste.png" width="20" height="20" alt=""> <b><a href="https://github.com/or1n/or1ns-web-msclassic-mwatch">MWatch</a></b><br>Windows companion of Maple Watch: draws the overlay, plays the sounds<br><br>
 
@@ -45,14 +45,14 @@ Every app reads from the hub; the hub holds one record per game item id. The gam
 ➗ <b><a href="https://github.com/or1n/or1ns-web-personal-splitter">Expense Splitter</a></b><br>Fair trip and event cost splitting<br><br>
 🏠 <b><a href="https://github.com/or1n/or1ns-web-personal-home-inventory">Home Inventory</a></b><br>Where everything is, with photos and QR labels<br><br>
 🗂 <b><a href="https://github.com/or1n/or1ns-web-personal-app-inventory">App Inventory</a></b><br>Installed programs and a reviewable clean-up script<br><br>
-<img src="https://raw.githubusercontent.com/or1n/or1ns-web-shared/main/assets/app-icons/buff.png" width="20" height="20" alt=""> <b><a href="https://github.com/or1n/or1ns-web-personal-tray">Tray</a></b><br>Windows tray and one local server<br><br>
+<img src="https://raw.githubusercontent.com/or1n/or1ns-web-shared/main/assets/app-icons/tray-personal.png" width="20" height="20" alt=""> <b><a href="https://github.com/or1n/or1ns-web-personal-tray">Tray</a></b><br>Windows tray and one local server<br><br>
 🗄 <b><a href="https://github.com/or1n/or1ns-web-personal-hub">Hub</a></b><br>Saved data of this suite<br><br>
 
 </td>
 <td valign="top">
 
 🖼 <b><a href="https://github.com/or1n/or1ns-web-monoframe">Monoframe site</a></b><br>Bilingual business card for a design and photography studio<br><br>
-<img src="https://raw.githubusercontent.com/or1n/or1ns-web-shared/main/assets/app-icons/buff.png" width="20" height="20" alt=""> <b><a href="https://github.com/or1n/or1ns-web-monoframe">Tray</a></b><br>Windows tray for the site on 8790 (same shared program)<br><br>
+<img src="https://raw.githubusercontent.com/or1n/or1ns-web-shared/main/assets/app-icons/tray-monoframe.png" width="20" height="20" alt=""> <b><a href="https://github.com/or1n/or1ns-web-monoframe">Tray</a></b><br>Windows tray for the site on 8790 (same shared program)<br><br>
 🗄 <b><a href="https://github.com/or1n/or1ns-web-monoframe-hub">Hub</a></b><br>Saved data of this suite<br><br>
 
 </td>
