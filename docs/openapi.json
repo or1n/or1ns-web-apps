@@ -2237,6 +2237,22 @@
         }
       }
     },
+    "/api/listings-base": {
+      "get": {
+        "summary": "?item_id=&window= : the scan a partial listings read can build on ({ scan_id, newest }), or {} when a full read is due.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad request (problem+json)"
+          },
+          "413": {
+            "description": "Body too large"
+          }
+        }
+      }
+    },
     "/api/item-poll": {
       "post": {
         "summary": "{ site, ds, ids }: these items were just read and had nothing new (so the queue knows we looked).",
@@ -2708,6 +2724,22 @@
     "/api/buffs/catalog": {
       "get": {
         "summary": "Every timed buff (skill id, name, job, durations, picture) and the frame and shade pictures Maple Watch and MWatch recognise from.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad request (problem+json)"
+          },
+          "413": {
+            "description": "Body too large"
+          }
+        }
+      }
+    },
+    "/api/skill-durations": {
+      "get": {
+        "summary": "Buff seconds per skill level, by skill name, from the game files.",
         "responses": {
           "200": {
             "description": "OK"
