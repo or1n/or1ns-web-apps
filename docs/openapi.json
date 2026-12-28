@@ -3061,6 +3061,178 @@
         }
       }
     },
+    "/api/avatar/look": {
+      "get": {
+        "summary": "The character as one PNG from the game files: ?skin=&hair=&face=&items= (game ids, at most 16 items)",
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad request (problem+json)"
+          },
+          "413": {
+            "description": "Body too large"
+          }
+        }
+      }
+    },
+    "/api/avatar/part/{id}": {
+      "get": {
+        "summary": "One skin, hair or face as a PNG from the game files, on a bare head",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad request (problem+json)"
+          },
+          "413": {
+            "description": "Body too large"
+          }
+        }
+      }
+    },
+    "/api/avatar/looks": {
+      "get": {
+        "summary": "Skins, hairs and faces the game extract can draw, with names and genders",
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad request (problem+json)"
+          },
+          "413": {
+            "description": "Body too large"
+          }
+        }
+      }
+    },
+    "/api/alerts": {
+      "get": {
+        "summary": "The alerts the saved rules raise on the latest scans.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad request (problem+json)"
+          },
+          "413": {
+            "description": "Body too large"
+          }
+        }
+      }
+    },
+    "/api/reference/{source}([a-zA-Z0-9.-]+)/{page}([a-zA-Z0-9-]+)": {
+      "get": {
+        "summary": "One saved reference page.",
+        "parameters": [
+          {
+            "name": "source",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad request (problem+json)"
+          },
+          "413": {
+            "description": "Body too large"
+          }
+        }
+      }
+    },
+    "/api/fashion": {
+      "get": {
+        "summary": "Fashion releases read from msclassicfashion.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad request (problem+json)"
+          },
+          "413": {
+            "description": "Body too large"
+          }
+        }
+      }
+    },
+    "/api/fashion-items": {
+      "get": {
+        "summary": "Fashion items read from msclassicfashion.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad request (problem+json)"
+          },
+          "413": {
+            "description": "Body too large"
+          }
+        }
+      }
+    },
+    "/api/crate-queue": {
+      "get": {
+        "summary": "The crates to read, or with ?i= the meowdb pages of one crate, stale ones first.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad request (problem+json)"
+          },
+          "413": {
+            "description": "Body too large"
+          }
+        }
+      }
+    },
+    "/api/aliases": {
+      "get": {
+        "summary": "Known item spellings (?q=, at most 200) and the total.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad request (problem+json)"
+          },
+          "413": {
+            "description": "Body too large"
+          }
+        }
+      }
+    },
     "/api/nx-teach": {
       "post": {
         "summary": "a recording's own notes (the map-change recorder: brightness and match scores per look) next to its pictures NX reader: an icon you named after it was not recognised (its picture and how the matching ",
@@ -3210,6 +3382,33 @@
           }
         },
         "x-max-body-bytes": 8388608,
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad request (problem+json)"
+          },
+          "413": {
+            "description": "Body too large"
+          }
+        }
+      }
+    },
+    "/api/aliases/rebuild": {
+      "post": {
+        "summary": "Build the item spellings again.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-max-body-bytes": 1024,
         "responses": {
           "200": {
             "description": "OK"
@@ -3750,25 +3949,9 @@
         }
       }
     },
-    "/api/icons/meowdb-needed": {
-      "get": {
-        "summary": "game ids whose picture is not MSClassic's own yet (taken from maplestory.io, or a meowdb link not kept here)",
-        "responses": {
-          "200": {
-            "description": "OK"
-          },
-          "400": {
-            "description": "Bad request (problem+json)"
-          },
-          "413": {
-            "description": "Body too large"
-          }
-        }
-      }
-    },
     "/api/icon": {
       "get": {
-        "summary": "One address for any game picture: /api/icon?src=<url> sends the MSClassic copy saved in the hub when there is one (skills: data/icons/skills, items: data/icons/meowdb), else the original address. Mapl",
+        "summary": "One address for any game picture: /api/icon?src=<address> sends the game extract's copy. An address with no copy there gets 404.",
         "responses": {
           "200": {
             "description": "OK"
@@ -4114,9 +4297,39 @@
         }
       }
     },
-    "/api/icons/meowdb-miss": {
+    "/api/appstate": {
+      "get": {
+        "summary": "One app's saved state: ?app=.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad request (problem+json)"
+          },
+          "413": {
+            "description": "Body too large"
+          }
+        }
+      }
+    },
+    "/api/pace": {
+      "get": {
+        "summary": "The learned pace per site (?host= for one).",
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad request (problem+json)"
+          },
+          "413": {
+            "description": "Body too large"
+          }
+        }
+      },
       "post": {
-        "summary": "ids cdn.meowdb.com has no icon for: { ids: [..] } added to data/icons/meowdb/_missing.json",
+        "summary": "Report one answer of a site { host, kind: ok | limit | error, status? } and get its new pace.",
         "requestBody": {
           "required": true,
           "content": {
@@ -4127,7 +4340,48 @@
             }
           }
         },
-        "x-max-body-bytes": 1048576,
+        "x-max-body-bytes": 4096,
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad request (problem+json)"
+          },
+          "413": {
+            "description": "Body too large"
+          }
+        }
+      }
+    },
+    "/api/source-state": {
+      "get": {
+        "summary": "When a source may be read again, with its validators: ?source=.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad request (problem+json)"
+          },
+          "413": {
+            "description": "Body too large"
+          }
+        }
+      },
+      "post": {
+        "summary": "Record one poll of a source { source, status, etag?, last_modified?, changed?, retry_after_s? } and get the next interval.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-max-body-bytes": 4096,
         "responses": {
           "200": {
             "description": "OK"
@@ -4263,6 +4517,60 @@
           }
         },
         "x-max-body-bytes": 1048576,
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad request (problem+json)"
+          },
+          "413": {
+            "description": "Body too large"
+          }
+        }
+      }
+    },
+    "/api/megaphone/feed": {
+      "post": {
+        "summary": "Megaphone feed rows read by the extension: { world?, rows: [...] }.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-max-body-bytes": 1048576,
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad request (problem+json)"
+          },
+          "413": {
+            "description": "Body too large"
+          }
+        }
+      }
+    },
+    "/api/classicrank/refresh": {
+      "post": {
+        "summary": "Read the worn Cash Shop items from ClassicRank again (?force=1 reads even when fresh).",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-max-body-bytes": 1024,
         "responses": {
           "200": {
             "description": "OK"
