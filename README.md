@@ -52,8 +52,6 @@ Every app reads from the hub; the hub holds one record per game item id. The gam
 <td valign="top">
 
 🖼 <b><a href="https://github.com/or1n/or1ns-web-monoframe">Monoframe site</a></b><br>Bilingual business card for a design and photography studio<br><br>
-<img src="https://raw.githubusercontent.com/or1n/or1ns-web-shared/main/assets/app-icons/tray-monoframe.png" width="20" height="20" alt=""> <b><a href="https://github.com/or1n/or1ns-web-monoframe">Tray</a></b><br>Windows tray for the local site (same shared program)<br><br>
-🗄 <b><a href="https://github.com/or1n/or1ns-web-monoframe-hub">Hub</a></b><br>Saved data of this suite<br><br>
 
 </td>
 </tr>

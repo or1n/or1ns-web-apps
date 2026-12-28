@@ -100,7 +100,7 @@ if (run("lint")) {
 if (run("html")) {
   const files = [];
   const walk = (d) => { for (const n of readdirSync(d)) { if (SKIP.has(n)) continue; const p = join(d, n); if (statSync(p).isDirectory()) walk(p); else if (/\.(m?js)$/.test(n) && !n.endsWith(".test.mjs")) files.push(p); } };
-  for (const d of ["shared", "msclassic", "personal", "monoframe"]) { try { walk(join(ROOT, d)); } catch { /* not here */ } }
+  for (const d of ["shared", "msclassic", "personal", "monoframe", "mono-backoffice"]) { try { walk(join(ROOT, d)); } catch { /* not here */ } }
   let n = 0;
   for (const f of files) n += (readFileSync(f, "utf8").match(/\.(inner|outer)HTML\s*\+?=(?!=)|insertAdjacentHTML\(|document\.write\(/g) || []).length;
   ratchet("rawHtmlWrites", n);
@@ -141,7 +141,7 @@ if (run("html")) {
   const walk = (d) => { for (const name of readdirSync(d)) { if (SKIP.has(name) || name === "chrome-extensions" || name === "fixtures") continue; const p = join(d, name); if (statSync(p).isDirectory()) walk(p); else if (/\.(html|m?js)$/.test(name) && !/\.test\.m?js$/.test(name)) {
     readFileSync(p, "utf8").split("\n").forEach((l, i) => { if (/^\s*(\/\/|\*|\/\*)/.test(l)) return; const m = l.match(/\sstyle\s*=\s*["'$\\{]|<style[\s>]|setAttribute\(\s*["']style["']/g); if (m) { n += m.length; hits.push(`${p}:${i + 1}`); } });
   } } };
-  for (const d of ["shared", "msclassic", "personal", "monoframe"]) { try { walk(join(ROOT, d)); } catch { /* not here */ } }
+  for (const d of ["shared", "msclassic", "personal", "monoframe", "mono-backoffice"]) { try { walk(join(ROOT, d)); } catch { /* not here */ } }
   log += hits.length ? "inline styles:\n" + hits.join("\n") + "\n" : "";
   ratchet("inlineStyles", n);
 }

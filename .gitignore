@@ -35,6 +35,8 @@ Thumbs.db
 # Old standalone data folder, superseded by apps/hub/data (safe to delete)
 /msclassic/data/
 /monoframe/
+# the private business suite: its own repo, like personal/ and monoframe/
+/mono-backoffice/
 # its own private repo
 /msclassic/apps/wz-lab/
 
