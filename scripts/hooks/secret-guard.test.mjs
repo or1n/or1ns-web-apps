@@ -4,7 +4,7 @@ import { execFileSync } from "node:child_process";
 import { mkdtempSync, writeFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { checkStaged, checkPush, checkMessage, checkAuthor } from "./secret-guard.mjs";
+import { checkStaged, checkPush, checkMessage, checkAuthor, scanPatch, privateWords } from "./secret-guard.mjs";
 
 const fake = "ghp_" + "a1".repeat(20);   // built here so no token-shaped text sits in the file
 
@@ -21,6 +21,20 @@ test("a token or a .env file is stopped at commit and at push", () => {
     const head = git("rev-parse", "HEAD").trim(), none = "0".repeat(40);
     assert.equal(checkPush(dir, `refs/heads/main ${head} refs/heads/main ${none}\n`, "origin").length, 2);
     assert.deepEqual(checkPush(dir, `(delete) ${none} refs/heads/main ${head}\n`, "origin"), []);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test("a homepage word passes only in the homepage files of the homepage repo", () => {
+  const dir = mkdtempSync(join(tmpdir(), "guard-"));
+  const list = join(dir, "words"); writeFileSync(list, "jdoe #homepage\nsecrettown\n");
+  try {
+    const words = privateWords(list);
+    const patch = (file, text) => `diff --git a/${file} b/${file}\n+${text}\n`;
+    assert.deepEqual(scanPatch(patch("index.html", "jdoe"), words, true), []);
+    assert.equal(scanPatch(patch("index.html", "jdoe"), words).length, 1);
+    assert.equal(scanPatch(patch("README.md", "jdoe"), words, true).length, 1);
+    assert.equal(scanPatch(patch("index.html", "secrettown"), words, true).length, 1);
+    assert.equal(checkMessage("Fix for jdoe", words).length, 1);
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 

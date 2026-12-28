@@ -23,6 +23,18 @@ for (const c of mf.content_scripts) c.matches = c.matches.map((m) => m.replace("
 mf.host_permissions = (mf.host_permissions || []).map((m) => m.replace("https://", "http://"));
 writeFileSync(join(tmp, "ext", "manifest.json"), JSON.stringify(mf));
 
+// a moved hub: the copy's default port is a dead one, so the real hub on this PC is never touched, and the stub hub is elsewhere
+const [DEAD, HUB_PORT] = await freePorts(2);
+mf.host_permissions = mf.host_permissions.map((h) => h.replace(":8770/", `:${DEAD}/`));
+writeFileSync(join(tmp, "ext", "manifest.json"), JSON.stringify(mf));
+const asked = [];
+const hub = createServer((q, r) => {
+  asked.push(`${q.method} ${q.url}`);
+  const build = q.url === "/api/extension/build";
+  r.writeHead(200, { "content-type": build ? "application/json" : "text/html", "access-control-allow-origin": "*" });
+  r.end(build ? JSON.stringify({ build: "stub", version: "0" }) : "<!doctype html><html lang=en><title>hub</title><p>hub stub</p></html>");
+}).listen(HUB_PORT, "127.0.0.1");
+
 const srv = createServer((q, r) => { r.setHeader("content-type", "text/html"); r.end("<!doctype html><html lang=en><title>stub</title><h1>stub</h1><p>stub page</p></html>"); }).listen(PORT, "127.0.0.1");
 // Branded Chrome 137+ ignores --load-extension; the DevTools command Extensions.loadUnpacked (pipe connection plus
 // --enable-unsafe-extension-debugging) still loads an unpacked extension, so this works with the installed Chrome, Beta or Edge.
@@ -46,6 +58,11 @@ try {
   session = (await send("Target.attachToTarget", { targetId, flatten: true })).sessionId;
   await call("Runtime.enable"); await call("Page.enable");
   await sleep(4000);   // let the extension finish loading before the page opens
+  await call("Page.navigate", { url: `http://127.0.0.1:${HUB_PORT}/wiki/` });
+  for (let i = 0; i < 20 && !asked.includes("GET /api/extension/build"); i++) await sleep(500);
+  check("a page of a moved hub is looked at", asked.includes("GET /api/extension/build"), asked.join(", ").slice(0, 200));
+  await sleep(1500);
+  const before = asked.length;
   await call("Page.navigate", { url: "http://cozy.markets/" });
   // wait for the panel (it loads at document_idle after the hub check; allow a few seconds)
   let up = false; for (let i = 0; i < 40 && !up; i++) { await sleep(500); up = await js("!!document.getElementById('msc-panel-host')"); }
@@ -68,8 +85,9 @@ try {
     const dr = await js(`(()=>{const h=document.getElementById('msc-panel-host').shadowRoot.getElementById('msc-banner-host');if(!h)return null;const b=h.shadowRoot.getElementById('box').getBoundingClientRect();return {l:b.left,t:b.top,r:b.right,b:b.bottom,w:b.width,h:b.height}})()`);
     check("console drawer is inside the panel's shadow root and visible inside the window", inside(dr), JSON.stringify(dr));
   }
+  check("the extension's requests go to the moved hub", asked.length > before, asked.slice(before, before + 4).join(", "));
   check("no uncaught errors", errors.length === 0, errors.slice(0, 2).join(" | ").slice(0, 300));
 } catch (e) { failed++; console.log("FAIL " + (e?.stack || e)); }
-finally { proc.kill(); srv.close(); try { rmSync(tmp, { recursive: true, force: true }); } catch { /* chrome still closing */ } }
+finally { proc.kill(); srv.close(); hub.close(); try { rmSync(tmp, { recursive: true, force: true }); } catch { /* chrome still closing */ } }
 console.log(failed ? `e2e-extension: ${failed} problem(s)` : "e2e-extension: all checks passed");
 process.exit(failed ? 1 : 0);

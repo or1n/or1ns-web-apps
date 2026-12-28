@@ -15,12 +15,21 @@ const git = (cwd, ...a) => execFileSync("git", a, { cwd, encoding: "utf8", maxBu
 const DIFF = ["-p", "--unified=0", "--no-color", "--no-textconv", "--no-ext-diff"];
 const exempt = (file) => /\.test\.mjs$|(^|\/)secret-(scan|guard)[^/]*$/.test(file);
 
-/** Findings in the added lines of a patch: ["file: rule"]. */
-export function scanPatch(patch, words = privateWords()) {
+// The one public business page (owner rule): words marked "#homepage" in the list may appear in these files of that repo, nowhere else.
+const HOMEPAGE_REPO = /[/:]or1n\/or1ns-web-monoframe(\.git)?$/;
+const HOMEPAGE_FILES = new Set(["index.html", "js/content.mjs", "js/site.mjs"]);
+const isHomepage = (cwd) => { try { return HOMEPAGE_REPO.test(git(cwd, "remote", "get-url", "origin").trim()); } catch { return false; } };
+
+/** Findings in the added lines of a patch: ["file: rule"]. homepage = the patch is from the homepage repo. */
+export function scanPatch(patch, words = privateWords(), homepage = false) {
   const out = new Set(); let file = "";
   for (const line of patch.split("\n")) {
     if (line.startsWith("diff --git ")) file = line.slice(line.lastIndexOf(" b/") + 3);
-    else if (line.startsWith("+") && !line.startsWith("+++ ") && !exempt(file)) { for (const f of scanText(line.slice(1))) out.add(`${file}: ${f.rule}`); if (hasPrivate(line.slice(1), words)) out.add(`${file}: a private name`); }
+    else if (line.startsWith("+") && !line.startsWith("+++ ") && !exempt(file)) {
+      for (const f of scanText(line.slice(1))) out.add(`${file}: ${f.rule}`);
+      const banned = homepage && HOMEPAGE_FILES.has(file) ? words.filter((w) => !w.homepage) : words;
+      if (hasPrivate(line.slice(1), banned)) out.add(`${file}: a private name`);
+    }
   }
   return [...out];
 }
@@ -28,8 +37,10 @@ export function scanPatch(patch, words = privateWords()) {
 const ASSISTANT = /anthropic\.com|^co-authored-by:.*\bclaude\b|generated with.*\bclaude\b/im;   // secret-scan:allow
 /** The words that must never be published (a name, an old address): one pattern a line, kept outside every repo. */
 export function privateWords(file = join(homedir(), ".git-private-words")) {
-  try { return readFileSync(file, "utf8").split("\n").map((l) => l.trim()).filter((l) => l && !l.startsWith("#")).map((l) => new RegExp(l, "i")); }
-  catch { return []; }
+  try {
+    return readFileSync(file, "utf8").split("\n").map((l) => l.trim()).filter((l) => l && !l.startsWith("#"))
+      .map((l) => Object.assign(new RegExp(l.replace(/\s+#homepage$/, ""), "i"), { homepage: /\s#homepage$/.test(l) }));
+  } catch { return []; }
 }
 const PRIVATE = privateWords();
 const hasPrivate = (text, words) => words.some((re) => re.test(text));
@@ -44,7 +55,7 @@ export const checkAuthor = (ident, words = PRIVATE) => (/anthropic\.com/i.test(i
 /** What is wrong with the staged changes of the repo in cwd. */
 export function checkStaged(cwd) {
   const names = git(cwd, "diff", "--cached", "--name-only", "--diff-filter=AMR").split("\n").filter(Boolean);
-  return [...names.filter(riskyFile).map((f) => `${f}: this kind of file is never committed`), ...scanPatch(git(cwd, "diff", "--cached", ...DIFF))];
+  return [...names.filter(riskyFile).map((f) => `${f}: this kind of file is never committed`), ...scanPatch(git(cwd, "diff", "--cached", ...DIFF), PRIVATE, isHomepage(cwd))];
 }
 
 /** What is wrong with the commits a push would send. refs = the pre-push input lines. */
@@ -56,7 +67,7 @@ export function checkPush(cwd, refs, remote) {
     let range = [local, "--not", `--remotes=${remote || "origin"}`];
     if (!/^0+$/.test(sent)) try { git(cwd, "cat-file", "-e", `${sent}^{commit}`); range = [`${sent}..${local}`]; } catch { /* the remote's commit is not here */ }
     for (const f of git(cwd, "log", ...range, "--name-only", "--diff-filter=AMR", "--format=").split("\n").filter(riskyFile)) out.add(`${f}: this kind of file is never committed`);
-    for (const f of scanPatch(git(cwd, "log", ...range, ...DIFF, "--format="))) out.add(f);
+    for (const f of scanPatch(git(cwd, "log", ...range, ...DIFF, "--format="), PRIVATE, isHomepage(cwd))) out.add(f);
   }
   return [...out];
 }
