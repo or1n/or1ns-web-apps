@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 import { dirname, join, relative } from "node:path";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
-const APPS = ["monoframe", ...["planner", "resume", "invoices", "splitter", "home-inventory", "app-inventory", "bookkeeping", "tray"].map((n) => `personal/${n}`),
+const APPS = ["monoframe", ...["planner", "resume", "invoices", "splitter", "home-inventory", "workshop", "app-inventory", "bookkeeping", "tray"].map((n) => `personal/${n}`),
   ...["hub", "maple-watch", "mwatch", "market", "nx-portfolio", "scroll-lab", "sin-builder", "tray", "chrome-extensions/msclassic-market"].map((n) => `msclassic/apps/${n}`)];
 const ORDER = ["## What it does", "## How it is built", "## Related", "## Credits and licence", "> [!NOTE]"];
 
@@ -27,7 +27,7 @@ for (const dir of [...APPS, "shared", "."]) {
 
 // READMEs and diagram specs say local or localhost, never a port number.
 const PORT = /(?:localhost|127\.0\.0\.1|\[::1\]):\d+|\bports?\s+\d{2,5}\b|(?<![\w.,#])(?:87[789]\d)(?![\w%]|[.,]\d)/i;
-const SKIP = /^(node_modules|vendor|dist|data|archive|\.git|potion-market|finance)$/;  // potion-market is archived; finance is private and edited separately
+const SKIP = /^(node_modules|vendor|dist|data|archive|\.git|potion-market)$/;  // potion-market is archived
 const walk = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
   e.isDirectory() ? (SKIP.test(e.name) ? [] : walk(join(dir, e.name))) : /^README.*\.md$|\.diagram\.json$/i.test(e.name) ? [join(dir, e.name)] : []);
 

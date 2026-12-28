@@ -32,7 +32,7 @@ const PAGES = [
   ["hub", "/wiki/"], ["hub", "/wiki/algorithms.html"], ["hub", "/wiki/data.html"], ["hub", "/wiki/gallery.html"], ["hub", "/wiki/game.html"],
   ["hub", "/maple-watch/"], ["hub", "/wiki/nexon.html"], ["hub", "/maple-watch/timers.html"], ["hub", "/maple-watch/vitals.html"],
   ["hub", "/sin-builder/"], ["hub", "/sin-builder/planner.html"], ["hub", "/sin-builder/workbook.html"], ["hub", "/scroll-lab/"], ["hub", "/nx-portfolio/"], ["hub", "/compass/"],
-  ["personal", "/planner/"], ["personal", "/resume/"], ["personal", "/invoices/"], ["personal", "/splitter/"], ["personal", "/app-inventory/"], ["personal", "/home-inventory/"],
+  ["personal", "/planner/"], ["personal", "/resume/"], ["personal", "/invoices/"], ["personal", "/splitter/"], ["personal", "/app-inventory/"], ["personal", "/home-inventory/"], ["personal", "/workshop/"],
   ["monoframe", "/"],
 ];
 const slug = (suite, p) => `${suite}${p}`.replace(/[^a-z0-9]+/gi, "-").replace(/^-|-$/g, "").toLowerCase();
