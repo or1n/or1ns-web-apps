@@ -16,7 +16,6 @@ One shared design and code base and three suites of local web apps. Each suite i
 ![Hub data model](docs/diagrams/data-model.svg)
 Every app reads from the hub; the hub holds one record per game item id. The game files lead, the Chrome extension adds what the sites know (prices, sales, listings, cards, wear) with each source's tag. An item knows where it comes from (NPC shops and prices, monster drops, quest rewards, crafting) and the same sale or listing seen on two sites is stored once.
 
-
 <table>
 <tr>
 <th align="left" width="40%">🍁 MSClassic<br><sub>pixel-art theme · port 8770</sub></th>
@@ -67,22 +66,16 @@ Every app reads from the hub; the hub holds one record per game item id. The gam
 - **Backup and export.** `VACUUM INTO` in a worker thread, scrub and integrity check, a restore check that counts for 7 days, a one-file export, and per-app prefs documents where the newest copy wins.
 - **Base and suites.** One shared library ([or1ns-web-shared](https://github.com/or1n/or1ns-web-shared)) gives all three suites the same tokens, components, suite server and guard. MSClassic uses the `maple-pixel` style (with MWatch and the extension); Personal and Monoframe use the flat `standard` style. The MSClassic and Personal apps show a loading screen with percent and time left.
 
-<details>
-<summary><b>How the maths is calculated</b></summary>
-<br>
+### How the maths is calculated
 
 Everything numeric is computed on the server in pure modules under `msclassic/apps/hub/formulas/` (scroll engine, Sin damage and optimiser, inflation, market model, kill odds, countdown reading), each with a `node:test` file next to it. Routes return only declared fields, paged and capped, memoised with content-hash ETags. Apps only draw the answers. Details: hub README.
-
-</details>
 
 ### Maple Watch
 One page reads the game window you choose to share: buff icons and their countdowns, HP, MP, EXP and the map. It alerts before a buff runs out or a gauge runs low, and lets you design the panel drawn over the game (backgrounds and bar styles after the game's own windows, spacing, buff row), with named profiles. **[MWatch](https://github.com/or1n/or1ns-web-msclassic-mwatch)** draws it over the game and plays the sounds; without MWatch the browser does both. Pixels only, never the game process. Code: **[Maple Watch](https://github.com/or1n/or1ns-web-msclassic-maple-watch)**.
 
 ![Maple Watch](docs/diagrams/maple-watch.svg)
 
-<details>
-<summary><b>Desktop apps (first version)</b></summary>
-<br>
+### Desktop apps (first version)
 
 | App | What it does | How it works | How it is coded |
 | --- | --- | --- | --- |
@@ -93,11 +86,7 @@ One page reads the game window you choose to share: buff icons and their countdo
 
 ![Desktop apps](docs/diagrams/desktop-apps.svg)
 
-</details>
-
-<details>
-<summary><b>How the repos relate</b></summary>
-<br>
+### How the repos relate
 
 - **Shared base** is imported by path by every other repo (`/shared/...` in pages, `../shared/node/...` in servers).
 - **MSClassic:** the hub owns the database, API and maths; the apps and the extension draw hub answers and send data to it; the tray starts the server.
@@ -105,8 +94,6 @@ One page reads the game window you choose to share: buff icons and their countdo
 - **Monoframe:** a static site on the shared site kit.
 
 This umbrella repo links the MSClassic repos as submodules (`git clone --recurse-submodules`); the personal apps and Monoframe are their own repos under `personal/` and `monoframe/` (ignored by the umbrella).
-
-</details>
 
 ## Credits and licence
 
@@ -117,23 +104,15 @@ This umbrella repo gathers no data. MapleStory art appears in its screenshots an
 ## Security review
 There is no login yet: the servers answer only on this PC. See [SECURITY.md](SECURITY.md).
 
-<details>
-<summary><b>Screenshots</b></summary>
-<br>
+### Screenshots
 
 All screenshots are taken in dark mode with the suite menu on the left, at 1440 x 900, with demo data (the built-in `jane-doe` profile on Personal). Each app repo shows its own under `docs/screenshots/`.
 
-</details>
-
-<details>
-<summary><b>Checking and saving changes</b></summary>
-<br>
+### Checking and saving changes
 
 - `node scripts/check.mjs`: tests, type check, lint, raw HTML count, secret scan and the ratchets in `scripts/check-baseline.json`.
 - `node scripts/release.mjs <folder> "what changed"`: bumps that repo's `VERSION`, commits only the named files and pushes. `node scripts/install-hooks.mjs` installs the guards in every repo after a fresh clone: a new version on every commit, and no keys, tokens, `.env` or database files at commit or push (`scripts/hooks/secret-guard.mjs`).
 - `node scripts/sync.mjs "what changed"`: commits and pushes every repo, then the umbrella pointers (`--check` only tests, `--no-push` only commits).
-
-</details>
 
 <!-- shared:begin -->
 > [!NOTE]

@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1220 930" width="1220" height="930" role="img" aria-label="The MSClassic apps, Chrome extension and MWatch use the hub on port 8770 and its SQLite database; the Personal apps use the Personal server on 8780 and JSON files; the Monoframe site uses a static server on 8790; all three servers are built on the shared base." font-family="Segoe UI, system-ui, -apple-system, Arial, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1220 946" width="1220" height="946" role="img" aria-label="The MSClassic apps, Chrome extension and MWatch use the hub on port 8770 and its SQLite database; the Personal apps use the Personal server on 8780 and JSON files; the Monoframe site uses a static server on 8790; all three servers are built on the shared base." font-family="Segoe UI, system-ui, -apple-system, Arial, sans-serif">
 <title>How the web apps fit together</title>
 <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#9aa7b4"/></marker></defs>
-<rect width="1220" height="930" rx="14" fill="#0d1117"/>
+<rect width="1220" height="946" rx="14" fill="#0d1117"/>
 <text x="30" y="36" fill="#f0f6fc" font-size="19" font-weight="700">How the web apps fit together</text>
 <text x="30" y="58" fill="#8b949e" font-size="13">One shared base, three suites on three ports, each suite one server with its apps mounted by path</text>
 <text x="30" y="114" fill="#8b949e" font-size="12" font-weight="700">APPS AND CLIENTS</text>
@@ -10,11 +10,11 @@
 <path d="M290 166L352 166L352 262L366 262" fill="none" stroke="#9aa7b4" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a)"/>
 <path d="M290 272L366 272" fill="none" stroke="#9aa7b4" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a)"/>
 <path d="M290 378L352 378L352 282L366 282" fill="none" stroke="#9aa7b4" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a)"/>
-<path d="M290 484L366 484" fill="none" stroke="#9aa7b4" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a)"/>
-<path d="M290 582L366 582" fill="none" stroke="#9aa7b4" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a)"/>
+<path d="M290 492L366 492" fill="none" stroke="#9aa7b4" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a)"/>
+<path d="M290 598L366 598" fill="none" stroke="#9aa7b4" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a)"/>
 <path d="M673 272L733 272" fill="none" stroke="#9aa7b4" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a)"/>
-<path d="M673 484L733 484" fill="none" stroke="#9aa7b4" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a)"/>
-<path d="M673 582L733 582" fill="none" stroke="#8b949e" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="8 5" stroke-linecap="round" marker-end="url(#a)"/>
+<path d="M673 492L733 492" fill="none" stroke="#9aa7b4" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a)"/>
+<path d="M673 598L733 598" fill="none" stroke="#8b949e" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="8 5" stroke-linecap="round" marker-end="url(#a)"/>
 <rect x="30" y="128" width="260" height="76" rx="8" fill="#161b22" stroke="#58a6ff" stroke-width="1.6"/>
 <text x="42" y="151" fill="#f0f6fc" font-size="13.5" font-weight="700">MSClassic apps</text>
 <text x="42" y="173" fill="#8b949e" font-size="12">Wiki, Sin Builder, Scroll Lab,</text>
@@ -27,49 +27,51 @@
 <text x="42" y="363" fill="#f0f6fc" font-size="13.5" font-weight="700">MWatch (Windows)</text>
 <text x="42" y="385" fill="#8b949e" font-size="12">overlay, alerts, key sender,</text>
 <text x="42" y="401" fill="#8b949e" font-size="12">live state from the hub (SSE)</text>
-<rect x="30" y="446" width="260" height="76" rx="8" fill="#161b22" stroke="#58a6ff" stroke-width="1.6"/>
+<rect x="30" y="446" width="260" height="92" rx="8" fill="#161b22" stroke="#58a6ff" stroke-width="1.6"/>
 <text x="42" y="469" fill="#f0f6fc" font-size="13.5" font-weight="700">Personal apps</text>
 <text x="42" y="491" fill="#8b949e" font-size="12">Planner, Resume, Invoices,</text>
-<text x="42" y="507" fill="#8b949e" font-size="12">Splitter, Home and App Inventory</text>
-<rect x="30" y="552" width="260" height="60" rx="8" fill="#161b22" stroke="#58a6ff" stroke-width="1.6"/>
-<text x="42" y="575" fill="#f0f6fc" font-size="13.5" font-weight="700">Studio site</text>
-<text x="42" y="597" fill="#8b949e" font-size="12">bilingual, static pages</text>
+<text x="42" y="507" fill="#8b949e" font-size="12">Splitter, Home/App Inventory,</text>
+<text x="42" y="523" fill="#8b949e" font-size="12">Finance, Books, Documents</text>
+<rect x="30" y="568" width="260" height="60" rx="8" fill="#161b22" stroke="#58a6ff" stroke-width="1.6"/>
+<text x="42" y="591" fill="#f0f6fc" font-size="13.5" font-weight="700">Studio site</text>
+<text x="42" y="613" fill="#8b949e" font-size="12">bilingual, static pages</text>
 <rect x="366" y="234" width="307" height="76" rx="8" fill="#161b22" stroke="#a371f7" stroke-width="1.6"/>
 <text x="378" y="257" fill="#f0f6fc" font-size="13.5" font-weight="700">MSClassic hub :8770</text>
 <text x="378" y="279" fill="#8b949e" font-size="12">Node 26, node:http, node:sqlite,</text>
 <text x="378" y="295" fill="#8b949e" font-size="12">formulas/ (all maths), SSE</text>
-<rect x="366" y="446" width="307" height="76" rx="8" fill="#161b22" stroke="#a371f7" stroke-width="1.6"/>
-<text x="378" y="469" fill="#f0f6fc" font-size="13.5" font-weight="700">Personal server :8780</text>
-<text x="378" y="491" fill="#8b949e" font-size="12">Node 26, node:http,</text>
-<text x="378" y="507" fill="#8b949e" font-size="12">JSON files per app</text>
-<rect x="366" y="552" width="307" height="60" rx="8" fill="#161b22" stroke="#a371f7" stroke-width="1.6"/>
-<text x="378" y="575" fill="#f0f6fc" font-size="13.5" font-weight="700">Monoframe server :8790</text>
-<text x="378" y="597" fill="#8b949e" font-size="12">Node 26, static files</text>
-<rect x="366" y="642" width="307" height="92" rx="8" fill="#161b22" stroke="#a371f7" stroke-width="1.6"/>
-<text x="378" y="665" fill="#f0f6fc" font-size="13.5" font-weight="700">Shared base (or1ns-web-shared)</text>
-<text x="378" y="687" fill="#8b949e" font-size="12">design tokens, components, suite server,</text>
-<text x="378" y="703" fill="#8b949e" font-size="12">guard (CSP, Trusted Types, origin checks):</text>
-<text x="378" y="719" fill="#8b949e" font-size="12">all three servers are built on it</text>
+<rect x="366" y="454" width="307" height="76" rx="8" fill="#161b22" stroke="#a371f7" stroke-width="1.6"/>
+<text x="378" y="477" fill="#f0f6fc" font-size="13.5" font-weight="700">Personal server :8780</text>
+<text x="378" y="499" fill="#8b949e" font-size="12">Node 26, node:http,</text>
+<text x="378" y="515" fill="#8b949e" font-size="12">JSON files per app</text>
+<rect x="366" y="568" width="307" height="60" rx="8" fill="#161b22" stroke="#a371f7" stroke-width="1.6"/>
+<text x="378" y="591" fill="#f0f6fc" font-size="13.5" font-weight="700">Monoframe server :8790</text>
+<text x="378" y="613" fill="#8b949e" font-size="12">Node 26, static files</text>
+<rect x="366" y="658" width="307" height="92" rx="8" fill="#161b22" stroke="#a371f7" stroke-width="1.6"/>
+<text x="378" y="681" fill="#f0f6fc" font-size="13.5" font-weight="700">Shared base (or1ns-web-shared)</text>
+<text x="378" y="703" fill="#8b949e" font-size="12">design tokens, components, suite server,</text>
+<text x="378" y="719" fill="#8b949e" font-size="12">guard (CSP, Trusted Types, origin checks):</text>
+<text x="378" y="735" fill="#8b949e" font-size="12">all three servers are built on it</text>
 <rect x="733" y="234" width="287" height="76" rx="8" fill="#161b22" stroke="#f0883e" stroke-width="1.6"/>
 <text x="745" y="257" fill="#f0f6fc" font-size="13.5" font-weight="700">SQLite database + backups</text>
 <text x="745" y="279" fill="#8b949e" font-size="12">items, listings, sold, history</text>
 <text x="745" y="295" fill="#8b949e" font-size="12">restore-checked backup, one-file export</text>
-<rect x="733" y="446" width="287" height="76" rx="8" fill="#161b22" stroke="#f0883e" stroke-width="1.6"/>
-<text x="745" y="469" fill="#f0f6fc" font-size="13.5" font-weight="700">JSON files per app</text>
-<text x="745" y="491" fill="#8b949e" font-size="12">profile folders,</text>
-<text x="745" y="507" fill="#8b949e" font-size="12">planner secrets AES-256-GCM</text>
-<rect x="733" y="552" width="287" height="60" rx="8" fill="#161b22" stroke="#f0883e" stroke-width="1.6"/>
-<text x="745" y="575" fill="#f0f6fc" font-size="13.5" font-weight="700">No data</text>
-<text x="745" y="597" fill="#8b949e" font-size="12">content is in the page files</text>
-<rect x="30" y="762" width="1160" height="92" rx="8" fill="#161b22" stroke="#30363d"/>
-<text x="42" y="784" fill="#f0f6fc" font-size="13.5" font-weight="700">Ingest and safety in short</text>
-<text x="42" y="806" fill="#8b949e" font-size="12">Ingest: extension reads declared fields only, then POST with size cap, origin check and rate limit, resolveItem() on the game id, an unresolved queue, SQLite (hub only).</text>
-<text x="42" y="822" fill="#8b949e" font-size="12">Safety: loopback only, strict CSP + Trusted Types (lit-html only), captured data is hostile, a 30 min block after repeated offences, secrets scanned before every commit.</text>
-<text x="42" y="838" fill="#8b949e" font-size="12">Details: docs/diagrams/ingest-flow.svg and docs/diagrams/safety.svg; rules in shared/UI-RULES.md.</text>
-<rect x="30" y="867" width="14" height="12" rx="3" fill="#161b22" stroke="#58a6ff" stroke-width="1.6"/><text x="50" y="878" fill="#8b949e" font-size="11">Part of the app</text>
-<rect x="162.4" y="867" width="14" height="12" rx="3" fill="#161b22" stroke="#f778ba" stroke-width="1.6"/><text x="182.4" y="878" fill="#8b949e" font-size="11">Input or source</text>
-<rect x="294.8" y="867" width="14" height="12" rx="3" fill="#161b22" stroke="#a371f7" stroke-width="1.6"/><text x="314.8" y="878" fill="#8b949e" font-size="11">Code that does the work</text>
-<rect x="476.48" y="867" width="14" height="12" rx="3" fill="#161b22" stroke="#f0883e" stroke-width="1.6"/><text x="496.48" y="878" fill="#8b949e" font-size="11">Stored data</text>
-<path d="M30 897h30" stroke="#9aa7b4" stroke-width="1.6" fill="none" marker-end="url(#a)"/><text x="68" y="900" fill="#8b949e" font-size="11">Data flow</text>
-<path d="M153.44 897h30" stroke="#8b949e" stroke-width="1.6" stroke-dasharray="8 5" stroke-linecap="round" fill="none" marker-end="url(#a)"/><text x="191.44" y="900" fill="#8b949e" font-size="11">Read only or optional</text>
+<rect x="733" y="446" width="287" height="92" rx="8" fill="#161b22" stroke="#f0883e" stroke-width="1.6"/>
+<text x="745" y="469" fill="#f0f6fc" font-size="13.5" font-weight="700">Data files per app</text>
+<text x="745" y="491" fill="#8b949e" font-size="12">JSON; Finance uses SQLite</text>
+<text x="745" y="507" fill="#8b949e" font-size="12">profile folders,</text>
+<text x="745" y="523" fill="#8b949e" font-size="12">planner secrets AES-256-GCM</text>
+<rect x="733" y="568" width="287" height="60" rx="8" fill="#161b22" stroke="#f0883e" stroke-width="1.6"/>
+<text x="745" y="591" fill="#f0f6fc" font-size="13.5" font-weight="700">No data</text>
+<text x="745" y="613" fill="#8b949e" font-size="12">content is in the page files</text>
+<rect x="30" y="778" width="1160" height="92" rx="8" fill="#161b22" stroke="#30363d"/>
+<text x="42" y="800" fill="#f0f6fc" font-size="13.5" font-weight="700">Ingest and safety in short</text>
+<text x="42" y="822" fill="#8b949e" font-size="12">Ingest: extension reads declared fields only, then POST with size cap, origin check and rate limit, resolveItem() on the game id, an unresolved queue, SQLite (hub only).</text>
+<text x="42" y="838" fill="#8b949e" font-size="12">Safety: loopback only, strict CSP + Trusted Types (lit-html only), captured data is hostile, a 30 min block after repeated offences, secrets scanned before every commit.</text>
+<text x="42" y="854" fill="#8b949e" font-size="12">Details: shared/docs/diagrams/ingest-flow.svg and safety.svg; rules in shared/UI-RULES.md.</text>
+<rect x="30" y="883" width="14" height="12" rx="3" fill="#161b22" stroke="#58a6ff" stroke-width="1.6"/><text x="50" y="894" fill="#8b949e" font-size="11">Part of the app</text>
+<rect x="162.4" y="883" width="14" height="12" rx="3" fill="#161b22" stroke="#f778ba" stroke-width="1.6"/><text x="182.4" y="894" fill="#8b949e" font-size="11">Input or source</text>
+<rect x="294.8" y="883" width="14" height="12" rx="3" fill="#161b22" stroke="#a371f7" stroke-width="1.6"/><text x="314.8" y="894" fill="#8b949e" font-size="11">Code that does the work</text>
+<rect x="476.48" y="883" width="14" height="12" rx="3" fill="#161b22" stroke="#f0883e" stroke-width="1.6"/><text x="496.48" y="894" fill="#8b949e" font-size="11">Stored data</text>
+<path d="M30 913h30" stroke="#9aa7b4" stroke-width="1.6" fill="none" marker-end="url(#a)"/><text x="68" y="916" fill="#8b949e" font-size="11">Data flow</text>
+<path d="M153.44 913h30" stroke="#8b949e" stroke-width="1.6" stroke-dasharray="8 5" stroke-linecap="round" fill="none" marker-end="url(#a)"/><text x="191.44" y="916" fill="#8b949e" font-size="11">Read only or optional</text>
 </svg>

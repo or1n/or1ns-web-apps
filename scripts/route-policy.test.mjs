@@ -7,7 +7,6 @@ import { build } from "./gen-api.mjs";
 const NO_VALIDATOR = new Set([]);   // empty: every write route has a validator; a new one must bring its own
 // Why each route needs more than 1 MiB (C12 step 7). A route leaves this list when its cap goes to 1 MiB or less (mwatch/frame did: a frame is a few KB).
 const BIG_REASON = {
- "post /api/mwatch/note": "a recording note holds the per-frame match data of a whole session (4 MiB cap)",
  "post /api/ext-log": "the extension flushes its buffered log lines (up to 100000 lines) in one post",
  "post /api/external-ids": "a full id table of one site (up to 200000 rows) is filed in one post",
  "post /api/item-stats": "up to 2000 parsed item cards with every stat per post",

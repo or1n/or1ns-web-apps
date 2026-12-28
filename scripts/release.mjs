@@ -9,7 +9,10 @@
 // - A Chrome extension folder (manifest.json with manifest_version) gets the same version in its manifest.
 // - Commits only the files you name, or, with none named, the tracked files that changed (never untracked files), plus VERSION.
 // - Pushes unless --no-push. History is never rewritten.
-import { readFileSync, writeFileSync, existsSync, readdirSync, statSync } from "node:fs";
+// - After a push every version also becomes a GitHub release (needs the gh tool). A folder with MWatch/publish.ps1 is
+//   built and attached to its release as the app download, then installed on this PC.
+import { readFileSync, writeFileSync, existsSync, readdirSync, statSync, mkdtempSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join, resolve, relative, dirname } from "node:path";
 import { execFileSync } from "node:child_process";
 
@@ -22,6 +25,12 @@ export function retag(html, v) {
   return html.replace(/((?:src|href)=["'](?!https?:|\/\/)[^"'?]+)\?v=[\w.-]+/g, `$1?v=${v}`);
 }
 
+
+/** "owner/name" of a GitHub remote address, or null. */
+export function repoFromUrl(url) {
+  const m = /^(?:https:\/\/github\.com\/|git@github\.com:)([\w.-]+)\/([\w.-]+?)(?:\.git)?$/.exec(String(url).trim());
+  return m ? `${m[1]}/${m[2]}` : null;
+}
 
 // true only for a full, passing check (data/logs/last-check.json) less than one hour old
 export function recentPassFile(file, now = Date.now()) { try { const s = JSON.parse(readFileSync(file, "utf8")); return s.ok === true && now - Date.parse(s.at) < 3600e3; } catch { return false; } }
@@ -81,5 +90,20 @@ if (files.length) git("add", "--", ...files.map((f) => resolve(f)), ...touched);
 else { git("add", "-u", "--", dir); git("add", "--", ...touched); }
 git("commit", "-q", "-m", message);
 console.log(`${relative(process.cwd(), dir) || "."}: ${old} -> ${v}  ${git("log", "--oneline", "-1")}`);
-if (push) { try { execFileSync("git", ["-C", dir, "push", "-q"], { stdio: "inherit" }); } catch { console.error("push failed: commit is kept locally"); process.exitCode = 1; } }
+if (!push) return;
+try { execFileSync("git", ["-C", dir, "push", "-q"], { stdio: "inherit" }); } catch { console.error("push failed: commit is kept locally"); process.exitCode = 1; return; }
+// only a folder that is the top of its own GitHub repo gets releases
+const repo = resolve(git("rev-parse", "--show-toplevel")).toLowerCase() === dir.toLowerCase() ? repoFromUrl(git("remote", "get-url", "origin")) : null;
+if (!repo) return;
+const assets = [], publish = join(dir, "MWatch", "publish.ps1");
+try {
+  if (existsSync(publish)) {
+    const zip = join(mkdtempSync(join(tmpdir(), "release-")), `MWatch-${v}-win-x64.zip`);
+    execFileSync("pwsh", ["-NoProfile", "-File", publish, "-BuildOnly", "-Package", zip], { stdio: "inherit" });
+    assets.push(zip);
+  }
+  execFileSync("gh", ["release", "create", `v${v}`, "--repo", repo, "--title", `v${v}`, "--notes", message, "--target", git("rev-parse", "HEAD"), ...assets], { stdio: "inherit" });
+} catch { console.error("GitHub release failed: the version is committed and pushed"); process.exitCode = 1; return; }
+// installing on this PC comes after the release, so a copy that cannot be replaced never blocks it
+if (existsSync(publish)) { try { execFileSync("pwsh", ["-NoProfile", "-File", publish], { stdio: "inherit" }); } catch { console.error("released, but not installed on this PC: the installed app updates itself on its next launch"); process.exitCode = 1; } }
 }

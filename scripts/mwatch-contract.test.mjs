@@ -27,7 +27,7 @@ test("C# models match the state fixture (names and nesting)", () => {
     return m[1].split(/,(?![^<]*>)/).map((p) => camel(p.split("=")[0].trim().split(/\s+/).slice(-1)[0]));
   };
   const check = (rec, obj) => { for (const f of fields(rec)) assert.ok(f in obj, `${rec}.${f} missing in fixture`); for (const k of Object.keys(obj)) assert.ok(fields(rec).includes(k), `fixture key ${k} not in ${rec}`); };
-  check("PageState", fx); check("BuffInfo", fx.buffs[0]); check("RecInfo", fx.rec); check("ReviewInfo", fx.review); check("RecConfig", fx.cfg); check("ArmInfo", fx.arm);
+  check("PageState", fx); check("BuffInfo", fx.buffs[0]);
 });
 
 test("the old route names stay only as the one alias in server.mjs", () => {

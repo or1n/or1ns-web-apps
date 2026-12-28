@@ -19,6 +19,7 @@ for (const dir of [...APPS, "shared", "."]) {
       assert.ok(at.every((n, i) => n >= 0 && (i === 0 || n > at[i - 1])), `sections missing or out of order: ${ORDER.join(", ")}`);
     }
     assert.ok(text.includes("**How this is made.**"), "the how-this-is-made note is missing");
+    assert.ok(!/<details|<summary/i.test(text), "nothing may be collapsed in a README");
     const links = [...text.matchAll(/\]\(([^)\s]+)\)|(?:src|href)="([^"]+)"/g)].map((m) => m[1] || m[2]).filter((u) => !/^(https?:|mailto:|#)/.test(u));
     assert.deepEqual(links.filter((u) => !existsSync(join(ROOT, dir, decodeURI(u.split("#")[0])))), [], "broken relative links");
   });

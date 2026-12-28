@@ -43,7 +43,8 @@
           "row": 3,
           "lines": [
             "Planner, Resume, Invoices,",
-            "Splitter, Home and App Inventory"
+            "Splitter, Home/App Inventory,",
+            "Finance, Books, Documents"
           ]
         },
         {
@@ -117,10 +118,11 @@
         },
         {
           "id": "json",
-          "title": "JSON files per app",
+          "title": "Data files per app",
           "role": "store",
           "row": 3,
           "lines": [
+            "JSON; Finance uses SQLite",
             "profile folders,",
             "planner secrets AES-256-GCM"
           ]
@@ -177,7 +179,7 @@
     "lines": [
       "Ingest: extension reads declared fields only, then POST with size cap, origin check and rate limit, resolveItem() on the game id, an unresolved queue, SQLite (hub only).",
       "Safety: loopback only, strict CSP + Trusted Types (lit-html only), captured data is hostile, a 30 min block after repeated offences, secrets scanned before every commit.",
-      "Details: docs/diagrams/ingest-flow.svg and docs/diagrams/safety.svg; rules in shared/UI-RULES.md."
+      "Details: shared/docs/diagrams/ingest-flow.svg and safety.svg; rules in shared/UI-RULES.md."
     ]
   }
 }
