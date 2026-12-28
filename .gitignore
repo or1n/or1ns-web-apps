@@ -65,3 +65,5 @@ docs/security-matrix.data.json
 *.bak
 # old internal notes, also their READMEs
 /docs/archive/
+# design diagram of a local-only design document
+/docs/diagrams/mono-books.*

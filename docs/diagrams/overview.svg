@@ -1,9 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1220 946" width="1220" height="946" role="img" aria-label="The MSClassic apps, Chrome extension and MWatch use the hub on port 8770 and its SQLite database; the Personal apps use the Personal server on 8780 and JSON files; the Monoframe site uses a static server on 8790; all three servers are built on the shared base." font-family="Segoe UI, system-ui, -apple-system, Arial, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1220 946" width="1220" height="946" role="img" aria-label="The MSClassic apps, Chrome extension and MWatch use the local hub and its SQLite database; the Personal apps use the Personal server and JSON files; the Monoframe site uses a static server; all three servers are built on the shared base." font-family="Segoe UI, system-ui, -apple-system, Arial, sans-serif">
 <title>How the web apps fit together</title>
 <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#9aa7b4"/></marker></defs>
 <rect width="1220" height="946" rx="14" fill="#0d1117"/>
 <text x="30" y="36" fill="#f0f6fc" font-size="19" font-weight="700">How the web apps fit together</text>
-<text x="30" y="58" fill="#8b949e" font-size="13">One shared base, three suites on three ports, each suite one server with its apps mounted by path</text>
+<text x="30" y="58" fill="#8b949e" font-size="13">One shared base, three local suites, each suite one server with its apps mounted by path</text>
 <text x="30" y="114" fill="#8b949e" font-size="12" font-weight="700">APPS AND CLIENTS</text>
 <text x="366" y="114" fill="#8b949e" font-size="12" font-weight="700">SUITE SERVERS</text>
 <text x="733" y="114" fill="#8b949e" font-size="12" font-weight="700">DATA</text>
@@ -36,15 +36,15 @@
 <text x="42" y="591" fill="#f0f6fc" font-size="13.5" font-weight="700">Studio site</text>
 <text x="42" y="613" fill="#8b949e" font-size="12">bilingual, static pages</text>
 <rect x="366" y="234" width="307" height="76" rx="8" fill="#161b22" stroke="#a371f7" stroke-width="1.6"/>
-<text x="378" y="257" fill="#f0f6fc" font-size="13.5" font-weight="700">MSClassic hub :8770</text>
+<text x="378" y="257" fill="#f0f6fc" font-size="13.5" font-weight="700">MSClassic hub (local)</text>
 <text x="378" y="279" fill="#8b949e" font-size="12">Node 26, node:http, node:sqlite,</text>
 <text x="378" y="295" fill="#8b949e" font-size="12">formulas/ (all maths), SSE</text>
 <rect x="366" y="454" width="307" height="76" rx="8" fill="#161b22" stroke="#a371f7" stroke-width="1.6"/>
-<text x="378" y="477" fill="#f0f6fc" font-size="13.5" font-weight="700">Personal server :8780</text>
+<text x="378" y="477" fill="#f0f6fc" font-size="13.5" font-weight="700">Personal server (local)</text>
 <text x="378" y="499" fill="#8b949e" font-size="12">Node 26, node:http,</text>
 <text x="378" y="515" fill="#8b949e" font-size="12">JSON files per app</text>
 <rect x="366" y="568" width="307" height="60" rx="8" fill="#161b22" stroke="#a371f7" stroke-width="1.6"/>
-<text x="378" y="591" fill="#f0f6fc" font-size="13.5" font-weight="700">Monoframe server :8790</text>
+<text x="378" y="591" fill="#f0f6fc" font-size="13.5" font-weight="700">Monoframe server (local)</text>
 <text x="378" y="613" fill="#8b949e" font-size="12">Node 26, static files</text>
 <rect x="366" y="658" width="307" height="92" rx="8" fill="#161b22" stroke="#a371f7" stroke-width="1.6"/>
 <text x="378" y="681" fill="#f0f6fc" font-size="13.5" font-weight="700">Shared base (or1ns-web-shared)</text>

@@ -2,11 +2,12 @@
 // It only READS. It uses "localhost" (not 127.0.0.1) so it never counts as the Maple Watch page you may have open, and it never opens
 // /maple-watch/timers.html. Checks the hub (health, version, metrics, key API routes, every page), the Personal and Monoframe suites when they
 // listen, and that the tray and MWatch processes are running. Exit code 1 when something that should work does not.
+import { suitePort } from "../shared/node/suites.mjs";
 import { execFileSync } from "node:child_process";
 import { request } from "node:http";
 import fs from "node:fs";
 
-const HUB = process.env.MSC_HUB_ORIGIN || "http://localhost:8770";
+const HUB = process.env.MSC_HUB_ORIGIN || `http://localhost:${suitePort("msclassic")}`;
 const results = [];
 const say = (ok, what, extra = "") => { results.push(ok); console.log(`${ok ? "ok  " : "FAIL"} ${what}${extra ? "  " + extra : ""}`); };
 
@@ -38,7 +39,7 @@ if (health.status === 200) {
 // every app in shared/apps.json, on its own suite's port, by the machine name "localhost" (timers.html, the live Maple Watch page, is never opened)
 const apps = JSON.parse(fs.readFileSync(new URL("../shared/apps.json", import.meta.url), "utf8")).apps;
 for (const suite of ["personal", "monoframe"]) {
-  const port = JSON.parse(fs.readFileSync(new URL("../shared/apps.json", import.meta.url), "utf8")).suites[suite].port;
+  const port = JSON.parse(fs.readFileSync(new URL("../shared/apps.json", import.meta.url), "utf8")).suites[suite] && suitePort(suite);
   const h = await get(`http://localhost:${port}/__health`, 3000);
   if (h.status === 0) { console.log(`skip ${suite} (not running on ${port})`); continue; }
   say(h.status === 200, `${suite} /__health`);

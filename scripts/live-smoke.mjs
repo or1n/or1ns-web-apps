@@ -1,6 +1,7 @@
 // Live smoke test of the hub's data routes (reads only; the export route builds a backup file, as the Backup tile does).
 // Run:  node scripts/live-smoke.mjs [--export]   Output: one line per route with status and time; exit 1 on a failure.
-const HUB = process.env.MSC_HUB_ORIGIN || "http://localhost:8770";
+import { suitePort } from "../shared/node/suites.mjs";
+const HUB = process.env.MSC_HUB_ORIGIN || `http://localhost:${suitePort("msclassic")}`;
 let bad = 0;
 const t = async (name, path, ok = (r) => r.status === 200, init) => {
   const t0 = performance.now();

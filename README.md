@@ -18,9 +18,9 @@ Every app reads from the hub; the hub holds one record per game item id. The gam
 
 <table>
 <tr>
-<th align="left" width="40%">🍁 MSClassic<br><sub>pixel-art theme · port 8770</sub></th>
-<th align="left" width="34%">🧰 Personal<br><sub>flat theme · port 8780</sub></th>
-<th align="left" width="26%">🖼 Monoframe<br><sub>flat theme · port 8790</sub></th>
+<th align="left" width="40%">🍁 MSClassic<br><sub>pixel-art theme · local</sub></th>
+<th align="left" width="34%">🧰 Personal<br><sub>flat theme · local</sub></th>
+<th align="left" width="26%">🖼 Monoframe<br><sub>flat theme · local</sub></th>
 </tr>
 <tr>
 <td valign="top">
@@ -51,7 +51,7 @@ Every app reads from the hub; the hub holds one record per game item id. The gam
 <td valign="top">
 
 🖼 <b><a href="https://github.com/or1n/or1ns-web-monoframe">Monoframe site</a></b><br>Bilingual business card for a design and photography studio<br><br>
-<img src="https://raw.githubusercontent.com/or1n/or1ns-web-shared/main/assets/app-icons/tray-monoframe.png" width="20" height="20" alt=""> <b><a href="https://github.com/or1n/or1ns-web-monoframe">Tray</a></b><br>Windows tray for the site on 8790 (same shared program)<br><br>
+<img src="https://raw.githubusercontent.com/or1n/or1ns-web-shared/main/assets/app-icons/tray-monoframe.png" width="20" height="20" alt=""> <b><a href="https://github.com/or1n/or1ns-web-monoframe">Tray</a></b><br>Windows tray for the local site (same shared program)<br><br>
 🗄 <b><a href="https://github.com/or1n/or1ns-web-monoframe-hub">Hub</a></b><br>Saved data of this suite<br><br>
 
 </td>
@@ -81,8 +81,8 @@ One page reads the game window you choose to share: buff icons and their countdo
 | --- | --- | --- | --- |
 | MWatch | Draws the Maple Watch overlay and alerts, plays the sounds, hotkeys, tray | Listens to the hub's event stream, click-through window drawn with GDI+, the same layout maths as the web page checked against shared vectors | C# on .NET 10, WinUI 3, MVVM, source-generated JSON, `LibraryImport`; [own repository](https://github.com/or1n/or1ns-web-msclassic-mwatch) |
 | MSClassic tray | Starts, stops and watches the MSClassic server | Reads `config.json`, runs `node`, restarts on folder changes | One shared C# tray program (`shared/tray`), WinUI 3 |
-| Personal tray | The same for the Personal suite on 8780 | Same program, other config | Same program |
-| Monoframe tray | The same for Monoframe on 8790 | Same program, other config | Same program |
+| Personal tray | The same for the Personal suite | Same program, other config | Same program |
+| Monoframe tray | The same for Monoframe | Same program, other config | Same program |
 
 ![Desktop apps](docs/diagrams/desktop-apps.svg)
 

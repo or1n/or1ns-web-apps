@@ -45,7 +45,7 @@
       "nodes": [
         {
           "id": "n2",
-          "title": "Local hub :8770",
+          "title": "Local hub",
           "role": "component",
           "row": 0,
           "lines": [
@@ -54,7 +54,7 @@
         },
         {
           "id": "n3",
-          "title": "Personal suite :8780",
+          "title": "Personal suite (local)",
           "role": "component",
           "row": 1,
           "lines": [
@@ -63,7 +63,7 @@
         },
         {
           "id": "n5",
-          "title": "Monoframe site :8790",
+          "title": "Monoframe site (local)",
           "role": "component",
           "row": 2,
           "lines": [

@@ -1,7 +1,7 @@
 {
   "title": "How the web apps fit together",
-  "subtitle": "One shared base, three suites on three ports, each suite one server with its apps mounted by path",
-  "alt": "The MSClassic apps, Chrome extension and MWatch use the hub on port 8770 and its SQLite database; the Personal apps use the Personal server on 8780 and JSON files; the Monoframe site uses a static server on 8790; all three servers are built on the shared base.",
+  "subtitle": "One shared base, three local suites, each suite one server with its apps mounted by path",
+  "alt": "The MSClassic apps, Chrome extension and MWatch use the local hub and its SQLite database; the Personal apps use the Personal server and JSON files; the Monoframe site uses a static server; all three servers are built on the shared base.",
   "columns": [
     {
       "title": "Apps and clients",
@@ -63,7 +63,7 @@
       "nodes": [
         {
           "id": "hub",
-          "title": "MSClassic hub :8770",
+          "title": "MSClassic hub (local)",
           "role": "process",
           "row": 1,
           "lines": [
@@ -73,7 +73,7 @@
         },
         {
           "id": "psrv",
-          "title": "Personal server :8780",
+          "title": "Personal server (local)",
           "role": "process",
           "row": 3,
           "lines": [
@@ -83,7 +83,7 @@
         },
         {
           "id": "msrv",
-          "title": "Monoframe server :8790",
+          "title": "Monoframe server (local)",
           "role": "process",
           "row": 4,
           "lines": [
