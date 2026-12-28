@@ -656,6 +656,74 @@
         }
       }
     },
+    "/planner/api/buy": {
+      "get": {
+        "summary": "A profile's To buy list (?profile=, default the active one).",
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad request (problem+json)"
+          },
+          "413": {
+            "description": "Body too large"
+          }
+        }
+      },
+      "post": {
+        "summary": "Save a profile's To buy list (every product is checked).",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-max-body-bytes": 1048576,
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad request (problem+json)"
+          },
+          "413": {
+            "description": "Body too large"
+          }
+        }
+      }
+    },
+    "/planner/api/buy/read": {
+      "post": {
+        "summary": "Read the name, price and shop from a pasted product link ({ url }).",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-max-body-bytes": 4096,
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad request (problem+json)"
+          },
+          "413": {
+            "description": "Body too large"
+          }
+        }
+      }
+    },
     "/planner/api/settings": {
       "get": {
         "summary": "A profile's calendar link state and feed link.",
