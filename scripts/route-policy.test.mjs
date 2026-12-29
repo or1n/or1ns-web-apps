@@ -26,7 +26,14 @@ const BIG_REASON = {
 "post /planner/api/avatar":"a profile picture as a data URL (picture up to 1.5 MB, base64 is a third bigger)",
  "post /api/nexon/post": "a Nexon news post body (up to 600000 characters, multi-byte)",
  "post /api/catalog": "up to 20000 catalogue items per post (a full re-sync)",
- "post /api/ingest": "one extension scan: up to 20000 listing rows"
+ "post /api/ingest": "one extension scan: up to 20000 listing rows",
+ "post /api/classicrank/page": "one ClassicRank page as HTML (up to 16 MiB) that the hub parses itself",
+ "post /api/megaphone": "one megaphone line or a pasted block of chat (up to 2 MiB of text)",
+ "post /api/price-points": "a list page scan: up to 50000 price points",
+ "post /api/appstate": "one saved setting of an app, up to 5 million characters",
+ "post /api/prefs": "one saved setting, up to 2 MiB",
+ "post /api/mesowatch/list": "the item list of one world, up to 5000 rows with history",
+ "post /api/mesowatch/sold": "the sold list of one item, up to 50000 rows"
 };
 const BIG_BODY = new Set(Object.keys(BIG_REASON));
 
