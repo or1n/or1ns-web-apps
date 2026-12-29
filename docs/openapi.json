@@ -78,6 +78,47 @@
         }
       }
     },
+    "/api/active-profile": {
+      "get": {
+        "summary": "The profile every app of this suite opens with (your own or the example).",
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad request (problem+json)"
+          },
+          "413": {
+            "description": "Body too large"
+          }
+        }
+      },
+      "post": {
+        "summary": "Choose that profile { name }: your own or jane-doe.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-max-body-bytes": 1024,
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad request (problem+json)"
+          },
+          "413": {
+            "description": "Body too large"
+          }
+        }
+      }
+    },
     "/health": {
       "get": {
         "summary": "Is the hub alive.",
