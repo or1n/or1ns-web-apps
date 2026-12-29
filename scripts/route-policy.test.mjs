@@ -24,7 +24,6 @@ const BIG_REASON = {
 "post /splitter/api/state":"all events of a profile (up to 200 events with their expenses) and the rates",
 "post /planner/api/tasks":"the whole task list of a profile in one post (the page sends it all; 4 MiB)",
 "post /planner/api/avatar":"a profile picture as a data URL (picture up to 1.5 MB, base64 is a third bigger)",
-"post /api/skills": "the whole skill catalogue (up to 2000 skills with texts)",
  "post /api/nexon/post": "a Nexon news post body (up to 600000 characters, multi-byte)",
  "post /api/catalog": "up to 20000 catalogue items per post (a full re-sync)",
  "post /api/ingest": "one extension scan: up to 20000 listing rows"

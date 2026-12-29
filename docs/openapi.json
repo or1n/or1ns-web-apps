@@ -2762,31 +2762,6 @@
             "description": "Body too large"
           }
         }
-      },
-      "post": {
-        "summary": "File the skill catalog from meowdb: { skills: [...] } (up to 2000).",
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object"
-              }
-            }
-          }
-        },
-        "x-max-body-bytes": 2097152,
-        "responses": {
-          "200": {
-            "description": "OK"
-          },
-          "400": {
-            "description": "Bad request (problem+json)"
-          },
-          "413": {
-            "description": "Body too large"
-          }
-        }
       }
     },
     "/api/buffs/catalog": {
@@ -3289,7 +3264,7 @@
     },
     "/api/mesowatch/item": {
       "post": {
-        "summary": "The write routes for crafting, NPC shops, looks, the item index and fashion were removed: nothing posted to them (lib/direct-ingest.mjs files them from the direct readers). One item from meso.watch, r",
+        "summary": "The write routes for crafting, NPC shops, looks, the item index and fashion were removed: nothing posted to them. One item from meso.watch, r",
         "requestBody": {
           "required": true,
           "content": {
