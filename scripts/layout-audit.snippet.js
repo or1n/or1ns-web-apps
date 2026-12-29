@@ -1,4 +1,4 @@
-/* Layout audit (shared/LAYOUT.md). Paste into the browser console or javascript_tool on an app page, after
+/* Layout audit (shared/layout-web-apps-shared.md). Paste into the browser console or javascript_tool on an app page, after
    setting the viewport (390, 768, 1280, 1920, 2560). auditLayout("left"|"top"|"right") returns one result row.
    Pass: noHScroll, overlaps 0, maxChars <= 90 (prose), used >= 0.9 of the page cap or the free width. */
 window.auditLayout = (nav) => {

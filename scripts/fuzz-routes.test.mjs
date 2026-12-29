@@ -23,7 +23,7 @@ before(async () => {
   tmp = mkdtempSync(join(tmpdir(), "fuzz-"));
   const skip = new Set(["data", "node_modules", "archive", "bin", "obj", ".git", "dist"]);
   const filter = (s) => !skip.has(s.split(/[\\/]/).pop());
-  for (const d of ["shared", "personal", "monoframe", join("msclassic", "apps"), join("msclassic", "docs")]) if (existsSync(join(ROOT, d))) cpSync(join(ROOT, d), join(tmp, d), { recursive: true, filter });
+  for (const d of ["shared", "apps", "personal", "monoframe", join("msclassic", "apps"), join("msclassic", "docs")]) if (existsSync(join(ROOT, d))) cpSync(join(ROOT, d), join(tmp, d), { recursive: true, filter });
   for (const d of ["knowledge", "workbook", "catalog", "rules", "reference"]) { const from = join(ROOT, "msclassic", "apps", "hub", "data", d); if (existsSync(from)) cpSync(from, join(tmp, "msclassic", "apps", "hub", "data", d), { recursive: true }); }
   const [port] = await freePorts(1);
   base = `http://127.0.0.1:${port}`;

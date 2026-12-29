@@ -28,7 +28,8 @@ Thumbs.db
 **/data/logs/
 
 # The umbrella repo only links the public-method repos below; every personal app (planner, resume, invoices, splitter,
-# app-inventory, tray) is its own repo under personal/.
+# app-inventory, ...) is its own repo under apps/; the Personal tray and hub are under personal/.
+/apps/
 /personal/
 /tools/
 

@@ -1,4 +1,4 @@
-// Every app README follows one layout and its relative links resolve. The layout is described in shared/docs/readme/STANDARD.md.
+// Every app README follows one layout and its relative links resolve. The layout is described in shared/docs/readme/readme-standard-web-apps-shared.md.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 import { dirname, join, relative } from "node:path";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
-const APPS = ["monoframe", ...["planner", "resume", "invoices", "splitter", "home-inventory", "workshop", "app-inventory", "bookkeeping", "tray"].map((n) => `personal/${n}`),
+const APPS = ["monoframe", "mono-backoffice", "mono-backoffice/apps/invoices", ...["planner", "resume", "splitter", "home-inventory", "workshop", "app-inventory", "bookkeeping"].map((n) => `apps/${n}`), "personal/tray",
   ...["hub", "maple-watch", "mwatch", "market", "nx-portfolio", "scroll-lab", "sin-builder", "tray", "chrome-extensions/msclassic-market"].map((n) => `msclassic/apps/${n}`)];
 const ORDER = ["## What it does", "## How it is built", "## Related", "## Credits and licence", "> [!NOTE]"];
 

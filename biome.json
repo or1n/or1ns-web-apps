@@ -4,6 +4,7 @@
 		"includes": [
 			"shared/**",
 			"msclassic/apps/**",
+			"apps/**",
 			"personal/**",
 			"scripts/**",
 			"!**/node_modules",

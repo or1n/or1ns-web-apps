@@ -1,4 +1,4 @@
-// C11 ASVS matrix: docs/security-matrix.data.json (one row per requirement, verdict and evidence) -> docs/SECURITY-MATRIX.md.
+// C11 ASVS matrix: docs/security-matrix.data.json (one row per requirement, verdict and evidence) -> docs/security-matrix-web-apps.md.
 // `node scripts/security-matrix.mjs` writes the file; `--check` fails when it is stale or when evidence names a file that does not exist.
 // Requirement list: OWASP ASVS 5.0 (https://github.com/OWASP/ASVS), level 1 and 2, texts shortened.
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const DATA = join(ROOT, "docs", "security-matrix.data.json");
-const OUT = join(ROOT, "docs", "SECURITY-MATRIX.md");
+const OUT = join(ROOT, "docs", "security-matrix-web-apps.md");
 const VERDICTS = ["met", "partly", "not-met", "n-a"];
 const LABEL = { met: "met", partly: "partly", "not-met": "not met", "n-a": "n/a" };
 const esc = (/** @type {string} */ s) => s.replace(/\|/g, "\\|");
@@ -46,11 +46,11 @@ export function check() {
   const ids = d.requirements.map((r) => r.id);
   if (new Set(ids).size !== ids.length) bad.push("duplicate requirement ids");
   const want = render(d);
-  if (!existsSync(OUT) || readFileSync(OUT, "utf8") !== want) bad.push("docs/SECURITY-MATRIX.md is stale: run node scripts/security-matrix.mjs");
+  if (!existsSync(OUT) || readFileSync(OUT, "utf8") !== want) bad.push("docs/security-matrix-web-apps.md is stale: run node scripts/security-matrix.mjs");
   return bad;
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   if (process.argv.includes("--check")) { const bad = check(); console.log(bad.length ? bad.join("\n") : "security matrix is current"); process.exit(bad.length ? 1 : 0); }
-  writeFileSync(OUT, render(load())); console.log("wrote docs/SECURITY-MATRIX.md");
+  writeFileSync(OUT, render(load())); console.log("wrote docs/security-matrix-web-apps.md");
 }

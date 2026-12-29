@@ -100,7 +100,7 @@ if (run("lint")) {
 if (run("html")) {
   const files = [];
   const walk = (d) => { for (const n of readdirSync(d)) { if (SKIP.has(n)) continue; const p = join(d, n); if (statSync(p).isDirectory()) walk(p); else if (/\.(m?js)$/.test(n) && !n.endsWith(".test.mjs")) files.push(p); } };
-  for (const d of ["shared", "msclassic", "personal", "monoframe", "mono-backoffice"]) { try { walk(join(ROOT, d)); } catch { /* not here */ } }
+  for (const d of ["shared", "msclassic", "apps", "personal", "monoframe", "mono-backoffice"]) { try { walk(join(ROOT, d)); } catch { /* not here */ } }
   let n = 0;
   for (const f of files) n += (readFileSync(f, "utf8").match(/\.(inner|outer)HTML\s*\+?=(?!=)|insertAdjacentHTML\(|document\.write\(/g) || []).length;
   ratchet("rawHtmlWrites", n);
@@ -141,7 +141,7 @@ if (run("html")) {
   const walk = (d) => { for (const name of readdirSync(d)) { if (SKIP.has(name) || name === "chrome-extensions" || name === "fixtures") continue; const p = join(d, name); if (statSync(p).isDirectory()) walk(p); else if (/\.(html|m?js)$/.test(name) && !/\.test\.m?js$/.test(name)) {
     readFileSync(p, "utf8").split("\n").forEach((l, i) => { if (/^\s*(\/\/|\*|\/\*)/.test(l)) return; const m = l.match(/\sstyle\s*=\s*["'$\\{]|<style[\s>]|setAttribute\(\s*["']style["']/g); if (m) { n += m.length; hits.push(`${p}:${i + 1}`); } });
   } } };
-  for (const d of ["shared", "msclassic", "personal", "monoframe", "mono-backoffice"]) { try { walk(join(ROOT, d)); } catch { /* not here */ } }
+  for (const d of ["shared", "msclassic", "apps", "personal", "monoframe", "mono-backoffice"]) { try { walk(join(ROOT, d)); } catch { /* not here */ } }
   log += hits.length ? "inline styles:\n" + hits.join("\n") + "\n" : "";
   ratchet("inlineStyles", n);
 }
@@ -152,7 +152,7 @@ if (run("html")) {
   ratchet("longFiles", n);
 }
 
-// M15: front-end parts live in shared/ (shared/COMPONENTS.md). Component-like classes (button, card, grid, table, tab, picker, still, stat row...) defined in an app's own CSS
+// M15: front-end parts live in shared/ (shared/components-web-apps-shared.md). Component-like classes (button, card, grid, table, tab, picker, still, stat row...) defined in an app's own CSS
 // are counted; the count may only go down. Offenders are listed in data/logs/app-css-offenders.txt (a report, not a failure) so they can be moved into the library.
 if (run("html")) {
   const css = await import("./lib/app-css.mjs");
@@ -169,7 +169,7 @@ if (run("secrets")) {
   else say("secrets: none");
 }
 
-// schematics (shared/DIAGRAMS.md): every SVG under a diagrams folder is linted (text that overflows a box, lines through boxes, overlapping boxes or text are errors),
+// schematics (shared/diagrams-web-apps-shared.md): every SVG under a diagrams folder is linted (text that overflows a box, lines through boxes, overlapping boxes or text are errors),
 // and every <name>.diagram.json must match its <name>.svg (the spec is the source; rebuild with node scripts/diagram-build.mjs)
 if (run("diagrams")) {
   const { lintSvg, listSvgs } = await import("./diagram-lint.mjs"), { buildSvg, listSpecs } = await import("./diagram-build.mjs");

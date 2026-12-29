@@ -38,13 +38,13 @@ Every app reads from the hub; the hub holds one record per game item id. The gam
 </td>
 <td valign="top">
 
-🗓 <b><a href="https://github.com/or1n/or1ns-web-personal-planner">Planner</a></b><br>Lists, day plan and week plan<br><br>
-📄 <b><a href="https://github.com/or1n/or1ns-web-personal-resume">Resume Builder</a></b><br>CV with A4 layout and ATS-readable output<br><br>
-🧾 <b><a href="https://github.com/or1n/or1ns-web-personal-invoices">Invoices</a></b><br>Invoices, live A4 preview and PDF<br><br>
-➗ <b><a href="https://github.com/or1n/or1ns-web-personal-splitter">Expense Splitter</a></b><br>Fair trip and event cost splitting<br><br>
-🏠 <b><a href="https://github.com/or1n/or1ns-web-personal-home-inventory">Home Inventory</a></b><br>Where everything is, with photos and QR labels<br><br>
-🔨 <b><a href="https://github.com/or1n/or1ns-web-personal-workshop">Workshop</a></b><br>Things to build and 3D print, with a 3D view and build steps<br><br>
-🗂 <b><a href="https://github.com/or1n/or1ns-web-personal-app-inventory">App Inventory</a></b><br>Installed programs and a reviewable clean-up script<br><br>
+🗓 <b><a href="https://github.com/or1n/or1ns-web-planner">Planner</a></b><br>Lists, day plan and week plan<br><br>
+📄 <b><a href="https://github.com/or1n/or1ns-web-resume">Resume Builder</a></b><br>CV with A4 layout and ATS-readable output<br><br>
+🧾 <b><a href="https://github.com/or1n/or1ns-web-mono-invoices">Invoices</a></b><br>Invoices, live A4 preview and PDF<br><br>
+➗ <b><a href="https://github.com/or1n/or1ns-web-splitter">Expense Splitter</a></b><br>Fair trip and event cost splitting<br><br>
+🏠 <b><a href="https://github.com/or1n/or1ns-web-home-inventory">Home Inventory</a></b><br>Where everything is, with photos and QR labels<br><br>
+🔨 <b><a href="https://github.com/or1n/or1ns-web-workshop">Workshop</a></b><br>Things to build and 3D print, with a 3D view and build steps<br><br>
+🗂 <b><a href="https://github.com/or1n/or1ns-web-app-inventory">App Inventory</a></b><br>Installed programs and a reviewable clean-up script<br><br>
 <img src="https://raw.githubusercontent.com/or1n/or1ns-web-shared/main/assets/app-icons/tray-personal.png" width="20" height="20" alt=""> <b><a href="https://github.com/or1n/or1ns-web-personal-tray">Tray</a></b><br>Windows tray and one local server<br><br>
 🗄 <b><a href="https://github.com/or1n/or1ns-web-personal-hub">Hub</a></b><br>Saved data of this suite<br><br>
 
@@ -92,7 +92,7 @@ One page reads the game window you choose to share: buff icons and their countdo
 - **Personal:** independent apps with their own JSON files, served by one tray-managed server.
 - **Monoframe:** a static site on the shared site kit.
 
-This umbrella repo links the MSClassic repos as submodules (`git clone --recurse-submodules`); the personal apps and Monoframe are their own repos under `personal/` and `monoframe/` (ignored by the umbrella).
+This umbrella repo links the MSClassic repos as submodules (`git clone --recurse-submodules`); the shared apps, the Personal tray and Monoframe are their own repos under `apps/`, `personal/` and `monoframe/` (ignored by the umbrella).
 
 ## Credits and licence
 

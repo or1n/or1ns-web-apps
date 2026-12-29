@@ -2,7 +2,7 @@
 // Diagram builder: turns a small JSON description (docs/diagrams/<name>.diagram.json) into <name>.svg, laid out and routed by rule so that
 // nothing overlaps and no line runs through a box. Then it lints the result (scripts/diagram-lint.mjs) and fails on any error.
 //   node scripts/diagram-build.mjs [files or folders]        default: every *.diagram.json in the workspace
-// Spec (see shared/DIAGRAMS.md):
+// Spec (see shared/diagrams-web-apps-shared.md):
 //   { "title": "...", "subtitle": "...", "alt": "...",
 //     "columns": [ { "title": "Inputs", "nodes": [ { "id": "a", "title": "...", "lines": ["..."], "role": "source|process|store|output|reference|external", "row": 0 } ] } ],
 //     "edges": [ { "from": "a", "to": "b", "label": "short" } ],

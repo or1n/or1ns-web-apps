@@ -32,7 +32,7 @@ const PAGES = [
   ["hub", "/wiki/"], ["hub", "/wiki/algorithms.html"], ["hub", "/wiki/data.html"], ["hub", "/wiki/gallery.html"], ["hub", "/wiki/game.html"],
   ["hub", "/maple-watch/"], ["hub", "/wiki/nexon.html"], ["hub", "/maple-watch/timers.html"], ["hub", "/maple-watch/vitals.html"],
   ["hub", "/sin-builder/"], ["hub", "/sin-builder/planner.html"], ["hub", "/sin-builder/workbook.html"], ["hub", "/scroll-lab/"], ["hub", "/nx-portfolio/"], ["hub", "/compass/"],
-  ["personal", "/planner/"], ["personal", "/resume/"], ["personal", "/invoices/"], ["personal", "/splitter/"], ["personal", "/app-inventory/"], ["personal", "/home-inventory/"], ["personal", "/workshop/"],
+  ["personal", "/planner/"], ["personal", "/resume/"], ["personal", "/splitter/"], ["personal", "/app-inventory/"], ["personal", "/home-inventory/"], ["personal", "/workshop/"],
   ["monoframe", "/"],
 ];
 const slug = (suite, p) => `${suite}${p}`.replace(/[^a-z0-9]+/gi, "-").replace(/^-|-$/g, "").toLowerCase();
@@ -49,7 +49,7 @@ async function waitFor(url, tries = 80) { for (let i = 0; i < tries; i++) { try 
 function copyTree(tmp) {
   const skip = new Set(["data", "node_modules", "archive", "bin", "obj", ".git", "dist"]);
   const filter = (s) => !skip.has(s.split(/[\\/]/).pop());
-  for (const d of ["shared", "personal", "monoframe", join("msclassic", "apps"), join("msclassic", "docs")]) if (existsSync(join(ROOT, d))) cpSync(join(ROOT, d), join(tmp, d), { recursive: true, filter });
+  for (const d of ["shared", "apps", "personal", "mono-backoffice", "monoframe", join("msclassic", "apps"), join("msclassic", "docs")]) if (existsSync(join(ROOT, d))) cpSync(join(ROOT, d), join(tmp, d), { recursive: true, filter });
   // the hub's static reference data (never msclassic.db, logs, backups or tokens): without it the Sin Builder and others stop at "Cannot start"
   for (const d of ["knowledge", "workbook", "catalog", "rules", "reference"]) { const from = join(ROOT, "msclassic", "apps", "hub", "data", d); if (existsSync(from)) cpSync(from, join(tmp, "msclassic", "apps", "hub", "data", d), { recursive: true }); }
 }

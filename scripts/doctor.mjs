@@ -78,5 +78,5 @@ if (process.argv.includes("--json")) {
 const pad = (s, n) => String(s).padEnd(n);
 let area = "";
 for (const r of rows) { if (r.area !== area) { area = r.area; console.log("\n" + area.toUpperCase()); } console.log(`  ${({ ok: "ok  ", fail: "FAIL", unknown: "??  " })[status(r)]} ${pad(r.name, 58)} ${r.note}`); }
-console.log(`\n${fails ? fails + " problem(s). Each FAIL names the file or server: read only that part (see MAP.md)." : "Everything checks out."}`);
+console.log(`\n${fails ? fails + " problem(s). Each FAIL names the file or server: read only that part (see map-web-apps.md)." : "Everything checks out."}`);
 process.exit(fails ? 1 : 0);

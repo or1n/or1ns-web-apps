@@ -48,6 +48,6 @@ export function countTree(root) {
   let n = 0;
   const skip = new Set(["node_modules", ".git", "data", "web", "vendor", "chrome-extensions", "fixtures", "archive"]);
   const walk = (d) => { for (const name of readdirSync(d)) { if (skip.has(name)) continue; const p = join(d, name); if (statSync(p).isDirectory()) walk(p); else if (/\.mjs$/.test(name) && !/\.test\.mjs$/.test(name)) n += countSqlInterpolations(readFileSync(p, "utf8")); } };
-  for (const d of [join("msclassic", "apps", "hub"), "personal"]) { try { walk(join(root, d)); } catch { /* not here */ } }
+  for (const d of [join("msclassic", "apps", "hub"), "apps", "personal"]) { try { walk(join(root, d)); } catch { /* not here */ } }
   return n;
 }

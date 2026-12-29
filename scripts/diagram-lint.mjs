@@ -11,7 +11,7 @@
 //   arrow-overlap    two arrowheads closer than 7 px (they would draw over each other)
 //   curve-skipped    a curved path the linter cannot check (warning)
 // Usage: node scripts/diagram-lint.mjs [--json] [files or folders]   (default: every docs/diagrams/*.svg in the workspace)
-// Exit code 1 when any error is found. Rules and the how-to: shared/DIAGRAMS.md.
+// Exit code 1 when any error is found. Rules and the how-to: shared/diagrams-web-apps-shared.md.
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
