@@ -70,3 +70,6 @@ docs/security-matrix.data.json
 /docs/archive/
 # design diagram of a local-only design document
 /docs/diagrams/mono-books.*
+
+# photo drops are private: they belong in the user data folder
+/Photos*/
