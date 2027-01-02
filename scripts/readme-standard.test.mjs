@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 import { dirname, join, relative } from "node:path";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
-const APPS = ["monoframe", "mono-backoffice", "mono-backoffice/apps/invoices", ...["planner", "resume", "splitter", "home-inventory", "workshop", "app-inventory", "bookkeeping"].map((n) => `apps/${n}`), "personal/tray",
+const APPS = ["monoframe", "mono-backoffice", "mono-backoffice/apps/invoices", ...["planner", "resume", "splitter", "home-inventory", "workshop", "app-inventory", "bookkeeping", "work-floor"].map((n) => `apps/${n}`), "personal/tray",
   ...["hub", "maple-watch", "mwatch", "market", "nx-portfolio", "scroll-lab", "sin-builder", "tray", "chrome-extensions/msclassic-market"].map((n) => `msclassic/apps/${n}`)];
 const ORDER = ["## What it does", "## How it is built", "## Related", "## Credits and licence", "> [!NOTE]"];
 
